@@ -1,0 +1,19 @@
+name: 📚 Erro de conteúdo
+description: Um exercício, explicação ou gabarito está errado ou confuso
+labels: [conteudo]
+body:
+  - type: input
+    id: onde
+    attributes:
+      label: Ilha, lição e id do exercício
+      placeholder: "Ilha 1, lição 2, l2-pesticida"
+    validations: { required: true }
+  - type: textarea
+    id: problema
+    attributes:
+      label: O que está errado e qual seria o certo?
+    validations: { required: true }
+  - type: input
+    id: fonte
+    attributes:
+      label: Fonte aberta que comprova (link)

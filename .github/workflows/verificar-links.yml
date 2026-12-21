@@ -1,0 +1,37 @@
+name: Verificar links da curadoria
+
+on:
+  schedule:
+    - cron: '41 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Verificar links
+        id: links
+        continue-on-error: true
+        env:
+          ARQUIVO_RELATORIO: relatorio-links.md
+        run: npm run verificar-links -- --estrito
+      - name: Abrir issue se algum link oficial quebrou
+        if: steps.links.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh issue create --title "Links quebrados na curadoria ($(date +%F))" --body-file relatorio-links.md --label curadoria || gh issue create --title "Links quebrados na curadoria ($(date +%F))" --body-file relatorio-links.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-links
+          path: relatorio-links.md

@@ -1,1 +1,186 @@
-# bugquest-ia
+# 🐞🔍 BugQuest.IA
+
+**Aprenda Testes de Software com IA em 12 meses, jogando.** Um jogo local no estilo Duolingo, gratuito e open source, todo em português do Brasil.
+
+> ⚠️ **Importante:** o BugQuest.IA é uma **trilha comunitária de estudos**. **Não é pós-graduação**, não é especialização nem curso lato sensu, e **não tem reconhecimento do MEC**. O certificado do jogo é um *certificado de conclusão de trilha comunitária, sem valor de pós-graduação*.
+
+![Demonstração: do cadastro à primeira lição](docs/imagens/demo.gif)
+
+| Mapa da trilha | Lição | Mentor |
+| --- | --- | --- |
+| ![Mapa com temporadas e ilhas](docs/imagens/mapa.png) | ![Exercício com feedback](docs/imagens/licao.png) | ![Plano semanal e mapa de domínio](docs/imagens/mentor.png) |
+
+## Instale em 3 comandos
+
+Você precisa do [Node.js 22 LTS](https://nodejs.org) (ou mais novo) e do [Git](https://git-scm.com/downloads).
+
+```bash
+git clone https://github.com/Icarohsilva/bugquest-ia.git
+```
+
+```bash
+cd bugquest-ia && npm install
+```
+
+```bash
+npm run dev
+```
+
+Abra **http://localhost:5173** no navegador. Em menos de 2 minutos você está na primeira lição.
+
+<details>
+<summary><strong>Passo a passo detalhado (para quem nunca usou terminal)</strong></summary>
+
+1. **Instale o Node.js.** Entre em https://nodejs.org, clique no botão verde “LTS”, abra o arquivo baixado e clique em “Avançar” até terminar.
+2. **Instale o Git.** Entre em https://git-scm.com/downloads, escolha o seu sistema e instale com as opções padrão.
+3. **Abra o terminal.**
+   - Windows: aperte a tecla Windows, digite “PowerShell” e aperte Enter.
+   - macOS: aperte Cmd + Espaço, digite “Terminal” e aperte Enter.
+   - Linux: aperte Ctrl + Alt + T.
+4. **Confira as instalações.** Digite `node --version` e aperte Enter. Deve aparecer `v22` ou maior. Se aparecer “comando não encontrado”, feche e abra o terminal de novo.
+5. **Baixe o jogo.** Digite `git clone https://github.com/Icarohsilva/bugquest-ia.git` e aperte Enter.
+6. **Entre na pasta e instale.** Digite `cd bugquest-ia` e depois `npm install`. Espere terminar (pode levar uns minutos). Avisos amarelos são normais; erro vermelho não.
+7. **Abra o jogo.** Digite `npm run dev`. Quando aparecer `Local: http://localhost:5173/`, abra esse endereço no navegador.
+8. **Para fechar**, volte ao terminal e aperte Ctrl + C. Para abrir de novo outro dia, repita os passos 3, `cd bugquest-ia` e 7.
+
+</details>
+
+## Como funciona
+
+- **18 ilhas em 4 temporadas**, uma ou duas por mês. A Ilha 1 (Fundamentos de teste e qualidade) já vem pronta, com 7 lições e 58 exercícios.
+- **8 tipos de exercício**: múltipla escolha, verdadeiro ou falso, ache o bug, complete o Gherkin, ordene, classifique, julgue a IA e melhore o prompt. Os mini-desafios práticos ficam na Loja Bugada (o mini-desafio de código dentro do jogo está no [ROADMAP](ROADMAP.md)).
+- **Gamificação**: XP, 5 vidas por dia, ofensiva com congelamento, conquistas, liga semanal (você contra você da semana passada) e níveis de Estagiário(a) de QA até Arquiteto(a) de Qualidade com IA.
+- **Revisão espaçada**: o que você erra volta no momento certo.
+- **Mentor**: plano da semana, mapa de domínio, avisos de ritmo, retrospectivas, diário, agenda `.ics` e dicas de carreira.
+- **Avaliação prática** em cada ilha: estudo de caso na **Loja Bugada** (uma loja fictícia com defeitos plantados), corrigido pela IA com **rubrica pública** (Conceitos 35%, Uso crítico da IA 25%, Comunicação 25%, Qualidade técnica 15%; nota mínima 6,0; até 3 tentativas por dia).
+- **Certificados** verificáveis por ID, em PNG, PDF e SVG, com botão para o LinkedIn.
+- **Curadoria com orçamento**: você define quanto quer gastar por ilha (de R$ 0 a R$ 100; padrão R$ 0). A prioridade é sempre grátis com certificado, depois grátis, depois pago barato.
+
+Seus dados ficam **só no seu computador** (navegador + pasta `meu-progresso/`). Não há servidor nem telemetria.
+
+## Escolha como usar a IA
+
+A Ilha 1 funciona sem IA. A partir da Ilha 2, o conteúdo é gerado na hora com pesquisa atualizada. Você escolhe:
+
+### Modo A: dentro do jogo
+
+1. Abra **Configurações** e escolha “Modo A”.
+2. Escolha o provedor:
+   - **Anthropic (Claude)**: crie a chave em https://console.anthropic.com/settings/keys, copie e cole no campo “Chave de API”. Gerar uma ilha custa alguns centavos a poucos dólares, conforme o modelo. O jogo mostra a estimativa **antes** de gerar e registra o gasto no Mentor.
+   - **Ollama (grátis, no seu computador)**: siga o passo a passo abaixo.
+   - **OpenAI ou Gemini**: cole a chave e o nome exato do modelo, que aparece no painel do provedor.
+3. A chave fica só no seu navegador e só é enviada para o provedor escolhido.
+
+<details>
+<summary><strong>Passo a passo do Ollama (IA local e gratuita)</strong></summary>
+
+1. Baixe e instale em https://ollama.com/download.
+2. No terminal, baixe um modelo, por exemplo: `ollama pull llama3.1` (precisa de uns 5 GB livres).
+3. Confira com `ollama list`: o nome do modelo deve aparecer.
+4. Deixe o Ollama aberto (ele roda em http://localhost:11434). Se o jogo disser que não conseguiu falar com o Ollama, feche-o e abra pelo terminal liberando o jogo: no macOS/Linux, `OLLAMA_ORIGINS=http://localhost:5173 ollama serve`; no Windows (PowerShell), `$env:OLLAMA_ORIGINS="http://localhost:5173"; ollama serve`.
+5. No jogo, em Configurações, escolha “Ollama” e digite o nome do modelo exatamente como aparece no `ollama list`.
+6. Modelos locais não pesquisam na web: a curadoria usa as fontes verificadas pela comunidade.
+
+</details>
+
+### Modo B: pelo Claude Code (ou outro agente de código)
+
+Sem chave dentro do jogo. Você conversa com o agente no terminal e ele cria os arquivos que o jogo lê.
+
+1. Instale o Claude Code seguindo https://code.claude.com/docs.
+2. Na pasta `bugquest-ia`, rode `claude`.
+3. Use os comandos:
+
+| Comando | O que faz |
+| --- | --- |
+| `/comecar` | Confere a instalação e explica os primeiros passos |
+| `/proxima-ilha 2` | Pesquisa fontes e gera lições, exercícios e avaliação da ilha |
+| `/avaliar 1` | Corrige sua avaliação prática com a rubrica pública |
+| `/atualizar-curadoria 2` | Refaz a pesquisa de fontes, respeitando seu orçamento |
+| `/certificado` | Lista seus certificados e ajuda a postar no LinkedIn |
+| `/status` | Resume seu progresso e sugere o próximo passo |
+| `/sincronizar` | Publica seu progresso no Modo comunidade |
+
+4. Volte ao jogo e clique em “Carregar arquivos do Claude Code”.
+
+Outros agentes (Codex, Gemini CLI, Cursor) leem o [AGENTS.md](AGENTS.md).
+
+## Loja Bugada
+
+```bash
+npm run loja
+```
+
+Abra http://localhost:3000. É uma loja fictícia (web + API + banco + assistente com IA) com defeitos plantados para você caçar nas avaliações. A especificação fica em [app-referencia/ESPECIFICACAO.md](app-referencia/ESPECIFICACAO.md). Não leia o código antes de terminar a exploração!
+
+## Modo comunidade (opcional)
+
+Quer aparecer no ranking, compartilhar fontes e propor desafios? Tudo acontece pelo GitHub, sem servidor próprio.
+
+1. Crie uma conta em https://github.com (grátis).
+2. No jogo, abra **Configurações > Modo comunidade**, preencha seu usuário e marque o que quer publicar (ranking, notas, certificados).
+3. Crie um token: entre em https://github.com/settings/tokens, clique em “Generate new token (classic)”, dê o nome “BugQuest.IA”, validade de 90 dias, marque **só** `public_repo` e clique em “Generate token”. Copie o código que começa com `ghp_`.
+4. Cole o token no jogo e clique em **Sincronizar agora**. O jogo cria seu fork, grava `alunos/<seu-usuario>/` e abre um Pull Request.
+5. Um robô confere se o PR só mexe na sua pasta, valida os arquivos e procura segredos. Se estiver tudo certo, ele faz o merge sozinho e o placar atualiza em alguns minutos.
+
+Ranking e verificação de certificados: https://icarohsilva.github.io/bugquest-ia
+
+### Praça
+
+- **Discussions**: tire dúvidas por ilha e troque experiências em https://github.com/Icarohsilva/bugquest-ia/discussions.
+- **Comentários nas lições**: cada lição tem um botão “Comentários da comunidade” (giscus).
+- **Desafios**: proponha pela aba Praça (máx. 2 por semana). Fácil vale 50 XP, médio 100 e difícil 200. Quem propõe ganha 100 XP + 5 por pessoa que resolver (até 300).
+
+## Para quem mantém o repositório (configuração única)
+
+<details>
+<summary><strong>Ativar GitHub Pages, Discussions, giscus e o merge automático</strong></summary>
+
+1. **Pages:** Settings > Pages > em “Source”, escolha **GitHub Actions**. Depois, em Actions, rode o workflow “Placar e Praça (GitHub Pages)” com “Run workflow”. Confirme em https://icarohsilva.github.io/bugquest-ia.
+2. **Discussions:** Settings > General > marque **Discussions**. Na aba Discussions, crie as categorias “Dúvidas por ilha” (formato Q&A), “Mostre seu projeto” e “Desafios”.
+3. **Permissões das Actions:** Settings > Actions > General > em “Workflow permissions”, marque **Read and write permissions** e **Allow GitHub Actions to create and approve pull requests**. Salve.
+4. **giscus:** instale o app em https://github.com/apps/giscus no repositório. Entre em https://giscus.app, informe `Icarohsilva/bugquest-ia`, escolha a categoria “Dúvidas por ilha” e copie `data-repo-id` e `data-category-id` para `CONFIG_GISCUS` em `app/src/config.ts`. Enquanto estiverem vazios, o jogo mostra um link para as Discussions.
+5. **Proteção do main:** Settings > Branches > adicione uma regra para `main` exigindo o check “CI”. O merge automático só aceita arquivos em `alunos/`, `comunidade/` e `desafios/propostos/`.
+6. **Pré-revisão de desafios por IA (opcional):** em Settings > Secrets and variables > Actions, crie o segredo `ANTHROPIC_API_KEY`.
+
+</details>
+
+## Comandos úteis
+
+| Comando | Para quê |
+| --- | --- |
+| `npm run dev` | Abre o jogo em http://localhost:5173 |
+| `npm run loja` | Abre a Loja Bugada em http://localhost:3000 |
+| `npm test` | Valida conteúdo e roda os testes do jogo, da loja, dos scripts e dos evals |
+| `npm run test:e2e` | Testes ponta a ponta e de acessibilidade (Playwright + axe-core) |
+| `npm run lint` | ESLint (com regras de acessibilidade) e checagem de tipos |
+| `npm run validar-conteudo` | Confere todo o conteúdo contra os schemas |
+| `npm run verificar-links` | Confere se os links da curadoria abrem |
+| `npm run evals` | Testa os prompts de IA (offline; `-- --ao-vivo` usa sua chave) |
+
+## Estrutura
+
+```
+app/              o jogo (Vite + React + TypeScript + Tailwind + Zustand + Zod)
+app-referencia/   a Loja Bugada (Node, sem dependências além do SDK opcional)
+conteudo/         grade das 18 ilhas, Ilha 1, rubricas e JSON Schemas
+curadoria/        fontes externas verificadas
+alunos/           progresso público de quem participa do Modo comunidade
+comunidade/       pesquisas de fontes compartilhadas
+desafios/         desafios propostos e ativos
+placar/           site do GitHub Pages (ranking e verificação de certificados)
+scripts/          validação, placar, links e merge automático
+evals/            testes dos prompts de IA
+.claude/          comandos do Modo B
+```
+
+## Contribua
+
+Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de conduta](CODE_OF_CONDUCT.md). Os próximos passos estão no [ROADMAP.md](ROADMAP.md).
+
+## Licenças
+
+- Código: [MIT](LICENSE).
+- Conteúdo educacional: [CC BY-SA 4.0](LICENSE-CONTEUDO.md).
+
+A grade da trilha é apenas um mapa de temas. Todo o conteúdo é original ou vem de fontes abertas citadas. Os cursos externos da curadoria pertencem aos seus autores e não têm relação com o BugQuest.IA.

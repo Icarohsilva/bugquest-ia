@@ -1,0 +1,41 @@
+# BugQuest.IA: instruções para o Claude Code
+
+Este repositório é o **BugQuest.IA**, um jogo local de aprendizado (estilo Duolingo) para uma trilha de 12 meses em **Testes de Software com IA**, todo em português do Brasil. Você é usado(a) aqui de dois jeitos:
+
+1. **Modo B do aluno**: o aluno roda comandos como `/proxima-ilha 2` e você gera arquivos em `meu-progresso/`, que o jogo lê.
+2. **Contribuição**: alguém está mudando o código ou o conteúdo do jogo.
+
+## Regras inegociáveis
+
+1. **Não é pós-graduação.** Nunca descreva a trilha como “pós-graduação”, “especialização” ou “lato sensu”, nem diga que tem reconhecimento do MEC. Use “trilha”, “jornada” ou “programa de estudos de 1 ano”. O certificado é de **conclusão de trilha comunitária**.
+2. **A grade é só mapa de temas.** Todo conteúdo é original ou vem de fontes abertas citadas. Não copie textos, aulas, marcas, logos nem nomes de professores de nenhum curso.
+3. **Nada de segredo no repositório.** Chaves e tokens ficam em `.env.local` (ignorado) ou no navegador. Nunca escreva chaves em arquivos versionados.
+4. **Fontes externas sempre verificadas.** Cada fonte tem link, data de verificação, preço e indicação de certificado. Não invente cursos, URLs nem preços. Se não conseguir verificar abrindo a página, **não inclua**.
+5. **Dados do aluno ficam na máquina dele.** `meu-progresso/` é ignorado pelo git. Só vai para `alunos/<usuario>/` o que o aluno escolheu publicar (use `npm run exportar-publico`).
+6. **Sempre passo a passo.** Ao orientar o aluno, use passos numerados: onde clicar, o que digitar e como confirmar que deu certo.
+
+## Mapa do repositório
+
+- `conteudo/grade.yaml`: as 18 ilhas (temporadas, objetivos, tópicos obrigatórios).
+- `conteudo/base/ilha-01/`: Ilha 1 escrita pela comunidade (exemplo de formato e de tom).
+- `conteudo/rubricas/padrao.yaml`: rubrica pública (35/25/25/15, nota mínima 6,0).
+- `conteudo/schemas/*.schema.json`: JSON Schemas (gerados de `app/src/schemas/index.ts`).
+- `curadoria/fontes-verificadas.yaml`: fontes externas verificadas.
+- `app/src/ia/prompts/*.md`: prompts versionados do Curador, Gerador, Avaliador e nota de prompt. **No Modo B, siga as mesmas instruções desses prompts.**
+- `app-referencia/`: a Loja Bugada (`npm run loja`), loja fictícia com defeitos plantados. A especificação está em `app-referencia/ESPECIFICACAO.md`.
+- `meu-progresso/`: dados locais do aluno (espelho de `progresso.json`, ilhas geradas, entregas e resultados).
+
+## Arquivos que o jogo lê no Modo B
+
+| Arquivo | Formato | Como validar |
+| --- | --- | --- |
+| `meu-progresso/ilhas/ilha-NN/conteudo.json` | `conteudo-ilha.schema.json` | `npm run validar-arquivo -- conteudo-ilha <arquivo>` |
+| `meu-progresso/avaliacoes/ilha-NN-resultado.json` | `correcao-ia.schema.json` | `npm run validar-arquivo -- correcao <arquivo>` |
+
+Sempre valide e corrija até passar antes de dizer ao aluno que terminou.
+
+## Antes de terminar uma mudança de código
+
+1. `npm run lint`
+2. `npm test`
+3. `npm run test:e2e` (se mexeu em telas)

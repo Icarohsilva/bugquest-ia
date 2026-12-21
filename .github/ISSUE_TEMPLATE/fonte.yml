@@ -1,0 +1,30 @@
+name: 🔗 Sugerir ou corrigir fonte externa
+description: Curso, vídeo ou artigo para a curadoria (ou link quebrado / preço que mudou)
+labels: [curadoria]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Link
+    validations: { required: true }
+  - type: input
+    id: ilha
+    attributes:
+      label: Para qual ilha?
+    validations: { required: true }
+  - type: input
+    id: preco
+    attributes:
+      label: Preço atual (R$) e se dá certificado
+      placeholder: "Grátis, com certificado"
+    validations: { required: true }
+  - type: input
+    id: verificado
+    attributes:
+      label: Data em que você conferiu
+      placeholder: "2026-12-21"
+    validations: { required: true }
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Por que ajuda nesta ilha?

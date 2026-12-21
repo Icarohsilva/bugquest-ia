@@ -21,7 +21,7 @@ export function caminhoSeguro(raiz: string, caminho: string | null): string | nu
   return alvo;
 }
 
-function origemLocal(req: IncomingMessage): boolean {
+export function origemLocal(req: IncomingMessage): boolean {
   const host = (req.headers.host ?? '').split(':')[0];
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(host);
   const origem = req.headers.origin;

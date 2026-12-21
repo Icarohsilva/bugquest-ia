@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BugQuest.IA · Placar da comunidade</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; background: #f5f3ff; color: #1f2937; }
+      header { background: #7c3aed; color: #fff; padding: 1.5rem; }
+      main { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
+      table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; }
+      th, td { padding: 0.6rem; text-align: left; border-bottom: 1px solid #e5e7eb; }
+      a { color: #5b21b6; font-weight: 700; }
+      .aviso { background: #fef3c7; padding: 0.75rem; border-radius: 12px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>🐞🔍 BugQuest.IA: placar da comunidade</h1>
+      <p>Trilha comunitária e gratuita de Testes de Software com IA. Não é pós-graduação.</p>
+    </header>
+    <main>
+      <p class="aviso">Só aparece aqui quem escolheu participar do ranking no jogo. ⚠️ marca dados que o robô antifraude pediu para conferir.</p>
+      <h2 id="titulo">Ranking da semana</h2>
+      <table aria-labelledby="titulo">
+        <thead><tr><th scope="col">#</th><th scope="col">Pessoa</th><th scope="col">Nível</th><th scope="col">XP na semana</th><th scope="col">Ofensiva</th><th scope="col">Ilhas</th></tr></thead>
+        <tbody id="linhas"><tr><td colspan="6">Carregando…</td></tr></tbody>
+      </table>
+      <p><a href="verificar.html">Verificar um certificado</a> · <a href="https://github.com/Icarohsilva/bugquest-ia">Repositório</a></p>
+    </main>
+    <script>
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      fetch('placar.json').then((r) => r.json()).then((p) => {
+        document.getElementById('titulo').textContent = `Ranking da semana ${p.semana}`;
+        document.getElementById('linhas').innerHTML = p.ranking.length
+          ? p.ranking.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.apelido)} (@${esc(l.usuario)})${l.alertas.length ? ` <span title="${esc(l.alertas.join('; '))}">⚠️</span>` : ''}</td><td>${esc(l.nivel)}</td><td>${l.xpSemana}</td><td>🔥 ${l.ofensiva}</td><td>${l.ilhas}</td></tr>`).join('')
+          : '<tr><td colspan="6">Ninguém no ranking ainda.</td></tr>';
+      });
+    </script>
+  </body>
+</html>

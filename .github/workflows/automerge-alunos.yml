@@ -1,0 +1,74 @@
+# Merge automático dos PRs de alunos (Modo comunidade).
+# SEGURANÇA: usa pull_request_target, mas NUNCA faz checkout nem executa o
+# código do PR. Os arquivos do PR são lidos como texto pela API do GitHub.
+name: Merge automático de alunos
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'alunos/**'
+      - 'comunidade/**'
+      - 'desafios/propostos/**'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: automerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TEM_CHAVE: ${{ secrets.ANTHROPIC_API_KEY != '' && 'sim' || 'nao' }}
+    steps:
+      - name: Checkout do código do repositório (não do PR)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Validar arquivos do PR
+        id: validar
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMERO: ${{ github.event.pull_request.number }}
+          PR_AUTOR: ${{ github.event.pull_request.user.login }}
+          ARQUIVO_COMENTARIO: ${{ runner.temp }}/comentario.md
+        run: npm run validar-pr-aluno
+      - name: Pré-revisão de desafios por IA (opcional)
+        if: steps.validar.outputs.automerge == 'true' && env.TEM_CHAVE == 'sim'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMERO: ${{ github.event.pull_request.number }}
+          ARQUIVO_REVISAO: ${{ runner.temp }}/revisao.md
+        run: |
+          npx tsx scripts/pre-revisar-desafio.ts
+          if [ -s "$ARQUIVO_REVISAO" ]; then gh pr comment "$PR_NUMERO" --repo "$GITHUB_REPOSITORY" --body-file "$ARQUIVO_REVISAO"; fi
+      - name: Comentar resultado
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -s "${{ runner.temp }}/comentario.md" ]; then
+            gh pr comment ${{ github.event.pull_request.number }} --repo "$GITHUB_REPOSITORY" --body-file "${{ runner.temp }}/comentario.md"
+          fi
+      - name: Merge automático
+        if: steps.validar.outputs.automerge == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr merge ${{ github.event.pull_request.number }} --repo "$GITHUB_REPOSITORY" --squash --delete-branch=false
+      - name: Falhar se não passou
+        if: steps.validar.outputs.automerge != 'true'
+        run: exit 1

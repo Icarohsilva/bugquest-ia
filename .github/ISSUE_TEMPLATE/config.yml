@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Dúvidas sobre o conteúdo das ilhas
+    url: https://github.com/Icarohsilva/bugquest-ia/discussions/categories/duvidas-por-ilha
+    about: Pergunte à galera nas Discussions (categoria “Dúvidas por ilha”).

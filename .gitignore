@@ -26,3 +26,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .claude/settings.local.json
+relatorio-links.md
+comentario-pr.md
+revisao.md

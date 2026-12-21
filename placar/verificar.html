@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BugQuest.IA · Verificar certificado</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; background: #f5f3ff; color: #1f2937; }
+      header { background: #7c3aed; color: #fff; padding: 1.5rem; }
+      main { max-width: 700px; margin: 1.5rem auto; padding: 0 1rem; }
+      input, button { font: inherit; padding: 0.6rem; border-radius: 8px; border: 1px solid #a78bfa; }
+      button { background: #7c3aed; color: #fff; border: 0; }
+      .cartao { background: #fff; padding: 1rem; border-radius: 12px; margin-top: 1rem; }
+    </style>
+  </head>
+  <body>
+    <header><h1>Verificar certificado BugQuest.IA</h1></header>
+    <main>
+      <form id="form">
+        <label for="id">ID do certificado (ex.: BQ-1A2B3C4D5E6F)</label><br />
+        <input id="id" required pattern="BQ-[0-9A-Fa-f]{12}" /> <button>Verificar</button>
+      </form>
+      <div id="resultado" class="cartao" role="status" aria-live="polite"></div>
+      <p class="cartao">Os certificados do BugQuest.IA são certificados de conclusão de trilha comunitária, sem valor de pós-graduação e sem reconhecimento do MEC. Um certificado só aparece aqui se a pessoa sincronizou o progresso no Modo comunidade e escolheu publicar suas conquistas.</p>
+    </main>
+    <script>
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      const tipos = { ilha: 'Ilha', temporada: 'Temporada', trilha: 'Trilha completa' };
+      async function verificar(id) {
+        const lista = await (await fetch('certificados.json')).json();
+        const c = lista.find((x) => x.id === id.trim().toUpperCase());
+        document.getElementById('resultado').innerHTML = c
+          ? `✅ Certificado válido: <strong>${tipos[c.tipo] ?? esc(c.tipo)} ${c.tipo === 'trilha' ? '' : c.referencia}</strong>, emitido em ${esc(c.data)} para ${esc(c.apelido)} (@${esc(c.usuario)}).`
+          : '❌ Não encontrei este ID. Ele pode estar errado, ou a pessoa não publicou o certificado no Modo comunidade.';
+      }
+      document.getElementById('form').addEventListener('submit', (e) => { e.preventDefault(); verificar(document.getElementById('id').value); });
+      const inicial = new URLSearchParams(location.search).get('id');
+      if (inicial) { document.getElementById('id').value = inicial; verificar(inicial); }
+    </script>
+  </body>
+</html>

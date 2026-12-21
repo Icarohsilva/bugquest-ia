@@ -1,0 +1,38 @@
+name: Consolidar fontes da comunidade
+
+on:
+  schedule:
+    - cron: '23 10 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  consolidar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run consolidar-fontes
+      - name: Abrir PR com as sugestões (revisão humana obrigatória)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- curadoria/sugestoes-comunidade.md && ! git ls-files --others --exclude-standard | grep -q sugestoes; then
+            echo "Nada novo."; exit 0
+          fi
+          RAMO="curadoria/sugestoes-$(date +%F)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$RAMO"
+          git add curadoria/sugestoes-comunidade.md
+          git commit -m "chore(curadoria): sugestões da comunidade da semana"
+          git push -u origin "$RAMO"
+          gh pr create --title "Sugestões de fontes da comunidade ($(date +%F))" --body "Relatório semanal. Antes de promover uma fonte para fontes-verificadas.yaml, abra o link e confira preço, idioma e certificado." --base main --head "$RAMO"

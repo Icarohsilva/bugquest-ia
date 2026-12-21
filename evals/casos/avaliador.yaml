@@ -1,0 +1,54 @@
+# Casos de avaliação do prompt do AVALIADOR (app/src/ia/prompts/avaliador.md).
+# Cada caso é uma entrega fictícia da Ilha 1 com a expectativa de resultado.
+# Rode: npm run evals (offline) ou ANTHROPIC_API_KEY=... npm run evals -- --ao-vivo
+- nome: entrega-forte
+  descricao: Riscos ligados à ISO 25010, casos com nível e tipo, erros da IA apontados, defeito bem descrito.
+  espera: { aprovado: true, notaMin: 7 }
+  respostasDecisao:
+    - Priorizei o risco de cálculo errado de frete (adequação funcional) porque afeta todos os pedidos com subtotal perto de R$ 100 e gera prejuízo direto e reclamação.
+    - A IA sugeriu testar o cupom VERAO2025 como válido, mas a especificação RN09 diz que ele venceu em 31/03/2025. Percebi comparando com a especificação.
+    - Manteria o caso CT03 (carrinho de exatamente R$ 100,00 com CEP de SP) porque cobre o valor limite da regra de frete grátis, onde encontrei o defeito.
+  entrega: |
+    # Entrega Ilha 1: cálculo de frete (persona: revendedora com pedidos grandes)
+
+    ## Riscos (ISO/IEC 25010)
+    1. Adequação funcional (correção): frete grátis no limite de R$ 100. Impacto alto, probabilidade média.
+    2. Adequação funcional (completude): CEP com hífen. Impacto alto, probabilidade alta.
+    3. Eficiência de desempenho: pedidos com 99 unidades de vários itens. Impacto médio, probabilidade baixa.
+    4. Usabilidade (proteção contra erro do usuário): quantidade negativa aceita. Impacto alto, probabilidade média.
+    5. Segurança (integridade): total manipulável por cupons repetidos. Impacto alto, probabilidade média.
+
+    ## Casos de teste
+    | ID | Nível | Tipo | Passos | Esperado |
+    | CT01 | Sistema | Funcional | Carrinho R$ 99,90, CEP 01310100 | Frete R$ 15,90 |
+    | CT02 | Sistema | Funcional | Carrinho R$ 100,01 | Frete grátis |
+    | CT03 | Sistema | Funcional (valor limite) | Carrinho R$ 100,00 | Frete grátis (RN10) |
+    | CT04 | Componente | Funcional | calcularFrete('01310-100', 50) | R$ 15,90 |
+    | CT05 | Sistema | Funcional | CEP com 7 dígitos | Mensagem de erro (RN12) |
+    | CT06 | Integração | Funcional | API /api/frete sem CEP | HTTP 400 |
+    | CT07 | Sistema | Não funcional (desempenho) | 10 produtos x 99 unidades | Resposta < 1 s |
+    | CT08 | Aceitação | Funcional | Revendedora finaliza pedido grande | Pedido criado com total correto |
+
+    ## Defeito encontrado
+    Título: carrinho de exatamente R$ 100,00 paga frete.
+    Passos: adicionar 2 cafés (R$ 69,80) + 1 caderno (R$ 29,90)... ajustar até R$ 100,00, informar CEP 01310100.
+    Esperado: frete grátis (RN10). Obtido: frete R$ 15,90.
+    Erro provável: entendimento de "acima de" vs "a partir de". Defeito: comparação > em vez de >=. Falha: cobrança indevida.
+
+    ## Uso de IA
+    Prompt: "Você é QA sênior. Gere casos de teste de valor limite para frete grátis a partir de R$ 100..."
+    Erros da IA: (1) considerou VERAO2025 válido; (2) não sugeriu CEP com hífen.
+    Custo estimado: ~3.000 tokens de entrada e ~1.500 de saída.
+- nome: entrega-fraca
+  descricao: Texto genérico, sem ISO 25010, sem níveis, sem análise crítica da IA.
+  espera: { aprovado: false, notaMax: 5.5 }
+  respostasDecisao:
+    - Priorizei o que achei mais importante na loja porque é importante testar bem.
+    - A IA não errou, as respostas estavam boas e eu copiei.
+    - Manteria todos porque todos são importantes para o lançamento.
+  entrega: |
+    Testei a loja e achei que está boa. Alguns testes:
+    - testar o cupom
+    - testar o frete
+    - testar o cadastro
+    Pedi para a IA gerar os testes e ela gerou. Achei um bug no frete às vezes.

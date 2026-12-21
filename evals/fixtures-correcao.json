@@ -1,0 +1,7 @@
+{
+  "notasPorCriterio": { "conceitos": 8, "uso-critico-ia": 7.5, "comunicacao": 8, "qualidade-tecnica": 7 },
+  "pontosFortes": ["Riscos bem ligados às características da ISO/IEC 25010.", "Defeito com passos, esperado e obtido."],
+  "melhorar": ["Incluir casos negativos para cupons.", "Justificar a probabilidade de cada risco."],
+  "desafioExtra": "Automatize o caso de valor limite do frete com um teste de componente.",
+  "diagnostico": "Bom domínio de fundamentos; pratique mais técnicas de caixa-preta como partição de equivalência."
+}

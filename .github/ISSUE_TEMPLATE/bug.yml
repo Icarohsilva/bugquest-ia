@@ -1,0 +1,32 @@
+name: 🐞 Bug no jogo
+description: Algo no BugQuest.IA não funcionou como deveria (não vale bug plantado da Loja Bugada!)
+labels: [bug]
+body:
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      placeholder: "1. Abri a Ilha 1\n2. Cliquei em…"
+    validations: { required: true }
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Resultado esperado
+    validations: { required: true }
+  - type: textarea
+    id: obtido
+    attributes:
+      label: Resultado obtido (prints ajudam!)
+    validations: { required: true }
+  - type: input
+    id: ambiente
+    attributes:
+      label: Sistema, navegador e versão do Node
+      placeholder: "Windows 11, Chrome 140, Node 22.13"
+  - type: checkboxes
+    id: segredos
+    attributes:
+      label: Confirmação
+      options:
+        - label: Não colei nenhuma chave de API, token ou dado pessoal nesta issue.
+          required: true

@@ -27,7 +27,10 @@
     "verificar-links": "tsx scripts/verificar-links.ts",
     "placar": "tsx scripts/gerar-placar.ts",
     "validar-pr-aluno": "tsx scripts/validar-pr-aluno.ts",
-    "evals": "tsx evals/rodar-evals.ts"
+    "evals": "tsx evals/rodar-evals.ts",
+    "consolidar-fontes": "tsx scripts/consolidar-fontes.ts",
+    "validar-arquivo": "tsx scripts/validar-arquivo.ts",
+    "exportar-publico": "tsx scripts/exportar-publico.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

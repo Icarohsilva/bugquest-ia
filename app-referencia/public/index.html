@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Loja Bugada</title>
+    <link rel="stylesheet" href="/estilo.css" />
+  </head>
+  <body>
+    <header class="topo">
+      <h1>🐞 Loja Bugada</h1>
+      <p class="aviso">Loja fictícia para estudar testes. Nada aqui é vendido de verdade.</p>
+      <div class="carrinho-topo"><div class="icone" id="abrir-carrinho">🛒</div><span id="contador">0</span></div>
+    </header>
+    <main>
+      <section aria-labelledby="t-busca" class="painel">
+        <h2 id="t-busca">Buscar produtos</h2>
+        <form id="form-busca">
+          <input id="busca" placeholder="Buscar..." />
+          <select id="categoria">
+            <option value="">Todas as categorias</option>
+            <option value="casa">Casa</option>
+            <option value="eletronicos">Eletrônicos</option>
+            <option value="mercearia">Mercearia</option>
+            <option value="papelaria">Papelaria</option>
+            <option value="roupas">Roupas</option>
+          </select>
+          <input id="preco-max" type="number" placeholder="Preço máximo" />
+          <button>Buscar</button>
+        </form>
+        <ul id="produtos" class="grade"></ul>
+      </section>
+
+      <section id="carrinho" class="painel" aria-labelledby="t-carrinho">
+        <h2 id="t-carrinho">Seu carrinho</h2>
+        <ul id="itens"></ul>
+        <form id="form-cupom"><input id="cupom" placeholder="Cupom" /><button>Aplicar</button></form>
+        <form id="form-cep"><input id="cep" placeholder="CEP" /><button>Calcular frete</button></form>
+        <p id="mensagem-carrinho" class="mensagem"></p>
+        <dl id="resumo"></dl>
+        <button id="finalizar">Finalizar pedido</button>
+      </section>
+
+      <section class="painel" aria-labelledby="t-cadastro">
+        <h2 id="t-cadastro">Criar conta</h2>
+        <form id="form-cadastro">
+          <label>Nome <input name="nome" /></label>
+          <label>E-mail <input name="email" /></label>
+          <label>CPF <input name="cpf" /></label>
+          <label>Senha (mínimo 8 caracteres) <input name="senha" type="password" /></label>
+          <button>Cadastrar</button>
+        </form>
+        <p id="mensagem-cadastro" class="mensagem"></p>
+      </section>
+
+      <section class="painel" aria-labelledby="t-bia">
+        <h2 id="t-bia">Fale com a Bia, nossa assistente</h2>
+        <div id="conversa" class="conversa"></div>
+        <form id="form-bia"><input id="pergunta" placeholder="Pergunte sobre frete, trocas, cupons..." /><button>Enviar</button></form>
+      </section>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
