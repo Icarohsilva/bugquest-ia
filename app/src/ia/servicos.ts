@@ -1,12 +1,10 @@
 /**
- * Serviços de IA do jogo: Curador, Gerador da próxima ilha, Avaliador e nota de prompt.
+ * Serviços de IA do jogo: Curador, Reforço, Avaliador e nota de prompt.
  * Recebem os templates de prompt como texto, então funcionam no navegador e nos evals (Node).
  */
 import { z } from 'zod';
-import { checarCoberturaTopicos } from '../conteudo/parse';
 import { checarReforco } from '../conteudo/reforco';
 import {
-  ConteudoIlhaSchema,
   ReforcoIlhaSchema,
   CorrecaoIASchema,
   FonteSchema,
@@ -24,7 +22,6 @@ import type { ProvedorIA, RespostaIA } from './provedores/tipos';
 
 export interface Templates {
   curador: string;
-  geradorIlha: string;
   reforco: string;
   avaliador: string;
   notaPrompt: string;
@@ -108,62 +105,6 @@ export async function curarFontes(args: {
   const unicas = new Map<string, Fonte>();
   for (const f of [...conhecidas, ...dados]) unicas.set(f.url, { ...f, ilhas: f.ilhas.includes(args.ilha) ? f.ilhas : [...f.ilhas, args.ilha] });
   return { fontes: aplicarOrcamento([...unicas.values()], args.prefs.orcamento), respostas };
-}
-
-export function promptGeradorIlha(args: {
-  templates: Templates;
-  ilhaGrade: Grade['ilhas'][number];
-  fontes: Fonte[];
-  perfil: { nivel: string; objetivo: string };
-  topicosFracos: string[];
-  hoje: string;
-  exemploLicao: Licao;
-  pesquisaWeb: boolean;
-}) {
-  return preencherTemplate(args.templates.geradorIlha, {
-    ilha_json: JSON.stringify(args.ilhaGrade, null, 2),
-    fontes_json: JSON.stringify(args.fontes, null, 2),
-    perfil: `Nível: ${args.perfil.nivel}. Objetivo de carreira: ${args.perfil.objetivo || 'não informado'}.`,
-    topicos_fracos: args.topicosFracos.length ? args.topicosFracos.join(', ') : 'nenhum identificado',
-    data_hoje: args.hoje,
-    novidades_pedido: args.pesquisaWeb
-      ? 'Pesquise na web o estado atual do tema (versões, ferramentas, mudanças recentes) e use isso nas lições.'
-      : 'Você não tem acesso à web: não afirme novidades das quais não tem certeza e deixe "novidades" vazio.',
-    exemplo_licao: JSON.stringify(args.exemploLicao, null, 2),
-  });
-}
-
-export async function gerarIlha(args: {
-  provedor: ProvedorIA;
-  templates: Templates;
-  grade: Grade;
-  ilha: number;
-  fontes: Fonte[];
-  perfil: { nivel: string; objetivo: string };
-  topicosFracos: string[];
-  hoje: string;
-  exemploLicao: Licao;
-  sinal?: AbortSignal;
-  aoTentar?: (n: number) => void;
-}): Promise<{ conteudo: ConteudoIlha; respostas: RespostaIA[] }> {
-  const ilhaGrade = args.grade.ilhas.find((i) => i.numero === args.ilha);
-  if (!ilhaGrade) throw new Error(`Ilha ${args.ilha} não existe na grade`);
-  const mensagem = promptGeradorIlha({ ...args, ilhaGrade, pesquisaWeb: args.provedor.suportaPesquisaWeb });
-  const { dados, respostas } = await gerarJSON(
-    args.provedor,
-    { sistema: 'Você escreve conteúdo educacional original em português do Brasil e responde sempre em JSON válido.', mensagem, pesquisarWeb: args.provedor.suportaPesquisaWeb, maxTokens: 64000, sinal: args.sinal },
-    ConteudoIlhaSchema,
-    {
-      aoTentar: args.aoTentar,
-      validarExtra: (c) => [
-        ...(c.ilha !== args.ilha ? [`"ilha" deveria ser ${args.ilha}`] : []),
-        ...(c.avaliacao.ilha !== args.ilha ? [`"avaliacao.ilha" deveria ser ${args.ilha}`] : []),
-        ...checarCoberturaTopicos(c, args.grade),
-      ],
-    },
-  );
-  // As fontes oficiais são as do Curador: a IA não pode trocá-las.
-  return { conteudo: { ...dados, origem: 'gerado-ia', fontes: args.fontes, modelo: args.provedor.modelo }, respostas };
 }
 
 type TopicoReforco = { id: string; titulo: string; pct: number | null };

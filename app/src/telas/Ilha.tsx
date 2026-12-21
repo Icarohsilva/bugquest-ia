@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { GerarIlha } from '../componentes/GerarIlha';
+import { AtualizarFontes } from '../componentes/AtualizarFontes';
+import { GerarReforco } from '../componentes/GerarReforco';
 import { Giscus } from '../componentes/Giscus';
 import { Mascote } from '../componentes/Mascote';
 import { grade, pesquisasComunidade } from '../conteudo/repositorio';
 import { useJogo } from '../estado/loja';
-import { conteudoDaIlha, ilhaDesbloqueada, ilhasConcluidas, licoesFeitas, melhorAvaliacao, useConteudoLocal } from '../estado/seletores';
+import { conteudoDaIlha, ilhaDesbloqueada, ilhasConcluidas, licoesFeitas, melhorAvaliacao, reforcoDaIlha, useConteudoLocal } from '../estado/seletores';
 import { formatarData } from '../jogo/datas';
 import { formatarBRL } from '../ia/custo';
 import { caminho } from '../rotas';
@@ -15,11 +16,13 @@ export function TelaIlha({ ilha }: { ilha: number }) {
   const alternarFonte = useJogo((s) => s.alternarFonteConcluida);
   const registrarGastoCurso = useJogo((s) => s.registrarGastoCurso);
   const locais = useConteudoLocal((s) => s.ilhas);
+  const locaisReforco = useConteudoLocal((s) => s.reforcos);
   const [atualizando, setAtualizando] = useState(false);
   const info = grade.ilhas.find((i) => i.numero === ilha);
   if (!info) return null;
   const temporada = grade.temporadas.find((t) => t.numero === info.temporada);
   const conteudo = conteudoDaIlha(ilha, progresso, locais);
+  const reforco = reforcoDaIlha(ilha, progresso, locaisReforco);
   const liberada = ilhaDesbloqueada(ilha, progresso);
   const feitas = licoesFeitas(progresso, conteudo);
   const concluida = ilhasConcluidas(progresso).includes(ilha);
@@ -74,7 +77,9 @@ export function TelaIlha({ ilha }: { ilha: number }) {
           </p>
         </div>
       ) : !conteudo ? (
-        <GerarIlha ilha={ilha} />
+        <div className="cartao" role="alert">
+          <p>O conteúdo desta ilha não foi encontrado. Atualize o jogo com git pull.</p>
+        </div>
       ) : (
         <>
           <section aria-labelledby="licoes">
@@ -110,6 +115,39 @@ export function TelaIlha({ ilha }: { ilha: number }) {
                 );
               })}
             </ol>
+          </section>
+
+          <section className="grid gap-3" aria-labelledby="reforco">
+            <h2 id="reforco" className="text-xl font-extrabold">
+              💪 Reforço com IA
+            </h2>
+            {reforco && (
+              <ul className="grid gap-3">
+                {reforco.licoes.map((l) => {
+                  const r = progresso.licoes[`${ilha}:${l.id}`];
+                  return (
+                    <li key={l.id}>
+                      <a
+                        href={caminho({ tela: 'licao', ilha, licao: l.id })}
+                        className={`flex w-full max-w-md items-center gap-3 rounded-3xl border-2 border-b-8 p-3 ${r ? 'border-limao-500 bg-limao-300/30' : 'border-uva-400 bg-white hover:-translate-y-0.5 dark:bg-slate-900'}`}
+                      >
+                        <span className={`flex size-12 shrink-0 items-center justify-center rounded-full text-xl font-extrabold text-white ${r ? 'bg-limao-500' : 'bg-uva-600'}`} aria-hidden="true">
+                          {r ? (r.perfeita ? '💎' : '✓') : '💪'}
+                        </span>
+                        <span className="flex-1">
+                          <span className="block font-extrabold">{l.titulo}</span>
+                          <span className="sr-only">{r ? 'Concluída. ' : 'Disponível. '}</span>
+                          <span className="ajuda">
+                            {l.duracaoMin} min · {l.exercicios.length} exercícios{r ? ` · ${Math.round(r.melhorPontuacao * 100)}%` : ''}
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <GerarReforco ilha={ilha} />
           </section>
 
           <section className="cartao grid gap-3" aria-labelledby="aval">
@@ -195,7 +233,7 @@ export function TelaIlha({ ilha }: { ilha: number }) {
               })}
             </ul>
             {atualizando ? (
-              <GerarIlha ilha={ilha} somenteCuradoria aoTerminar={() => setAtualizando(false)} />
+              <AtualizarFontes ilha={ilha} aoTerminar={() => setAtualizando(false)} />
             ) : (
               <button type="button" className="botao-secundario justify-self-start" onClick={() => setAtualizando(true)}>
                 Atualizar esta ilha

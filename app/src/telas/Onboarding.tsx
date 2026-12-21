@@ -217,7 +217,7 @@ export function Onboarding() {
             {(
               [
                 ['chave-propria', 'Modo A: chave própria, dentro do jogo', 'Cole uma chave de API (Anthropic, OpenAI, Gemini) ou use o Ollama, grátis, no seu computador.'],
-                ['claude-code', 'Modo B: pelo Claude Code (ou outra IA de código)', 'Sem chave no jogo: você roda comandos como /proxima-ilha no Claude Code e o jogo lê os arquivos.'],
+                ['claude-code', 'Modo B: pelo Claude Code (ou outra IA de código)', 'Sem chave no jogo: você roda comandos como /reforco e /avaliar no Claude Code e o jogo lê os arquivos.'],
                 ['depois', 'Decidir depois', 'Comece pela Ilha 1 agora e escolha quando chegar na avaliação.'],
               ] as const
             ).map(([v, t, d]) => (
