@@ -1,0 +1,290 @@
+/**
+ * Estado global do jogo (Zustand), salvo no IndexedDB do navegador.
+ * Toda regra de negócio fica em ../jogo (funções puras e testadas);
+ * aqui só orquestramos e gravamos.
+ */
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import type { Certificado, ConteudoIlha, Exercicio, ResultadoAvaliacao } from '../schemas';
+import { CONQUISTAS, novasConquistas, type Conquista } from '../jogo/conquistas';
+import { diaLocal } from '../jogo/datas';
+import { registrarTentativa } from '../jogo/dominio';
+import { XP } from '../jogo/niveis';
+import { ganharCongelamento, registrarEstudo, verificarOfensiva } from '../jogo/ofensiva';
+import { agendarErro, responderRevisao } from '../jogo/revisao';
+import { atualizarVidas, MAX_VIDAS } from '../jogo/vidas';
+import { armazenamentoLocal, salvarArquivoLocal } from './armazenamento';
+import type { CertificadoExterno, Configuracoes, EntregaPendente, GastoTokens, ItemRevisao, Perfil, Progresso, Segredos } from './tipos';
+
+export const VERSAO_DADOS = 1;
+
+export const configuracoesPadrao = (): Configuracoes => ({
+  orcamentoPorIlha: 0,
+  idiomaFontes: 'pt-BR-en',
+  formatos: { video: true, texto: true, cursoComCertificado: true },
+  aceitaSemCertificado: true,
+  modoIA: 'depois',
+  provedor: 'anthropic',
+  modelo: '',
+  urlOllama: 'http://localhost:11434',
+  cotacaoDolar: 5.5,
+  tema: 'sistema',
+  sons: true,
+  lembretes: { ativo: false, dias: [1, 3, 5], hora: '19:00' },
+  comunidade: { usuarioGithub: '', participaRanking: false, mostrarNotas: false, publicarConquistas: false },
+});
+
+export const progressoInicial = (): Progresso => ({
+  xp: [],
+  vidas: { quantidade: MAX_VIDAS, dia: diaLocal(), ultimaRecargaMs: Date.now() },
+  ofensiva: { atual: 0, recorde: 0, congelamentos: 0, congeladosUsados: [] },
+  licoes: {},
+  topicos: {},
+  revisao: [],
+  conquistas: {},
+  minutosPorDia: {},
+  avaliacoes: [],
+  tentativas: [],
+  entregas: {},
+  certificados: [],
+  certificadosExternos: [],
+  gastosCursos: [],
+  gastosTokens: [],
+  ilhasGeradas: {},
+  fontesConcluidas: [],
+  diario: [],
+  diagnosticos: {},
+});
+
+export interface Notificacao {
+  id: number;
+  tipo: 'conquista' | 'nivel' | 'info' | 'erro';
+  titulo: string;
+  texto?: string;
+  emoji?: string;
+}
+
+interface EstadoJogo {
+  versao: number;
+  perfil: Perfil | null;
+  config: Configuracoes;
+  segredos: Segredos;
+  progresso: Progresso;
+  notificacoes: Notificacao[];
+  carregado: boolean;
+
+  concluirOnboarding: (perfil: Perfil, config: Partial<Configuracoes>, segredos: Segredos) => void;
+  atualizarPerfil: (p: Partial<Perfil>) => void;
+  atualizarConfig: (c: Partial<Configuracoes>) => void;
+  atualizarSegredos: (s: Partial<Segredos>) => void;
+
+  aoAbrir: () => void;
+  responderExercicio: (args: { ilha: number; licao: string; exercicio: Exercicio; acertou: boolean; tentativa: number; revisao?: ItemRevisao }) => void;
+  concluirLicao: (args: { ilha: number; licao: string; pontuacao: number; perfeita: boolean; minutos: number }) => void;
+  concluirRevisao: (minutos: number) => void;
+  registrarAvaliacao: (r: ResultadoAvaliacao) => void;
+  registrarTentativaAvaliacao: (ilha: number) => void;
+  salvarEntrega: (e: EntregaPendente) => void;
+  adicionarCertificado: (c: Certificado) => void;
+  adicionarCertificadoExterno: (c: CertificadoExterno) => void;
+  removerCertificadoExterno: (id: string) => void;
+  registrarGastoTokens: (g: GastoTokens) => void;
+  registrarGastoCurso: (ilha: number, fonte: string, valorBRL: number) => void;
+  alternarFonteConcluida: (fonteId: string) => void;
+  salvarIlhaGerada: (c: ConteudoIlha) => void;
+  salvarDiagnostico: (ilha: number, texto: string) => void;
+  anotarDiario: (texto: string) => void;
+  ganharXP: (xp: number, motivo: string) => void;
+  dispensarNotificacao: (id: number) => void;
+  notificar: (n: Omit<Notificacao, 'id'>) => void;
+  importarProgresso: (dados: { perfil: Perfil; config: Configuracoes; progresso: Progresso }) => void;
+  apagarTudo: () => void;
+}
+
+let contadorNotificacao = 0;
+
+/** Aplica conquistas novas, dando congelamentos quando for o caso. */
+function comConquistas(progresso: Progresso): { progresso: Progresso; novas: Conquista[] } {
+  const novas = novasConquistas(progresso);
+  if (!novas.length) return { progresso, novas };
+  const hoje = diaLocal();
+  let ofensiva = progresso.ofensiva;
+  for (const c of novas) if (c.daCongelamento) ofensiva = ganharCongelamento(ofensiva);
+  return {
+    progresso: { ...progresso, ofensiva, conquistas: { ...progresso.conquistas, ...Object.fromEntries(novas.map((c) => [c.id, hoje])) } },
+    novas,
+  };
+}
+
+export const useJogo = create<EstadoJogo>()(
+  persist(
+    (set, get) => {
+      const notificarConquistas = (novas: Conquista[]) =>
+        novas.map((c) => ({ id: ++contadorNotificacao, tipo: 'conquista' as const, titulo: `Conquista: ${c.titulo}`, texto: c.descricao + (c.daCongelamento ? ' Você ganhou 1 congelamento de ofensiva! 🧊' : ''), emoji: c.emoji }));
+
+      const espelhar = () => {
+        const { perfil, config, progresso } = get();
+        if (!perfil) return;
+        // Espelho em meu-progresso/ (só funciona com npm run dev). Sem segredos.
+        void salvarArquivoLocal('progresso.json', JSON.stringify({ versao: VERSAO_DADOS, perfil, config, progresso: { ...progresso, ilhasGeradas: {} } }, null, 2));
+      };
+
+      return {
+        versao: VERSAO_DADOS,
+        perfil: null,
+        config: configuracoesPadrao(),
+        segredos: { chaves: {} },
+        progresso: progressoInicial(),
+        notificacoes: [],
+        carregado: false,
+
+        concluirOnboarding: (perfil, config, segredos) => {
+          set((s) => ({ perfil, config: { ...s.config, ...config }, segredos: { ...s.segredos, ...segredos, chaves: { ...s.segredos.chaves, ...segredos.chaves } } }));
+          espelhar();
+        },
+        atualizarPerfil: (p) => set((s) => ({ perfil: s.perfil ? { ...s.perfil, ...p } : s.perfil })),
+        atualizarConfig: (c) => set((s) => ({ config: { ...s.config, ...c } })),
+        atualizarSegredos: (sg) => set((s) => ({ segredos: { ...s.segredos, ...sg, chaves: { ...s.segredos.chaves, ...(sg.chaves ?? {}) } } })),
+
+        aoAbrir: () => {
+          const hoje = diaLocal();
+          set((s) => ({
+            progresso: {
+              ...s.progresso,
+              vidas: atualizarVidas(s.progresso.vidas, hoje, Date.now()),
+              ofensiva: verificarOfensiva(s.progresso.ofensiva, hoje),
+            },
+          }));
+        },
+
+        responderExercicio: ({ ilha, licao, exercicio, acertou, tentativa, revisao }) => {
+          const hoje = diaLocal();
+          set((s) => {
+            const p = s.progresso;
+            const topicos = registrarTentativa(p.topicos, exercicio.topico, acertou);
+            let fila = p.revisao;
+            let xp = p.xp;
+            let vidas = atualizarVidas(p.vidas, hoje, Date.now());
+            if (revisao) {
+              fila = responderRevisao(fila, revisao, acertou, hoje);
+              if (acertou) {
+                xp = [...xp, { data: hoje, xp: XP.revisaoAcerto, motivo: `revisao:${exercicio.tipo}` }];
+                vidas = { ...vidas, quantidade: Math.min(MAX_VIDAS, vidas.quantidade + 1) };
+              }
+            } else if (acertou) {
+              xp = [...xp, { data: hoje, xp: tentativa === 1 ? XP.acerto : XP.acertoNaSegunda, motivo: `acerto:${exercicio.tipo}` }];
+            } else {
+              fila = agendarErro(fila, { ilha, licao, exercicio: exercicio.id }, hoje);
+              vidas = { ...vidas, quantidade: Math.max(0, vidas.quantidade - 1) };
+            }
+            return { progresso: { ...p, topicos, revisao: fila, xp, vidas } };
+          });
+        },
+
+        concluirLicao: ({ ilha, licao, pontuacao, perfeita, minutos }) => {
+          const hoje = diaLocal();
+          const chave = `${ilha}:${licao}`;
+          set((s) => {
+            const p = s.progresso;
+            const anterior = p.licoes[chave];
+            const xp = [...p.xp, { data: hoje, xp: XP.licaoConcluida, motivo: `licao:${chave}` }];
+            if (perfeita) xp.push({ data: hoje, xp: XP.licaoPerfeita, motivo: `perfeita:${chave}` });
+            const base: Progresso = {
+              ...p,
+              xp,
+              licoes: {
+                ...p.licoes,
+                [chave]: { melhorPontuacao: Math.max(anterior?.melhorPontuacao ?? 0, pontuacao), vezes: (anterior?.vezes ?? 0) + 1, ultimaEm: hoje, perfeita: perfeita || !!anterior?.perfeita },
+              },
+              ofensiva: registrarEstudo(p.ofensiva, hoje),
+              minutosPorDia: { ...p.minutosPorDia, [hoje]: (p.minutosPorDia[hoje] ?? 0) + Math.max(1, Math.round(minutos)) },
+            };
+            const { progresso, novas } = comConquistas(base);
+            return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
+          });
+          espelhar();
+        },
+
+        concluirRevisao: (minutos) => {
+          const hoje = diaLocal();
+          set((s) => {
+            const base: Progresso = {
+              ...s.progresso,
+              ofensiva: registrarEstudo(s.progresso.ofensiva, hoje),
+              minutosPorDia: { ...s.progresso.minutosPorDia, [hoje]: (s.progresso.minutosPorDia[hoje] ?? 0) + Math.max(1, Math.round(minutos)) },
+            };
+            const { progresso, novas } = comConquistas(base);
+            return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
+          });
+          espelhar();
+        },
+
+        registrarAvaliacao: (r) => {
+          const hoje = diaLocal();
+          set((s) => {
+            const p = s.progresso;
+            const xp = r.aprovado ? [...p.xp, { data: hoje, xp: XP.avaliacaoBase + Math.round(r.nota * XP.avaliacaoPorPonto), motivo: `avaliacao:${r.ilha}` }] : p.xp;
+            const base: Progresso = { ...p, xp, avaliacoes: [...p.avaliacoes, r], diagnosticos: r.diagnostico ? { ...p.diagnosticos, [r.ilha]: r.diagnostico } : p.diagnosticos };
+            const { progresso, novas } = comConquistas(base);
+            return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
+          });
+          const ilha = String(r.ilha).padStart(2, '0');
+          void salvarArquivoLocal(`avaliacoes/ilha-${ilha}-tentativa-${r.tentativa}.json`, JSON.stringify(r, null, 2));
+          espelhar();
+        },
+        registrarTentativaAvaliacao: (ilha) => set((s) => ({ progresso: { ...s.progresso, tentativas: [...s.progresso.tentativas, { ilha, data: new Date().toISOString() }] } })),
+        salvarEntrega: (e) => set((s) => ({ progresso: { ...s.progresso, entregas: { ...s.progresso.entregas, [e.ilha]: e } } })),
+
+        adicionarCertificado: (c) => {
+          set((s) => {
+            if (s.progresso.certificados.some((x) => x.tipo === c.tipo && x.referencia === c.referencia)) return s;
+            const { progresso, novas } = comConquistas({ ...s.progresso, certificados: [...s.progresso.certificados, c] });
+            return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
+          });
+          espelhar();
+        },
+        adicionarCertificadoExterno: (c) => set((s) => ({ progresso: { ...s.progresso, certificadosExternos: [...s.progresso.certificadosExternos, c] } })),
+        removerCertificadoExterno: (id) => set((s) => ({ progresso: { ...s.progresso, certificadosExternos: s.progresso.certificadosExternos.filter((c) => c.id !== id) } })),
+        registrarGastoTokens: (g) => set((s) => ({ progresso: { ...s.progresso, gastosTokens: [...s.progresso.gastosTokens, g] } })),
+        registrarGastoCurso: (ilha, fonte, valorBRL) =>
+          set((s) => ({ progresso: { ...s.progresso, gastosCursos: [...s.progresso.gastosCursos.filter((g) => !(g.ilha === ilha && g.fonte === fonte)), ...(valorBRL > 0 ? [{ ilha, fonte, valorBRL, data: diaLocal() }] : [])] } })),
+        alternarFonteConcluida: (id) =>
+          set((s) => {
+            const lista = s.progresso.fontesConcluidas;
+            return { progresso: { ...s.progresso, fontesConcluidas: lista.includes(id) ? lista.filter((f) => f !== id) : [...lista, id] } };
+          }),
+        salvarIlhaGerada: (c) => {
+          set((s) => ({ progresso: { ...s.progresso, ilhasGeradas: { ...s.progresso.ilhasGeradas, [c.ilha]: c } } }));
+          void salvarArquivoLocal(`ilhas/ilha-${String(c.ilha).padStart(2, '0')}/conteudo.json`, JSON.stringify(c, null, 2));
+        },
+        salvarDiagnostico: (ilha, texto) => set((s) => ({ progresso: { ...s.progresso, diagnosticos: { ...s.progresso.diagnosticos, [ilha]: texto } } })),
+        anotarDiario: (texto) =>
+          set((s) => {
+            const { progresso, novas } = comConquistas({ ...s.progresso, diario: [...s.progresso.diario, { data: diaLocal(), texto }] });
+            return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
+          }),
+        ganharXP: (xp, motivo) => set((s) => ({ progresso: { ...s.progresso, xp: [...s.progresso.xp, { data: diaLocal(), xp, motivo }] } })),
+        dispensarNotificacao: (id) => set((s) => ({ notificacoes: s.notificacoes.filter((n) => n.id !== id) })),
+        notificar: (n) => set((s) => ({ notificacoes: [...s.notificacoes, { ...n, id: ++contadorNotificacao }] })),
+        importarProgresso: ({ perfil, config, progresso }) => set({ perfil, config: { ...configuracoesPadrao(), ...config }, progresso: { ...progressoInicial(), ...progresso } }),
+        apagarTudo: () => set({ perfil: null, config: configuracoesPadrao(), segredos: { chaves: {} }, progresso: progressoInicial(), notificacoes: [] }),
+      };
+    },
+    {
+      name: 'bugquest-ia',
+      version: VERSAO_DADOS,
+      storage: createJSONStorage(() => armazenamentoLocal),
+      partialize: (s) => ({ versao: s.versao, perfil: s.perfil, config: s.config, segredos: s.segredos, progresso: s.progresso }),
+      onRehydrateStorage: () => () => useJogo.setState({ carregado: true }),
+    },
+  ),
+);
+
+export const xpTotal = (p: Progresso) => p.xp.reduce((s, e) => s + e.xp, 0);
+export { CONQUISTAS };
+
+/** Exportação de backup SEM segredos (chaves e tokens nunca saem). */
+export function exportarProgresso() {
+  const { perfil, config, progresso } = useJogo.getState();
+  return JSON.stringify({ app: 'bugquest-ia', versao: VERSAO_DADOS, exportadoEm: new Date().toISOString(), perfil, config, progresso }, null, 2);
+}

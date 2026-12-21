@@ -1,0 +1,136 @@
+id: pensamento-critico-ia
+ilha: 1
+numero: 7
+titulo: "Pensamento crítico: testando as respostas da IA"
+resumo: A IA é uma colega rápida e confiante, mas que às vezes erra. Seu trabalho é verificar.
+duracaoMin: 9
+teoria:
+  - titulo: Por que a IA erra com confiança
+    texto: >-
+      Modelos de linguagem geram o texto mais provável, e isso não é o mesmo
+      que o texto verdadeiro. Eles podem inventar fatos, citações e APIs
+      (alucinação), errar contas, esquecer regras do contexto e concordar com
+      premissas erradas da pergunta.
+  - titulo: Um checklist de verificação
+    texto: >-
+      1) Confira o resultado esperado de cada caso contra o requisito. 2) Procure
+      o que FALTOU (limites, negativos, permissões). 3) Desconfie de números,
+      versões e links: verifique na fonte. 4) Rode o código gerado. 5) Registre o
+      que a IA errou, porque isso também é aprendizado e entra na sua avaliação.
+exercicios:
+  - id: l7-alucinacao
+    tipo: multipla-escolha
+    topico: pensamento-critico-ia
+    enunciado: A IA sugeriu usar o método `page.clickAndWaitForever()` do Playwright. Você não o encontra na documentação. O que fazer?
+    opcoes:
+      - "Usar mesmo assim, porque a IA sabe mais"
+      - "Tratar como possível alucinação, conferir na documentação oficial e testar"
+      - "Trocar de ferramenta de testes"
+      - "Pedir à IA para confirmar e aceitar a resposta dela"
+    correta: 1
+    explicacao: Pedir confirmação à própria IA não é verificação. A fonte de verdade é a documentação oficial e a execução real.
+  - id: l7-premissa-falsa
+    tipo: verdadeiro-falso
+    topico: pensamento-critico-ia
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se a pergunta contém uma premissa errada, a IA sempre vai corrigir a premissa antes de responder.
+    resposta: false
+    explicacao: Modelos tendem a seguir a premissa dada. Perguntas como "por que o teste exaustivo é a melhor prática?" podem gerar justificativas convincentes para uma ideia errada.
+  - id: l7-julgue-valor-limite
+    tipo: julgue-a-ia
+    topico: pensamento-critico-ia
+    enunciado: "Requisito: desconto de 5% para compras de R$ 50,00 até R$ 99,99 e de 10% a partir de R$ 100,00. Marque os casos com ERRO."
+    contexto: A IA gerou casos de valor-limite.
+    prompt: "Gere casos de teste de valor-limite para a regra de desconto."
+    saidaIA:
+      - texto: "R$ 49,99: sem desconto."
+        temErro: false
+        porque: Correto, está abaixo de R$ 50,00.
+      - texto: "R$ 50,00: 5% de desconto."
+        temErro: false
+        porque: Correto, é o limite inferior da faixa de 5%.
+      - texto: "R$ 99,99: 10% de desconto."
+        temErro: true
+        porque: R$ 99,99 ainda está na faixa de 5%.
+      - texto: "R$ 100,00: 10% de desconto."
+        temErro: false
+        porque: Correto, "a partir de" inclui R$ 100,00.
+      - texto: "R$ 100,00 com desconto de 10% resulta em R$ 91,00."
+        temErro: true
+        porque: A conta está errada. 10% de R$ 100,00 resulta em R$ 90,00.
+    explicacao: Erros de limite e de conta são comuns em saídas de IA. Recalcule sempre os oráculos.
+  - id: l7-faltou
+    tipo: multipla-escolha
+    topico: pensamento-critico-ia
+    enunciado: "A IA gerou 6 casos para o login, todos com usuário e senha válidos em combinações diferentes. O que está faltando de mais importante?"
+    opcoes:
+      - "Mais casos com senhas válidas"
+      - "Casos negativos: senha errada, usuário inexistente, bloqueio após tentativas"
+      - "Casos de outra funcionalidade"
+      - "Nada, 6 casos são suficientes"
+    correta: 1
+    explicacao: IAs tendem ao "caminho feliz". Verifique a cobertura de cenários negativos, de limite e de permissão.
+  - id: l7-classifique-verificacao
+    tipo: classifique
+    topico: pensamento-critico-ia
+    enunciado: Como verificar cada tipo de afirmação da IA?
+    categorias: ["Documentação oficial", "Executar e observar", "Recalcular", "Requisito do produto"]
+    itens:
+      - { texto: "\"A versão X da ferramenta suporta tal recurso\"", categoria: "Documentação oficial" }
+      - { texto: "\"Este script Playwright passa no checkout\"", categoria: "Executar e observar" }
+      - { texto: "\"O total com 3 descontos é R$ 72,90\"", categoria: "Recalcular" }
+      - { texto: "\"Usuários sem CPF podem comprar\"", categoria: "Requisito do produto" }
+    explicacao: Cada afirmação tem uma fonte de verdade diferente. Saber qual usar é parte do pensamento crítico.
+  - id: l7-ordene-fluxo
+    tipo: ordene
+    topico: pensamento-critico-ia
+    enunciado: Ordene um fluxo saudável de uso de IA para gerar casos de teste.
+    itens:
+      - "Dar contexto: requisito, regras e formato esperado"
+      - "Gerar os casos com a IA"
+      - "Revisar oráculos, limites e casos faltantes"
+      - "Executar ou revisar com o time e corrigir"
+      - "Registrar prompts, erros da IA e custo"
+    explicacao: A IA acelera o rascunho, mas a responsabilidade pela qualidade continua com você.
+  - id: l7-ache-bug-ia-codigo
+    tipo: ache-o-bug
+    topico: pensamento-critico-ia
+    enunciado: "A IA gerou este teste para \"idade mínima de 18 anos\". Qual linha tem o erro?"
+    formato: codigo
+    linguagem: typescript
+    linhas:
+      - "describe('validarIdade', () => {"
+      - "  test('aceita 18 anos', () => {"
+      - "    expect(validarIdade(18)).toBe(true);"
+      - "  });"
+      - "  test('recusa 17 anos', () => {"
+      - "    expect(validarIdade(17)).toBe(true);"
+      - "  });"
+      - "});"
+    linhaComBug: 5
+    explicacao: O nome do teste diz "recusa", mas a asserção espera `true`. Esse teste passaria mesmo com o defeito, o que dá uma falsa sensação de segurança.
+  - id: l7-melhore-prompt-casos
+    tipo: melhore-o-prompt
+    topico: pensamento-critico-ia
+    enunciado: Melhore o prompt para gerar casos de teste confiáveis.
+    promptOriginal: "gera casos de teste pro login"
+    criterios:
+      - id: requisitos
+        descricao: "Inclui as regras do requisito (ex.: bloqueio após tentativas)"
+        palavrasChave: ["requisito", "regra", "bloque", "tentativas", "senha"]
+      - id: negativos
+        descricao: Pede casos negativos e de limite
+        palavrasChave: ["negativ", "limite", "inválid", "invalid", "erro"]
+      - id: oraculo
+        descricao: Pede o resultado esperado de cada caso
+        palavrasChave: ["resultado esperado", "esperado", "oráculo", "oraculo"]
+      - id: formato
+        descricao: Define um formato (tabela, Gherkin)
+        palavrasChave: ["tabela", "gherkin", "formato", "colunas"]
+    exemploMelhorado: >-
+      Você é QA sênior. Requisito: login por e-mail e senha; após 5 tentativas
+      erradas a conta é bloqueada por 15 minutos; senha com no mínimo 8
+      caracteres. Gere casos de teste positivos, negativos e de valor-limite.
+      Para cada caso, informe pré-condição, passos e resultado esperado, numa
+      tabela. Não invente regras. Se faltar informação, liste perguntas no final.
+    explicacao: Com requisitos, tipos de caso, resultado esperado e formato definidos, a saída fica mais completa e mais fácil de verificar.

@@ -1,0 +1,90 @@
+{
+  "$id": "https://github.com/Icarohsilva/bugquest-ia/conteudo/schemas/enunciado-avaliacao.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "ilha": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18
+    },
+    "titulo": {
+      "type": "string",
+      "minLength": 5
+    },
+    "contexto": {
+      "type": "string",
+      "minLength": 30
+    },
+    "requisitos": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 5
+      }
+    },
+    "restricoes": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 5
+      }
+    },
+    "entregaveis": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 5
+      }
+    },
+    "criteriosAceite": {
+      "minItems": 2,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 5
+      }
+    },
+    "variaveis": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "minItems": 2,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "perguntasDecisao": {
+      "minItems": 2,
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 10
+      }
+    },
+    "rubrica": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    }
+  },
+  "required": [
+    "ilha",
+    "titulo",
+    "contexto",
+    "requisitos",
+    "entregaveis",
+    "criteriosAceite",
+    "perguntasDecisao",
+    "rubrica"
+  ]
+}

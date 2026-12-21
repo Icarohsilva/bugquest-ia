@@ -1,0 +1,124 @@
+import type { Certificado, ConteudoIlha, ResultadoAvaliacao } from '../schemas';
+
+export type NivelDeclarado = 'iniciante' | 'intermediario' | 'avancado';
+export type ModoIA = 'chave-propria' | 'claude-code' | 'depois';
+export type IdProvedor = 'anthropic' | 'openai' | 'gemini' | 'ollama';
+export type Tema = 'sistema' | 'claro' | 'escuro';
+
+export interface Perfil {
+  id: string;
+  nome: string;
+  apelido: string;
+  nivelDeclarado: NivelDeclarado;
+  nivelamento?: { acertos: number; total: number; data: string };
+  horasPorSemana: number;
+  dataMeta?: string;
+  objetivo: string;
+  criadoEm: string;
+}
+
+export interface Configuracoes {
+  orcamentoPorIlha: number;
+  idiomaFontes: 'pt-BR' | 'pt-BR-en';
+  formatos: { video: boolean; texto: boolean; cursoComCertificado: boolean };
+  aceitaSemCertificado: boolean;
+  modoIA: ModoIA;
+  provedor: IdProvedor;
+  modelo: string;
+  urlOllama: string;
+  cotacaoDolar: number;
+  tema: Tema;
+  sons: boolean;
+  lembretes: { ativo: boolean; dias: number[]; hora: string };
+  comunidade: { usuarioGithub: string; participaRanking: boolean; mostrarNotas: boolean; publicarConquistas: boolean };
+}
+
+/** Segredos ficam separados e NUNCA entram em exportações nem sincronizações. */
+export interface Segredos {
+  chaves: Partial<Record<IdProvedor, string>>;
+  tokenGithub?: string;
+}
+
+export interface EventoXP {
+  data: string; // AAAA-MM-DD
+  xp: number;
+  motivo: string;
+}
+
+export interface ItemRevisao {
+  ilha: number;
+  licao: string;
+  exercicio: string;
+  caixa: number;
+  proximaEm: string;
+}
+
+export interface ResultadoLicao {
+  melhorPontuacao: number; // 0..1
+  vezes: number;
+  ultimaEm: string;
+  perfeita: boolean;
+}
+
+export interface GastoCurso {
+  ilha: number;
+  fonte: string;
+  valorBRL: number;
+  data: string;
+}
+
+export interface GastoTokens {
+  data: string;
+  operacao: string;
+  provedor: IdProvedor;
+  modelo: string;
+  tokensEntrada: number;
+  tokensSaida: number;
+  custoUSD: number;
+}
+
+export interface TentativaAvaliacao {
+  ilha: number;
+  data: string;
+}
+
+export interface EntregaPendente {
+  ilha: number;
+  texto: string;
+  arquivos: { nome: string; conteudo: string }[];
+  link: string;
+  respostasDecisao: string[];
+  hashEntrega: string;
+  criadaEm: string;
+}
+
+export interface CertificadoExterno {
+  id: string;
+  titulo: string;
+  plataforma: string;
+  data: string;
+  link?: string;
+  arquivo?: { nome: string; dataUrl: string };
+}
+
+export interface Progresso {
+  xp: EventoXP[];
+  vidas: { quantidade: number; dia: string; ultimaRecargaMs: number };
+  ofensiva: { atual: number; recorde: number; ultimoDia?: string; congelamentos: number; congeladosUsados: string[] };
+  licoes: Record<string, ResultadoLicao>; // chave: "ilha:licao"
+  topicos: Record<string, { tentativas: number[] }>; // 1 = acerto, 0 = erro (últimas 20)
+  revisao: ItemRevisao[];
+  conquistas: Record<string, string>; // id -> data
+  minutosPorDia: Record<string, number>;
+  avaliacoes: ResultadoAvaliacao[];
+  tentativas: TentativaAvaliacao[];
+  entregas: Record<number, EntregaPendente>;
+  certificados: Certificado[];
+  certificadosExternos: CertificadoExterno[];
+  gastosCursos: GastoCurso[];
+  gastosTokens: GastoTokens[];
+  ilhasGeradas: Record<number, ConteudoIlha>;
+  fontesConcluidas: string[];
+  diario: { data: string; texto: string }[];
+  diagnosticos: Record<number, string>;
+}

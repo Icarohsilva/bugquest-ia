@@ -1,0 +1,405 @@
+# Esqueleto da trilha BugQuest.IA
+# ------------------------------------------------------------------
+# Este arquivo define o que NÃO pode faltar em cada ilha: objetivos e
+# tópicos obrigatórios. Lições, exercícios e curadoria são gerados (ou
+# escritos pela comunidade) a partir daqui. Valide com: npm run validar-conteudo
+#
+# Os temas foram inspirados no mapa geral de temas de Qualidade de Software
+# com IA. Todo texto aqui é original. Licença: CC BY-SA 4.0.
+versao: "2026.12"
+
+temporadas:
+  - numero: 1
+    titulo: Fundamentos
+    meses: "1–3"
+    cor: "#7c3aed"
+  - numero: 2
+    titulo: Engenharia de automação
+    meses: "4–6"
+    cor: "#0e7490"
+  - numero: 3
+    titulo: Plataformas, dados e IA
+    meses: "7–9"
+    cor: "#15803d"
+  - numero: 4
+    titulo: Qualidade não funcional e gestão
+    meses: "10–12"
+    cor: "#c2410c"
+
+ilhas:
+  - numero: 1
+    slug: fundamentos-de-teste
+    titulo: Fundamentos de teste e qualidade
+    temporada: 1
+    mesSugerido: 1
+    cargaHoras: 20
+    emoji: "🧭"
+    descricao: Por que testamos, o que é qualidade e como pensar criticamente, inclusive sobre respostas de IA.
+    objetivos:
+      - Explicar a diferença entre erro, defeito e falha com exemplos do dia a dia.
+      - Usar as características da ISO/IEC 25010 para discutir qualidade de um produto.
+      - Diferenciar níveis de teste (unidade, integração, sistema, aceite) e tipos de teste.
+      - Aplicar os princípios de teste para justificar decisões de escopo.
+      - Avaliar criticamente casos de teste e afirmações geradas por IA.
+    topicosObrigatorios:
+      - { id: erro-defeito-falha, titulo: "Erro, defeito e falha" }
+      - { id: principios-de-teste, titulo: "Princípios de teste" }
+      - { id: iso-25010, titulo: "Qualidade de produto (ISO/IEC 25010)" }
+      - { id: niveis-de-teste, titulo: "Níveis de teste" }
+      - { id: tipos-de-teste, titulo: "Tipos de teste (funcional, não funcional, regressão…)" }
+      - { id: verificacao-validacao, titulo: "Verificação x validação e testes estáticos" }
+      - { id: pensamento-critico-ia, titulo: "Pensamento crítico sobre respostas de IA" }
+
+  - numero: 2
+    slug: ia-generativa-para-qa
+    titulo: Fundamentos de IA generativa para QA
+    temporada: 1
+    mesSugerido: 1
+    cargaHoras: 25
+    emoji: "🤖"
+    descricao: Como LLMs funcionam na prática e como usar prompts, contexto, agentes e MCP com responsabilidade.
+    objetivos:
+      - Explicar tokens, janela de contexto e por que LLMs alucinam.
+      - Escrever prompts de teste com papel, contexto, formato e critérios.
+      - Entender agentes, tools, skills e o protocolo MCP.
+      - Medir saídas de IA com evals simples e estimar custo em tokens.
+      - Aplicar LGPD e boas práticas de segurança ao usar IA no trabalho.
+    topicosObrigatorios:
+      - { id: llm-tokens-contexto, titulo: "LLMs, tokens e janela de contexto" }
+      - { id: engenharia-de-prompt, titulo: "Engenharia de prompt para testes" }
+      - { id: agentes-e-tools, titulo: "Agentes, tools e skills" }
+      - { id: mcp-conceitos, titulo: "Model Context Protocol (MCP)" }
+      - { id: evals-basicos, titulo: "Evals: medindo a qualidade da IA" }
+      - { id: custo-tokens, titulo: "Custo em tokens" }
+      - { id: lgpd-seguranca-ia, titulo: "LGPD, privacidade e segurança no uso de IA" }
+
+  - numero: 3
+    slug: requisitos-e-design-de-testes
+    titulo: Requisitos e design de testes
+    temporada: 1
+    mesSugerido: 2
+    cargaHoras: 25
+    emoji: "📐"
+    descricao: Revisar requisitos, escrever BDD em Gherkin e derivar casos com técnicas caixa-preta.
+    objetivos:
+      - Revisar requisitos e encontrar ambiguidades antes do código existir.
+      - Escrever cenários Gherkin claros, independentes e de negócio.
+      - Aplicar partição de equivalência, valor-limite, tabela de decisão e transição de estados.
+      - Manter rastreabilidade entre requisito, caso de teste e defeito.
+    topicosObrigatorios:
+      - { id: revisao-de-requisitos, titulo: "Revisão de requisitos" }
+      - { id: bdd-gherkin, titulo: "BDD e Gherkin" }
+      - { id: particao-equivalencia, titulo: "Partição de equivalência" }
+      - { id: valor-limite, titulo: "Análise de valor-limite" }
+      - { id: tabela-decisao, titulo: "Tabela de decisão" }
+      - { id: transicao-estados, titulo: "Transição de estados" }
+      - { id: rastreabilidade, titulo: "Rastreabilidade" }
+
+  - numero: 4
+    slug: execucao-e-exploratorio
+    titulo: Execução e testes exploratórios
+    temporada: 1
+    mesSugerido: 2
+    cargaHoras: 20
+    emoji: "🔍"
+    descricao: Explorar software com método, usando cartas de teste, sessões cronometradas e IA como copiloto.
+    objetivos:
+      - Escrever cartas de teste (charters) focadas em risco.
+      - Conduzir e registrar sessões no estilo SBTM.
+      - Usar heurísticas e IA para gerar ideias de exploração.
+      - Usar agentes com navegador com supervisão e senso crítico.
+    topicosObrigatorios:
+      - { id: cartas-de-teste, titulo: "Cartas de teste" }
+      - { id: sbtm, titulo: "Session-Based Test Management" }
+      - { id: heuristicas-exploratorias, titulo: "Heurísticas de exploração" }
+      - { id: exploracao-com-ia, titulo: "Sessões exploratórias com IA" }
+      - { id: agentes-navegador, titulo: "Agentes com navegador" }
+
+  - numero: 5
+    slug: reporte-e-gestao-de-defeitos
+    titulo: Reporte e gestão de defeitos
+    temporada: 1
+    mesSugerido: 3
+    cargaHoras: 15
+    emoji: "🐞"
+    descricao: Escrever bug reports que se resolvem rápido e acompanhar defeitos com métricas úteis.
+    objetivos:
+      - Escrever bug reports reproduzíveis, objetivos e com evidências.
+      - Diferenciar severidade de prioridade e negociar a classificação.
+      - Acompanhar o ciclo de vida do defeito.
+      - Usar métricas de defeitos sem criar incentivos ruins.
+    topicosObrigatorios:
+      - { id: anatomia-bug-report, titulo: "Anatomia de um bom bug report" }
+      - { id: severidade-prioridade, titulo: "Severidade x prioridade" }
+      - { id: ciclo-de-vida-defeito, titulo: "Ciclo de vida do defeito" }
+      - { id: metricas-defeitos, titulo: "Métricas de defeitos" }
+      - { id: bug-report-com-ia, titulo: "Bug reports com apoio de IA" }
+
+  - numero: 6
+    slug: automacao-e-ci
+    titulo: Automação e CI
+    temporada: 2
+    mesSugerido: 4
+    cargaHoras: 30
+    emoji: "⚙️"
+    descricao: Git, arquitetura de testes automatizados e pipelines com quality gates.
+    objetivos:
+      - Usar Git para colaborar em código de teste (branches, PRs, revisão).
+      - Organizar uma arquitetura de testes sustentável (pirâmide, camadas).
+      - Montar uma pipeline de CI que roda testes a cada mudança.
+      - Definir quality gates objetivos.
+    topicosObrigatorios:
+      - { id: git-para-qa, titulo: "Git para QA" }
+      - { id: arquitetura-de-testes, titulo: "Arquitetura e pirâmide de testes" }
+      - { id: pipelines-ci, titulo: "Pipelines de CI" }
+      - { id: quality-gates, titulo: "Quality gates" }
+      - { id: testes-flaky, titulo: "Testes instáveis (flaky)" }
+
+  - numero: 7
+    slug: unidade-integracao-componentes
+    titulo: Testes de unidade, integração e componentes
+    temporada: 2
+    mesSugerido: 4
+    cargaHoras: 30
+    emoji: "🧩"
+    descricao: TDD, dublês de teste, cobertura e teste de mutação para medir a força da suíte.
+    objetivos:
+      - Escrever testes de unidade legíveis seguindo o ciclo TDD.
+      - Usar mocks, stubs e fakes sem acoplar o teste à implementação.
+      - Interpretar cobertura de código com senso crítico.
+      - Usar teste de mutação para avaliar a eficácia da suíte.
+    topicosObrigatorios:
+      - { id: tdd, titulo: "TDD" }
+      - { id: dubles-de-teste, titulo: "Mocks, stubs e fakes" }
+      - { id: cobertura, titulo: "Cobertura de código" }
+      - { id: teste-de-mutacao, titulo: "Teste de mutação" }
+      - { id: testes-de-componentes, titulo: "Testes de componentes e integração" }
+
+  - numero: 8
+    slug: automacao-web
+    titulo: Automação Web
+    temporada: 2
+    mesSugerido: 5
+    cargaHoras: 35
+    emoji: "🌐"
+    descricao: Testes E2E robustos com bons seletores, Page Objects, mock de rede e regressão visual.
+    objetivos:
+      - Escrever testes E2E estáveis com seletores acessíveis.
+      - Organizar o código com Page Objects ou padrões equivalentes.
+      - Interceptar e simular a rede para isolar cenários.
+      - Configurar regressão visual e execução paralela (sharding).
+    topicosObrigatorios:
+      - { id: e2e-fundamentos, titulo: "Fundamentos de E2E" }
+      - { id: seletores, titulo: "Estratégia de seletores" }
+      - { id: page-objects, titulo: "Page Objects" }
+      - { id: mock-de-rede, titulo: "Mock de rede" }
+      - { id: regressao-visual, titulo: "Regressão visual" }
+      - { id: sharding-paralelismo, titulo: "Sharding e paralelismo" }
+
+  - numero: 9
+    slug: automacao-de-api
+    titulo: Automação de API REST
+    temporada: 2
+    mesSugerido: 6
+    cargaHoras: 30
+    emoji: "🔌"
+    descricao: Testar APIs REST com contratos, autenticação e cenários negativos e de autorização.
+    objetivos:
+      - Ler uma especificação OpenAPI e derivar testes dela.
+      - Testar fluxos com OAuth 2.0 e JWT.
+      - Validar respostas com JSON Schema.
+      - Cobrir cenários negativos e de autorização (BOLA/IDOR).
+    topicosObrigatorios:
+      - { id: http-rest, titulo: "HTTP e REST" }
+      - { id: openapi, titulo: "OpenAPI" }
+      - { id: oauth-jwt, titulo: "OAuth 2.0 e JWT" }
+      - { id: json-schema, titulo: "JSON Schema" }
+      - { id: cenarios-negativos-api, titulo: "Cenários negativos e de autorização" }
+
+  - numero: 10
+    slug: testes-de-banco-de-dados
+    titulo: Testes de banco de dados
+    temporada: 3
+    mesSugerido: 7
+    cargaHoras: 20
+    emoji: "🗄️"
+    descricao: Garantir integridade, migrações seguras e qualidade de dados, com banco efêmero na CI.
+    objetivos:
+      - Testar restrições de integridade e transações.
+      - Validar migrações de esquema (ida e volta).
+      - Medir qualidade de dados com regras objetivas.
+      - Subir um banco efêmero na pipeline.
+    topicosObrigatorios:
+      - { id: integridade-dados, titulo: "Integridade e transações" }
+      - { id: migracoes, titulo: "Migrações de esquema" }
+      - { id: qualidade-de-dados, titulo: "Qualidade de dados" }
+      - { id: banco-efemero-ci, titulo: "Banco efêmero em CI" }
+
+  - numero: 11
+    slug: testes-mobile
+    titulo: Testes mobile
+    temporada: 3
+    mesSugerido: 7
+    cargaHoras: 25
+    emoji: "📱"
+    descricao: Estratégias e automação para apps Android e iOS com Appium, emuladores e farms.
+    objetivos:
+      - Montar uma matriz de dispositivos baseada em dados de uso.
+      - Automatizar fluxos com Appium.
+      - Decidir entre emulador, dispositivo real e farm na nuvem.
+      - Testar cenários típicos de mobile (rede, interrupções, permissões).
+    topicosObrigatorios:
+      - { id: estrategia-mobile, titulo: "Estratégia e matriz de dispositivos" }
+      - { id: appium, titulo: "Appium" }
+      - { id: emuladores-dispositivos, titulo: "Emuladores x dispositivos reais" }
+      - { id: farms-nuvem, titulo: "Farms de dispositivos na nuvem" }
+      - { id: cenarios-mobile, titulo: "Cenários típicos de mobile" }
+
+  - numero: 12
+    slug: acessibilidade
+    titulo: Acessibilidade
+    temporada: 3
+    mesSugerido: 8
+    cargaHoras: 25
+    emoji: "♿"
+    descricao: Testar acessibilidade com WCAG 2.2 AA, legislação e leitores de tela.
+    objetivos:
+      - Aplicar os princípios e critérios da WCAG 2.2 nível AA.
+      - Conhecer a Lei Brasileira de Inclusão e a legislação europeia de acessibilidade.
+      - Combinar ferramentas automáticas com testes manuais e leitores de tela.
+      - Reportar barreiras de acessibilidade com impacto claro.
+    topicosObrigatorios:
+      - { id: wcag-22, titulo: "WCAG 2.2 AA" }
+      - { id: legislacao-acessibilidade, titulo: "LBI e legislação europeia" }
+      - { id: leitores-de-tela, titulo: "Leitores de tela" }
+      - { id: testes-automaticos-a11y, titulo: "Testes automáticos de acessibilidade" }
+      - { id: navegacao-teclado, titulo: "Navegação por teclado e foco" }
+
+  - numero: 13
+    slug: testes-de-servidores-mcp
+    titulo: Testes de servidores MCP
+    temporada: 3
+    mesSugerido: 8
+    cargaHoras: 20
+    emoji: "🔧"
+    descricao: Garantir que servidores MCP cumprem o protocolo, expõem tools confiáveis e são escolhidos corretamente.
+    objetivos:
+      - Verificar conformidade de um servidor com a especificação MCP.
+      - Testar o contrato de tools (entradas, saídas e erros).
+      - Escrever evals de seleção de tools por agentes.
+      - Avaliar riscos de segurança de tools expostas a LLMs.
+    topicosObrigatorios:
+      - { id: protocolo-mcp, titulo: "O protocolo MCP" }
+      - { id: contratos-de-tools, titulo: "Contratos de tools" }
+      - { id: evals-selecao-tools, titulo: "Evals de seleção de tools" }
+      - { id: seguranca-mcp, titulo: "Segurança em servidores MCP" }
+
+  - numero: 14
+    slug: testes-de-aplicacoes-com-ia
+    titulo: Testes de aplicações com IA
+    temporada: 3
+    mesSugerido: 9
+    cargaHoras: 30
+    emoji: "🧠"
+    descricao: Testar sistemas não determinísticos com oráculos, LLM como juiz e datasets de referência.
+    objetivos:
+      - Lidar com não determinismo ao definir critérios de aprovação.
+      - Construir oráculos e datasets de referência (golden sets).
+      - Usar LLM como juiz com calibração e verificação humana.
+      - "Testar riscos específicos: alucinação, prompt injection e vieses."
+    topicosObrigatorios:
+      - { id: nao-determinismo, titulo: "Não determinismo" }
+      - { id: oraculos, titulo: "Oráculos de teste para IA" }
+      - { id: llm-como-juiz, titulo: "LLM como juiz" }
+      - { id: datasets-referencia, titulo: "Datasets de referência" }
+      - { id: riscos-ia, titulo: "Alucinação, prompt injection e vieses" }
+
+  - numero: 15
+    slug: testes-de-performance
+    titulo: Testes de performance
+    temporada: 4
+    mesSugerido: 10
+    cargaHoras: 25
+    emoji: "⚡"
+    descricao: Planejar e executar testes de carga e estresse e interpretar percentis e SLOs.
+    objetivos:
+      - Diferenciar testes de carga, estresse, pico e resistência.
+      - Interpretar percentis (p95, p99) em vez de médias.
+      - Definir SLOs e usar os resultados para decisões.
+      - Encontrar gargalos com métricas e observabilidade.
+    topicosObrigatorios:
+      - { id: tipos-teste-performance, titulo: "Carga, estresse, pico e resistência" }
+      - { id: percentis, titulo: "Percentis e distribuição" }
+      - { id: slos, titulo: "SLIs e SLOs" }
+      - { id: gargalos, titulo: "Gargalos e observabilidade" }
+
+  - numero: 16
+    slug: testes-de-seguranca
+    titulo: Testes de segurança
+    temporada: 4
+    mesSugerido: 10
+    cargaHoras: 30
+    emoji: "🛡️"
+    descricao: OWASP, modelagem de ameaças e ferramentas de análise para encontrar vulnerabilidades cedo.
+    objetivos:
+      - Reconhecer as categorias do OWASP Top 10 e do API Security Top 10.
+      - Modelar ameaças com STRIDE.
+      - Combinar SAST, SCA e DAST na pipeline.
+      - Classificar vulnerabilidades com CVSS.
+    topicosObrigatorios:
+      - { id: owasp-top-10, titulo: "OWASP Top 10" }
+      - { id: owasp-api-top-10, titulo: "OWASP API Security Top 10" }
+      - { id: stride, titulo: "Modelagem de ameaças com STRIDE" }
+      - { id: sast-sca-dast, titulo: "SAST, SCA e DAST" }
+      - { id: cvss, titulo: "CVSS" }
+
+  - numero: 17
+    slug: gestao-de-dados-de-teste
+    titulo: Gestão de dados de teste
+    temporada: 4
+    mesSugerido: 11
+    cargaHoras: 20
+    emoji: "🧪"
+    descricao: Criar massas sintéticas, mascarar dados conforme a LGPD e controlar o estado dos ambientes.
+    objetivos:
+      - Gerar massas de teste sintéticas e representativas.
+      - Mascarar e anonimizar dados pessoais conforme a LGPD.
+      - Resetar e isolar o estado entre testes.
+      - Versionar e compartilhar dados de teste com segurança.
+    topicosObrigatorios:
+      - { id: dados-sinteticos, titulo: "Dados sintéticos" }
+      - { id: mascaramento-lgpd, titulo: "Mascaramento e LGPD" }
+      - { id: reset-de-estado, titulo: "Reset e isolamento de estado" }
+      - { id: versionamento-dados, titulo: "Versionamento de dados de teste" }
+
+  - numero: 18
+    slug: gestao-de-testes-e-qualidade
+    titulo: Gestão de testes e qualidade
+    temporada: 4
+    mesSugerido: 12
+    cargaHoras: 25
+    emoji: "📊"
+    descricao: Planejar testes com base em risco, comunicar qualidade com painéis e governar o uso de IA no time.
+    objetivos:
+      - Escrever um plano de testes baseado em risco.
+      - Montar painéis de qualidade que apoiam decisões.
+      - Estimar e acompanhar o esforço de teste.
+      - Definir políticas de governança para IA no time de qualidade.
+    topicosObrigatorios:
+      - { id: teste-baseado-em-risco, titulo: "Teste baseado em risco" }
+      - { id: plano-de-testes, titulo: "Plano de testes" }
+      - { id: paineis-qualidade, titulo: "Painéis e métricas de qualidade" }
+      - { id: governanca-ia, titulo: "Governança de IA no time" }
+
+projetoFinal:
+  titulo: Central de Qualidade
+  mesSugerido: 12
+  descricao: >-
+    Junte os 18 trabalhos práticos num portfólio público no seu GitHub, com um
+    README que conta a sua jornada, e faça uma apresentação final avaliada pela
+    IA como se fosse uma banca.
+  entregaveis:
+    - Repositório público de portfólio com as 18 entregas organizadas por temporada.
+    - README com resumo, aprendizados e links para cada entrega.
+    - Apresentação final (slides ou vídeo de até 15 minutos).
+    - Respostas às perguntas da banca simulada pela IA.

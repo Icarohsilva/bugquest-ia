@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: ui-rounded, 'Nunito', 'Segoe UI Variable Display', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  --color-uva-50: #f5f3ff;
+  --color-uva-100: #ede9fe;
+  --color-uva-200: #ddd6fe;
+  --color-uva-300: #c4b5fd;
+  --color-uva-400: #a78bfa;
+  --color-uva-500: #8b5cf6;
+  --color-uva-600: #7c3aed;
+  --color-uva-700: #6d28d9;
+  --color-uva-800: #5b21b6;
+  --color-uva-900: #4c1d95;
+  --color-limao-300: #bef264;
+  --color-limao-400: #a3e635;
+  --color-limao-500: #84cc16;
+  --color-limao-700: #4d7c0f;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  @apply bg-uva-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+}
+
+/* Foco sempre visível (WCAG 2.4.7 / 2.4.11) */
+:focus-visible {
+  outline: 3px solid var(--color-limao-400);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@utility botao {
+  @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-extrabold uppercase tracking-wide transition active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility botao-primario {
+  @apply botao bg-uva-600 text-white shadow-[0_4px_0_var(--color-uva-800)] hover:bg-uva-500 active:shadow-none;
+}
+@utility botao-sucesso {
+  @apply botao bg-limao-500 text-slate-900 shadow-[0_4px_0_var(--color-limao-700)] hover:bg-limao-400 active:shadow-none;
+}
+@utility botao-secundario {
+  @apply botao border-2 border-slate-300 bg-white text-slate-700 shadow-[0_4px_0_var(--color-slate-300)] hover:bg-slate-50 active:shadow-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:shadow-[0_4px_0_var(--color-slate-600)];
+}
+@utility botao-perigo {
+  @apply botao bg-rose-600 text-white shadow-[0_4px_0_var(--color-rose-800)] hover:bg-rose-500 active:shadow-none;
+}
+@utility cartao {
+  @apply rounded-3xl border-2 border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900;
+}
+@utility opcao {
+  @apply w-full rounded-2xl border-2 border-b-4 border-slate-200 bg-white px-4 py-3 text-left font-semibold transition hover:bg-uva-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800;
+}
+@utility opcao-selecionada {
+  @apply border-uva-500 bg-uva-100 text-uva-900 dark:border-uva-400 dark:bg-uva-900/40 dark:text-uva-100;
+}
+@utility campo {
+  @apply w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100;
+}
+@utility rotulo {
+  @apply mb-1 block font-bold text-slate-700 dark:text-slate-200;
+}
+@utility ajuda {
+  @apply text-sm text-slate-600 dark:text-slate-300;
+}
+@utility titulo-tela {
+  @apply text-2xl font-extrabold sm:text-3xl;
+}
+@utility link {
+  @apply font-bold text-uva-700 underline decoration-2 underline-offset-2 hover:text-uva-900 dark:text-uva-300 dark:hover:text-uva-200;
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

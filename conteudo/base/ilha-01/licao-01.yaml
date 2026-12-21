@@ -1,0 +1,127 @@
+id: por-que-testar
+ilha: 1
+numero: 1
+titulo: Por que testar? Erro, defeito e falha
+resumo: Entenda a cadeia que vai de um engano humano até o problema que o usuário vê.
+duracaoMin: 7
+teoria:
+  - titulo: Uma cadeia de três elos
+    texto: >-
+      Uma pessoa comete um ERRO (um engano: entendeu mal o requisito, digitou o
+      operador errado). Esse erro deixa um DEFEITO no artefato (no código, no
+      requisito, no teste). Quando o defeito é executado nas condições certas,
+      ele pode causar uma FALHA: o sistema faz algo diferente do esperado.
+    exemplo: >-
+      A dev entendeu que o frete grátis era "acima de R$ 100" quando era "a partir
+      de R$ 100" (erro). Ela escreveu `valor > 100` (defeito). Um cliente com
+      carrinho de exatamente R$ 100 paga frete (falha).
+  - titulo: Nem todo defeito vira falha
+    texto: >-
+      Um defeito pode ficar escondido por anos se ninguém passar pelo caminho
+      dele. Falhas também podem vir do ambiente (rede, hardware, configuração),
+      sem defeito no código. Testar é criar as condições para revelar defeitos
+      antes que os usuários encontrem as falhas.
+exercicios:
+  - id: l1-cadeia-ordem
+    tipo: ordene
+    topico: erro-defeito-falha
+    enunciado: Coloque a cadeia na ordem em que ela acontece.
+    itens:
+      - "Erro: a pessoa entende o requisito de forma equivocada"
+      - "Defeito: o código fica com a condição errada"
+      - "Falha: o cliente recebe um resultado incorreto"
+    explicacao: O engano humano (erro) gera um defeito no artefato, que só aparece como falha quando é executado.
+  - id: l1-frete-defeito
+    tipo: multipla-escolha
+    topico: erro-defeito-falha
+    enunciado: "No exemplo do frete grátis, o que é o DEFEITO?"
+    opcoes:
+      - "O cliente pagar frete com carrinho de R$ 100"
+      - "A condição `valor > 100` no código"
+      - "A dev ter entendido mal o requisito"
+      - "O site ficar lento na Black Friday"
+    correta: 1
+    explicacao: O defeito é a imperfeição no artefato (a condição no código). O engano da dev é o erro, e o cliente pagando frete é a falha.
+  - id: l1-defeito-sempre-falha
+    tipo: verdadeiro-falso
+    topico: erro-defeito-falha
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Todo defeito no código, mais cedo ou mais tarde, causa uma falha em produção.
+    resposta: false
+    explicacao: Um defeito só causa falha se for executado nas condições certas. Código morto ou caminhos raros podem esconder defeitos para sempre.
+  - id: l1-classifique-cadeia
+    tipo: classifique
+    topico: erro-defeito-falha
+    enunciado: Classifique cada situação.
+    categorias: [Erro, Defeito, Falha]
+    itens:
+      - { texto: "O analista esqueceu que CPF pode começar com zero", categoria: Erro }
+      - { texto: "O campo CPF foi criado como número e perde os zeros à esquerda", categoria: Defeito }
+      - { texto: "A cliente com CPF 012.345.678-90 não consegue se cadastrar", categoria: Falha }
+      - { texto: "O teste automatizado compara o resultado com o valor esperado errado", categoria: Defeito }
+    explicacao: O engano humano é o erro, a imperfeição gravada no artefato (inclusive num teste) é o defeito, e o comportamento observado é a falha.
+  - id: l1-ache-bug-frete
+    tipo: ache-o-bug
+    topico: erro-defeito-falha
+    enunciado: "Requisito: frete grátis para compras A PARTIR de R$ 100,00. Em qual linha está o defeito?"
+    formato: codigo
+    linguagem: typescript
+    linhas:
+      - "function calcularFrete(valorCarrinho: number): number {"
+      - "  const FRETE_PADRAO = 19.9;"
+      - "  if (valorCarrinho > 100) {"
+      - "    return 0;"
+      - "  }"
+      - "  return FRETE_PADRAO;"
+      - "}"
+    linhaComBug: 2
+    explicacao: "\"A partir de R$ 100\" inclui o 100. A condição correta é `valorCarrinho >= 100`. Esse é o tipo de defeito que um teste de valor-limite encontra."
+  - id: l1-origem-falha
+    tipo: multipla-escolha
+    topico: erro-defeito-falha
+    enunciado: O app de entregas trava só nos celulares de uma marca, e o código é o mesmo para todos. Qual é a explicação mais provável?
+    opcoes:
+      - "Não pode ser falha, porque o código não mudou"
+      - "Pode ser uma falha ligada ao ambiente (sistema, hardware, configuração) ou um defeito que só se manifesta nesse ambiente"
+      - "É sempre culpa do usuário"
+      - "Só testes de unidade podem investigar isso"
+    correta: 1
+    explicacao: Falhas podem ter causas ambientais ou depender de condições específicas. Investigar o ambiente faz parte do trabalho de teste.
+  - id: l1-objetivo-teste
+    tipo: multipla-escolha
+    topico: principios-de-teste
+    enunciado: Qual frase descreve MELHOR o objetivo de testar?
+    opcoes:
+      - "Provar que o software não tem defeitos"
+      - "Reduzir o risco de falhas e gerar informação para decisões sobre qualidade"
+      - "Encontrar culpados pelos bugs"
+      - "Substituir a revisão de código"
+    correta: 1
+    explicacao: Testar reduz riscos e produz informação (sobre defeitos, cobertura e confiança) para o time decidir. Nenhum teste prova ausência de defeitos.
+  - id: l1-julgue-ia-definicoes
+    tipo: julgue-a-ia
+    topico: pensamento-critico-ia
+    enunciado: Uma IA explicou os conceitos. Marque as frases que têm ERRO.
+    contexto: Um colega pediu a uma IA um resumo para estudar.
+    prompt: "Explique erro, defeito e falha em testes de software."
+    saidaIA:
+      - texto: "Erro é um engano cometido por uma pessoa."
+        temErro: false
+        porque: Correto, é a definição usual.
+      - texto: "Defeito é o mesmo que falha, só muda o nome conforme a empresa."
+        temErro: true
+        porque: Defeito está no artefato e falha é o comportamento observado na execução. São conceitos diferentes.
+      - texto: "Uma falha sempre indica um defeito no código-fonte."
+        temErro: true
+        porque: Falhas também podem vir do ambiente, de dados ou de configuração.
+      - texto: "Testes ajudam a revelar defeitos antes que causem falhas para os usuários."
+        temErro: false
+        porque: Correto, esse é um dos principais objetivos de testar.
+    explicacao: IAs costumam soar confiantes mesmo quando misturam conceitos. Compare com definições de referência antes de usar a resposta.
+  - id: l1-custo-tardio
+    tipo: verdadeiro-falso
+    topico: principios-de-teste
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Em geral, corrigir um defeito encontrado na revisão do requisito custa menos do que corrigir o mesmo defeito depois que ele chegou à produção.
+    resposta: true
+    explicacao: Quanto mais tarde o defeito é encontrado, mais retrabalho ele gera (código, testes, deploy, suporte, reputação). Por isso testar cedo compensa.

@@ -1,0 +1,120 @@
+id: sete-principios
+ilha: 1
+numero: 2
+titulo: Os sete princípios de teste
+resumo: Sete ideias que ajudam a decidir o que, quando e quanto testar.
+duracaoMin: 8
+teoria:
+  - titulo: Os sete princípios
+    texto: >-
+      1) Testar mostra a presença de defeitos, não a ausência. 2) Testar tudo é
+      impossível. 3) Testar cedo economiza tempo e dinheiro. 4) Defeitos se
+      agrupam. 5) Testes se desgastam (repetir os mesmos testes encontra cada vez
+      menos). 6) Testar depende do contexto. 7) Ausência de defeitos é uma falácia
+      (um sistema sem bugs pode ser inútil se não atende o usuário).
+  - titulo: Por que isso importa no dia a dia
+    texto: >-
+      Os princípios ajudam a argumentar com o time: por que priorizar áreas de
+      risco, por que revisar requisitos antes do código, por que renovar a suíte
+      de regressão e por que "zero bugs" não basta.
+exercicios:
+  - id: l2-exaustivo
+    tipo: multipla-escolha
+    topico: principios-de-teste
+    enunciado: "Um formulário tem 6 campos, cada um com centenas de valores possíveis. O gerente pede: \"teste todas as combinações\". Qual princípio responde a esse pedido?"
+    opcoes:
+      - "Testes se desgastam"
+      - "Testar tudo é impossível"
+      - "Defeitos se agrupam"
+      - "Testar cedo economiza"
+    correta: 1
+    explicacao: As combinações crescem de forma explosiva. Em vez de testar tudo, usamos técnicas e risco para escolher os casos que mais importam.
+  - id: l2-presenca
+    tipo: verdadeiro-falso
+    topico: principios-de-teste
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se todos os 500 testes passaram, podemos afirmar que o sistema não tem defeitos.
+    resposta: false
+    explicacao: Testes mostram a presença de defeitos, não a ausência. Passar em 500 testes aumenta a confiança, mas não prova que não há defeitos.
+  - id: l2-classifique-principios
+    tipo: classifique
+    topico: principios-de-teste
+    enunciado: Ligue cada situação ao princípio que ela ilustra.
+    categorias: ["Defeitos se agrupam", "Testes se desgastam", "Depende do contexto", "Falácia da ausência de defeitos"]
+    itens:
+      - { texto: "70% dos bugs do trimestre vieram do módulo de pagamento", categoria: "Defeitos se agrupam" }
+      - { texto: "A regressão roda há um ano sem achar nada, mas usuários relatam bugs novos", categoria: "Testes se desgastam" }
+      - { texto: "Um app de marcapasso exige testes diferentes de um jogo casual", categoria: "Depende do contexto" }
+      - { texto: "O sistema não tinha bugs conhecidos, mas ninguém conseguia emitir a nota fiscal do jeito que o cliente precisava", categoria: "Falácia da ausência de defeitos" }
+    explicacao: Reconhecer o princípio por trás da situação ajuda a escolher a ação certa, como focar no módulo de risco ou renovar a suíte.
+  - id: l2-cedo
+    tipo: multipla-escolha
+    topico: principios-de-teste
+    enunciado: Qual atitude aplica melhor o princípio "testar cedo"?
+    opcoes:
+      - "Esperar a versão final para começar os testes"
+      - "Participar do refinamento e revisar critérios de aceite antes do desenvolvimento"
+      - "Testar só em produção, com usuários reais"
+      - "Automatizar tudo no último sprint"
+    correta: 1
+    explicacao: Revisar requisitos e critérios de aceite cedo (shift-left) encontra defeitos quando corrigir ainda é barato.
+  - id: l2-pesticida-acao
+    tipo: multipla-escolha
+    topico: principios-de-teste
+    enunciado: A suíte de regressão parou de encontrar defeitos, mas a produção continua com bugs. O que fazer?
+    opcoes:
+      - "Rodar a mesma suíte mais vezes por dia"
+      - "Revisar e atualizar os testes, incluindo dados e cenários novos"
+      - "Apagar a suíte, já que ela não encontra nada"
+      - "Considerar o sistema pronto"
+    correta: 1
+    explicacao: Testes se desgastam. Renovar cenários, variar dados e olhar os bugs de produção mantém a suíte útil.
+  - id: l2-ordene-risco
+    tipo: ordene
+    topico: principios-de-teste
+    enunciado: "Com pouco tempo, ordene da MAIOR para a MENOR prioridade de teste numa loja virtual."
+    itens:
+      - "Pagamento com cartão (alto impacto e muitos bugs no histórico)"
+      - "Cálculo de frete (alto impacto)"
+      - "Busca de produtos"
+      - "Página \"Sobre nós\""
+    explicacao: Como testar tudo é impossível e os defeitos se agrupam, priorizamos por risco (impacto x probabilidade).
+  - id: l2-ache-bug-plano
+    tipo: ache-o-bug
+    topico: principios-de-teste
+    enunciado: Qual linha deste plano de testes contradiz os princípios de teste?
+    formato: texto
+    linhas:
+      - "Objetivo: reduzir o risco de falhas no novo checkout."
+      - "Escopo: priorizar pagamento e frete, que concentram defeitos históricos."
+      - "Critério de saída: garantir que o checkout não tenha nenhum defeito."
+      - "Revisão dos critérios de aceite antes do início do desenvolvimento."
+    linhaComBug: 2
+    explicacao: "\"Garantir nenhum defeito\" é impossível de verificar. Um critério de saída melhor é mensurável, por exemplo: todos os testes críticos passando e nenhum defeito crítico aberto."
+  - id: l2-contexto
+    tipo: verdadeiro-falso
+    topico: principios-de-teste
+    enunciado: Verdadeiro ou falso?
+    afirmacao: A mesma estratégia de testes serve para qualquer produto, desde que seja bem documentada.
+    resposta: false
+    explicacao: Testar depende do contexto. Risco, regulação, tecnologia e prazo mudam o que faz sentido testar e como.
+  - id: l2-julgue-ia-principios
+    tipo: julgue-a-ia
+    topico: pensamento-critico-ia
+    enunciado: A IA listou "princípios de teste". Marque os itens com ERRO.
+    contexto: Você pediu uma lista para um treinamento interno.
+    prompt: "Liste os princípios de teste de software com uma frase cada."
+    saidaIA:
+      - texto: "Testar mostra a presença de defeitos, não a ausência."
+        temErro: false
+        porque: Correto.
+      - texto: "Com automação suficiente, o teste exaustivo se torna possível."
+        temErro: true
+        porque: Mesmo com automação, o número de combinações torna o teste exaustivo inviável na prática.
+      - texto: "Defeitos tendem a se concentrar em poucos módulos."
+        temErro: false
+        porque: Correto, é o princípio do agrupamento.
+      - texto: "Testar no fim do projeto é mais barato porque o sistema está estável."
+        temErro: true
+        porque: É o contrário. Encontrar defeitos cedo custa menos.
+    explicacao: Quando a IA "inventa" um princípio ou inverte um, só quem conhece a base percebe. Confira sempre com uma referência confiável, como o syllabus do ISTQB.

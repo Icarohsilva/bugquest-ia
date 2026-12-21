@@ -1,0 +1,119 @@
+id: tipos-de-teste
+ilha: 1
+numero: 5
+titulo: Tipos de teste
+resumo: Funcional, não funcional, caixa-preta, caixa-branca, confirmação e regressão.
+duracaoMin: 8
+teoria:
+  - titulo: Tipos x níveis
+    texto: >-
+      Nível diz ONDE testamos (unidade, sistema...). Tipo diz O QUE avaliamos.
+      Testes funcionais verificam o que o sistema faz. Testes não funcionais
+      verificam como ele faz: desempenho, segurança, usabilidade. Caixa-preta se
+      baseia na especificação, e caixa-branca se baseia na estrutura interna (código).
+      Qualquer tipo pode aparecer em qualquer nível.
+  - titulo: Confirmação e regressão
+    texto: >-
+      Teste de confirmação (reteste) verifica se um defeito corrigido foi mesmo
+      resolvido. Teste de regressão verifica se a mudança não quebrou o que já
+      funcionava. A regressão é a grande candidata à automação.
+exercicios:
+  - id: l5-classifique-funcional
+    tipo: classifique
+    topico: tipos-de-teste
+    enunciado: Funcional ou não funcional?
+    categorias: ["Funcional", "Não funcional"]
+    itens:
+      - { texto: "O carrinho soma corretamente os itens", categoria: "Funcional" }
+      - { texto: "A página carrega em até 2 s no 4G", categoria: "Não funcional" }
+      - { texto: "O cupom expirado é recusado", categoria: "Funcional" }
+      - { texto: "O formulário funciona com leitor de tela", categoria: "Não funcional" }
+      - { texto: "A senha é armazenada com hash", categoria: "Não funcional" }
+    explicacao: Funcional olha o que o sistema faz. Não funcional olha como ele faz, ou seja, características de qualidade como desempenho, acessibilidade e segurança.
+  - id: l5-confirmacao
+    tipo: multipla-escolha
+    topico: tipos-de-teste
+    enunciado: O dev corrigiu o bug do cupom. Você roda o mesmo passo a passo do bug report para ver se sumiu. Que teste é esse?
+    opcoes:
+      - "Teste de regressão"
+      - "Teste de confirmação (reteste)"
+      - "Teste de desempenho"
+      - "Teste de aceite"
+    correta: 1
+    explicacao: Confirmação verifica a correção do defeito. Depois, a regressão verifica se a correção não quebrou outras partes.
+  - id: l5-regressao
+    tipo: multipla-escolha
+    topico: tipos-de-teste
+    enunciado: Depois de mudar a biblioteca de datas, o time roda toda a suíte automatizada. Que tipo de teste é esse?
+    opcoes:
+      - "Teste de regressão"
+      - "Teste exploratório"
+      - "Teste de confirmação"
+      - "Teste de usabilidade"
+    correta: 0
+    explicacao: A regressão procura efeitos colaterais de mudanças em partes que já funcionavam.
+  - id: l5-caixa
+    tipo: verdadeiro-falso
+    topico: tipos-de-teste
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Testes caixa-branca só podem ser usados no nível de unidade.
+    resposta: false
+    explicacao: Caixa-branca se baseia na estrutura, e a estrutura pode ser o código, a arquitetura de integração ou o fluxo de telas. Pode aparecer em vários níveis.
+  - id: l5-ordene-correcao
+    tipo: ordene
+    topico: tipos-de-teste
+    enunciado: Um bug foi corrigido. Ordene as atividades.
+    itens:
+      - "Desenvolvedor corrige e sobe a nova versão"
+      - "QA faz o teste de confirmação do bug"
+      - "Roda a regressão nas áreas afetadas"
+      - "Bug é fechado com evidências"
+    explicacao: Primeiro confirmamos a correção e depois procuramos efeitos colaterais. Só então fechamos o bug, com evidências.
+  - id: l5-ache-bug-teste
+    tipo: ache-o-bug
+    topico: tipos-de-teste
+    enunciado: "Este teste de unidade deveria validar o desconto de 10%. Qual linha tem o defeito NO TESTE?"
+    formato: codigo
+    linguagem: typescript
+    linhas:
+      - "import { aplicarDesconto } from './carrinho';"
+      - ""
+      - "test('aplica 10% de desconto', () => {"
+      - "  const total = aplicarDesconto(200, 0.1);"
+      - "  expect(total).toBeDefined();"
+      - "});"
+    linhaComBug: 4
+    explicacao: "`toBeDefined()` passa para qualquer valor, até para um desconto errado. O teste precisa de um oráculo preciso, como `expect(total).toBe(180)`."
+  - id: l5-gherkin-regressao
+    tipo: complete-gherkin
+    topico: tipos-de-teste
+    enunciado: Monte um cenário de regressão para o login. Há um distrator.
+    funcionalidade: Login
+    cenario: Login com senha correta continua funcionando após a troca da biblioteca de criptografia
+    passos:
+      - { palavra: Dado, texto: "que existe a usuária ana@exemplo.com com senha cadastrada" }
+      - { palavra: Quando, texto: "ela faz login com a senha correta" }
+      - { palavra: Então, texto: "ela vê a página inicial da conta" }
+    distratores:
+      - { palavra: Então, texto: "o tempo de resposta é agradável" }
+    explicacao: O distrator é vago ("agradável") e mistura uma verificação não funcional sem métrica. Um bom cenário tem resultado observável e objetivo.
+  - id: l5-julgue-ia-tipos
+    tipo: julgue-a-ia
+    topico: pensamento-critico-ia
+    enunciado: A IA gerou casos de teste para "cadastro de cliente". Marque os itens com ERRO.
+    contexto: "Requisito: nome obrigatório, e-mail válido e único, idade mínima de 18 anos."
+    prompt: "Gere casos de teste funcionais para o cadastro de cliente."
+    saidaIA:
+      - texto: "Cadastrar com idade 18: deve ser aceito."
+        temErro: false
+        porque: Correto, 18 é o limite mínimo permitido.
+      - texto: "Cadastrar com idade 17: deve ser aceito."
+        temErro: true
+        porque: O requisito exige 18 anos ou mais, então 17 deve ser recusado.
+      - texto: "Cadastrar com e-mail já existente: deve mostrar erro de duplicidade."
+        temErro: false
+        porque: Correto, o e-mail precisa ser único.
+      - texto: "Medir se o cadastro aguenta 5 mil acessos por minuto."
+        temErro: true
+        porque: Pode ser um teste útil, mas é não funcional (desempenho), e o pedido era de casos funcionais.
+    explicacao: IAs erram oráculos (o resultado esperado) e misturam tipos de teste. Cada caso gerado precisa ser conferido contra o requisito.

@@ -1,0 +1,46 @@
+{
+  "name": "bugquest-ia",
+  "private": true,
+  "version": "0.1.0",
+  "description": "BugQuest.IA: jogo de aprendizado de 12 meses em Testes de Software com IA (trilha comunitária, gratuita e open source).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "app",
+    "app-referencia"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w app",
+    "build": "npm run build -w app",
+    "preview": "npm run preview -w app",
+    "loja": "npm run start -w app-referencia",
+    "test": "npm run validar-conteudo && npm run test -w app && npm run test -w app-referencia && npm run test:scripts",
+    "test:scripts": "vitest run --config scripts/vitest.config.ts",
+    "test:e2e": "npm run test:e2e -w app",
+    "lint": "eslint . && npm run typecheck",
+    "typecheck": "tsc -p app/tsconfig.json --noEmit && tsc -p scripts/tsconfig.json --noEmit",
+    "validar-conteudo": "tsx scripts/validar-conteudo.ts",
+    "gerar-schemas": "tsx scripts/gerar-schemas.ts",
+    "verificar-links": "tsx scripts/verificar-links.ts",
+    "placar": "tsx scripts/gerar-placar.ts",
+    "validar-pr-aluno": "tsx scripts/validar-pr-aluno.ts",
+    "evals": "tsx evals/rodar-evals.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.15.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.0.0",
+    "tsx": "^4.23.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.3.5"
+  }
+}

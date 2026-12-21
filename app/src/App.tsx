@@ -1,0 +1,98 @@
+import { useEffect } from 'react';
+import { Mascote } from './componentes/Mascote';
+import { Notificacoes } from './componentes/Notificacoes';
+import { Topo } from './componentes/Topo';
+import { useJogo } from './estado/loja';
+import { useConteudoLocal } from './estado/seletores';
+import { useRota, type Rota } from './rotas';
+import { TelaAvaliacao } from './telas/Avaliacao';
+import { TelaCertificados } from './telas/Certificados';
+import { TelaConfiguracoes } from './telas/Configuracoes';
+import { TelaIlha } from './telas/Ilha';
+import { TelaLicao } from './telas/Licao';
+import { Mapa } from './telas/Mapa';
+import { TelaMentor } from './telas/Mentor';
+import { Onboarding } from './telas/Onboarding';
+import { TelaPraca } from './telas/Praca';
+
+function Tela({ rota }: { rota: Rota }) {
+  switch (rota.tela) {
+    case 'ilha':
+      return <TelaIlha key={rota.ilha} ilha={rota.ilha} />;
+    case 'licao':
+      return <TelaLicao key={`${rota.ilha}-${rota.licao}`} modo={{ tipo: 'licao', ilha: rota.ilha, licao: rota.licao }} />;
+    case 'revisao':
+      return <TelaLicao key="revisao" modo={{ tipo: 'revisao' }} />;
+    case 'reaquecimento':
+      return <TelaLicao key="reaquecimento" modo={{ tipo: 'reaquecimento' }} />;
+    case 'avaliacao':
+      return <TelaAvaliacao key={rota.ilha} ilha={rota.ilha} />;
+    case 'certificados':
+      return <TelaCertificados />;
+    case 'mentor':
+      return <TelaMentor />;
+    case 'praca':
+      return <TelaPraca />;
+    case 'config':
+      return <TelaConfiguracoes />;
+    default:
+      return <Mapa />;
+  }
+}
+
+function useTema() {
+  const tema = useJogo((s) => s.config.tema);
+  useEffect(() => {
+    const consulta = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const aplicar = () => document.documentElement.classList.toggle('dark', tema === 'escuro' || (tema === 'sistema' && !!consulta?.matches));
+    aplicar();
+    consulta?.addEventListener?.('change', aplicar);
+    return () => consulta?.removeEventListener?.('change', aplicar);
+  }, [tema]);
+}
+
+export function App() {
+  const carregado = useJogo((s) => s.carregado);
+  const temPerfil = useJogo((s) => !!s.perfil);
+  const aoAbrir = useJogo((s) => s.aoAbrir);
+  const carregarLocais = useConteudoLocal((s) => s.carregar);
+  const rota = useRota();
+  useTema();
+
+  useEffect(() => {
+    if (!carregado) return;
+    aoAbrir();
+    void carregarLocais();
+  }, [carregado, aoAbrir, carregarLocais]);
+
+  if (!carregado) {
+    return (
+      <div className="grid min-h-screen place-items-center" role="status">
+        <Mascote humor="pensando" tamanho={96} className="animate-pulse" />
+        <span className="sr-only">Carregando…</span>
+      </div>
+    );
+  }
+
+  if (!temPerfil) {
+    return (
+      <>
+        <main id="conteudo" className="mx-auto max-w-2xl px-4 py-8">
+          <Onboarding />
+        </main>
+        <Notificacoes />
+      </>
+    );
+  }
+
+  const imersiva = rota.tela === 'licao' || rota.tela === 'revisao' || rota.tela === 'reaquecimento';
+  return (
+    <>
+      {!imersiva && <Topo rota={rota} />}
+      <main id="conteudo" tabIndex={-1} className={`mx-auto px-4 py-6 ${imersiva ? 'max-w-2xl' : 'max-w-4xl'}`}>
+        <Tela rota={rota} />
+      </main>
+      <Notificacoes />
+    </>
+  );
+}

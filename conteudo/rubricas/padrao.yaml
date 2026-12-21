@@ -1,0 +1,42 @@
+# Rubrica pública padrão das avaliações práticas do BugQuest.IA.
+# Licença: CC BY-SA 4.0. Pesos somam 100. Nota mínima para aprovação: 6,0.
+id: padrao
+titulo: Rubrica padrão das avaliações práticas
+notaMinima: 6
+criterios:
+  - id: conceitos
+    nome: Aplicação correta dos conceitos
+    peso: 35
+    descricao: Os conceitos da ilha aparecem aplicados ao caso (não só citados), com termos usados corretamente.
+    niveis:
+      - { nota: 0, descricao: "Conceitos ausentes ou usados de forma errada." }
+      - { nota: 4, descricao: "Conceitos citados, mas pouco conectados ao caso." }
+      - { nota: 7, descricao: "Conceitos aplicados corretamente na maior parte do trabalho." }
+      - { nota: 10, descricao: "Conceitos aplicados com precisão e justificativas claras em todo o trabalho." }
+  - id: uso-critico-ia
+    nome: Uso crítico da IA
+    peso: 25
+    descricao: Mostra os prompts usados, as decisões tomadas, como validou as respostas da IA e quanto gastou em tokens.
+    niveis:
+      - { nota: 0, descricao: "Não registra o uso de IA ou aceita tudo sem questionar." }
+      - { nota: 4, descricao: "Registra prompts, mas sem validação das respostas." }
+      - { nota: 7, descricao: "Registra prompts, aponta ao menos um erro da IA e explica como corrigiu." }
+      - { nota: 10, descricao: "Registro completo (prompts, validação, correções e custo) com reflexão sobre limites da IA." }
+  - id: comunicacao
+    nome: Documentação e comunicação
+    peso: 25
+    descricao: Entrega organizada, fácil de ler por outra pessoa do time, com contexto, decisões e próximos passos.
+    niveis:
+      - { nota: 0, descricao: "Difícil de entender ou incompleta." }
+      - { nota: 4, descricao: "Compreensível, mas desorganizada ou sem contexto." }
+      - { nota: 7, descricao: "Bem organizada e clara para alguém do time." }
+      - { nota: 10, descricao: "Exemplar: objetiva, bem estruturada e pronta para o portfólio." }
+  - id: qualidade-tecnica
+    nome: Qualidade técnica e execução
+    peso: 15
+    descricao: Quando se aplica, o código roda, os testes passam e a pipeline fica verde. Em entregas escritas, os artefatos seguem o formato pedido.
+    niveis:
+      - { nota: 0, descricao: "Não roda ou não segue o formato pedido." }
+      - { nota: 4, descricao: "Roda parcialmente ou com problemas de formato." }
+      - { nota: 7, descricao: "Roda e segue o formato, com pequenos ajustes possíveis." }
+      - { nota: 10, descricao: "Roda de primeira e segue boas práticas do tema." }

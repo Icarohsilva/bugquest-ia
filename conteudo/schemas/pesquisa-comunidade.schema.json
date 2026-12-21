@@ -1,0 +1,156 @@
+{
+  "$id": "https://github.com/Icarohsilva/bugquest-ia/conteudo/schemas/pesquisa-comunidade.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "ilha": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18
+    },
+    "data": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "usuario": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$"
+    },
+    "faixaOrcamentoBRL": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "fontes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 3
+          },
+          "plataforma": {
+            "type": "string",
+            "minLength": 2
+          },
+          "url": {
+            "type": "string",
+            "format": "starts_with",
+            "pattern": "^https:\\/\\/.*"
+          },
+          "idioma": {
+            "type": "string",
+            "enum": [
+              "pt-BR",
+              "en",
+              "es"
+            ]
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "curso",
+              "documentacao",
+              "video",
+              "artigo",
+              "syllabus",
+              "livro",
+              "ferramenta"
+            ]
+          },
+          "duracao": {
+            "type": "string",
+            "minLength": 1
+          },
+          "precoBRL": {
+            "type": "number",
+            "minimum": 0
+          },
+          "precoObservacao": {
+            "type": "string"
+          },
+          "temCertificado": {
+            "type": "boolean"
+          },
+          "verificadoEm": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 10
+          },
+          "ilhas": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 18
+            }
+          },
+          "utilidade": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "id",
+          "titulo",
+          "plataforma",
+          "url",
+          "idioma",
+          "tipo",
+          "duracao",
+          "precoBRL",
+          "temCertificado",
+          "verificadoEm",
+          "motivo",
+          "ilhas"
+        ]
+      }
+    },
+    "notas": {
+      "default": "",
+      "type": "string"
+    },
+    "avaliacoes": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fonte": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "voto": {
+            "type": "string",
+            "enum": [
+              "me-ajudou",
+              "link-quebrado",
+              "preco-mudou"
+            ]
+          }
+        },
+        "required": [
+          "fonte",
+          "voto"
+        ]
+      }
+    }
+  },
+  "required": [
+    "ilha",
+    "data",
+    "usuario",
+    "faixaOrcamentoBRL",
+    "fontes"
+  ]
+}

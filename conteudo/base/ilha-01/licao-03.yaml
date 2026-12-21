@@ -1,0 +1,132 @@
+id: qualidade-iso-25010
+ilha: 1
+numero: 3
+titulo: Qualidade de produto com a ISO/IEC 25010
+resumo: Um vocabulário comum para falar de qualidade além de "funciona ou não funciona".
+duracaoMin: 8
+teoria:
+  - titulo: O modelo de qualidade de produto
+    texto: >-
+      A ISO/IEC 25010 organiza a qualidade de um produto de software em
+      características. A revisão de 2023 tem nove: adequação funcional,
+      eficiência de desempenho, compatibilidade, capacidade de interação,
+      confiabilidade, segurança da informação, manutenibilidade, flexibilidade e
+      segurança operacional (safety). A versão de 2011 tinha oito, com "usabilidade"
+      e "portabilidade" no lugar de "capacidade de interação" e "flexibilidade".
+  - titulo: Para que serve no dia a dia
+    texto: >-
+      O modelo funciona como checklist para não esquecer riscos não funcionais.
+      Em um refinamento, pergunte: "e desempenho? e segurança? e quem usa leitor
+      de tela?". Cada característica tem subcaracterísticas, como tempo de
+      resposta (desempenho) e confidencialidade (segurança).
+    exemplo: "Pergunta útil: \"O que acontece se 10 mil pessoas abrirem o app às 20h?\" (eficiência de desempenho)."
+exercicios:
+  - id: l3-classifique-caracteristicas
+    tipo: classifique
+    topico: iso-25010
+    enunciado: Ligue cada problema à característica de qualidade mais afetada.
+    categorias: ["Eficiência de desempenho", "Segurança da informação", "Capacidade de interação", "Confiabilidade"]
+    itens:
+      - { texto: "A busca demora 12 segundos com 1.000 usuários simultâneos", categoria: "Eficiência de desempenho" }
+      - { texto: "Um usuário vê o pedido de outro trocando o ID na URL", categoria: "Segurança da informação" }
+      - { texto: "Ninguém encontra o botão de cancelar a assinatura", categoria: "Capacidade de interação" }
+      - { texto: "O sistema cai toda madrugada durante o backup", categoria: "Confiabilidade" }
+    explicacao: Classificar o risco ajuda a escolher o tipo de teste certo, como teste de carga, de autorização, de usabilidade ou de disponibilidade.
+  - id: l3-adequacao
+    tipo: multipla-escolha
+    topico: iso-25010
+    enunciado: O app calcula o imposto com a alíquota do ano passado. Qual característica é afetada?
+    opcoes:
+      - "Adequação funcional (correção funcional)"
+      - "Compatibilidade"
+      - "Flexibilidade"
+      - "Manutenibilidade"
+    correta: 0
+    explicacao: A função existe, mas entrega um resultado incorreto. Isso afeta a correção funcional, uma subcaracterística da adequação funcional.
+  - id: l3-nove
+    tipo: verdadeiro-falso
+    topico: iso-25010
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Na revisão de 2023 da ISO/IEC 25010, "usabilidade" foi renomeada para "capacidade de interação".
+    resposta: true
+    explicacao: A revisão de 2023 renomeou usabilidade para capacidade de interação, portabilidade para flexibilidade e incluiu segurança operacional (safety).
+  - id: l3-manutenibilidade
+    tipo: multipla-escolha
+    topico: iso-25010
+    enunciado: "Cada pequena mudança no módulo de relatórios quebra três outras telas e leva uma semana para testar. Qual característica está fraca?"
+    opcoes:
+      - "Eficiência de desempenho"
+      - "Manutenibilidade"
+      - "Capacidade de interação"
+      - "Compatibilidade"
+    correta: 1
+    explicacao: Manutenibilidade inclui modularidade, analisabilidade, modificabilidade e testabilidade. Mudanças caras e arriscadas são o sintoma.
+  - id: l3-compat
+    tipo: multipla-escolha
+    topico: iso-25010
+    enunciado: O sistema novo não consegue trocar dados com o ERP que a empresa já usa. Qual característica é afetada?
+    opcoes:
+      - "Compatibilidade (interoperabilidade)"
+      - "Confiabilidade"
+      - "Segurança operacional"
+      - "Flexibilidade"
+    correta: 0
+    explicacao: Interoperabilidade, a capacidade de trocar e usar informações com outros sistemas, é uma subcaracterística de compatibilidade.
+  - id: l3-ache-bug-criterios
+    tipo: ache-o-bug
+    topico: iso-25010
+    enunciado: "Critérios de aceite de uma tela de login. Qual linha NÃO pode ser testada objetivamente?"
+    formato: requisito
+    linhas:
+      - "O login deve responder em até 2 segundos para 95% das requisições com 200 usuários simultâneos."
+      - "Após 5 tentativas erradas, a conta fica bloqueada por 15 minutos."
+      - "A tela de login deve ser rápida e agradável."
+      - "Todos os campos devem ser acessíveis por teclado, com foco visível."
+    linhaComBug: 2
+    explicacao: "\"Rápida e agradável\" é subjetivo. Um bom requisito não funcional define uma métrica, como o tempo de resposta no percentil 95."
+  - id: l3-julgue-ia-iso
+    tipo: julgue-a-ia
+    topico: pensamento-critico-ia
+    enunciado: Uma IA sugeriu riscos de qualidade para um app de banco. Marque os itens com ERRO de classificação.
+    contexto: Você pediu ajuda para montar o checklist de riscos do refinamento.
+    prompt: "Liste riscos de qualidade de um app bancário e a característica ISO 25010 de cada um."
+    saidaIA:
+      - texto: "Transferência duplicada ao tocar duas vezes no botão: adequação funcional."
+        temErro: false
+        porque: Correto, o resultado da função está incorreto.
+      - texto: "Senha trafegando sem criptografia: capacidade de interação."
+        temErro: true
+        porque: Esse risco é de segurança da informação (confidencialidade), não de interação.
+      - texto: "App lento para abrir o extrato em celulares antigos: eficiência de desempenho."
+        temErro: false
+        porque: Correto, envolve tempo de resposta e uso de recursos.
+      - texto: "App não funciona no Android 12: manutenibilidade."
+        temErro: true
+        porque: Funcionar em diferentes plataformas tem mais a ver com flexibilidade (adaptabilidade) ou compatibilidade do que com manutenibilidade.
+    explicacao: Classificar bem o risco muda a estratégia de teste. Desconfie de classificações automáticas e confira na norma.
+  - id: l3-melhore-prompt-riscos
+    tipo: melhore-o-prompt
+    topico: iso-25010
+    enunciado: Reescreva o prompt para obter uma lista de riscos de qualidade realmente útil.
+    promptOriginal: "me fala os riscos do app"
+    criterios:
+      - id: contexto-produto
+        descricao: "Dá contexto do produto (que app é, para quem, qual funcionalidade)"
+        palavrasChave: ["app de", "aplicativo de", "loja", "banco", "usuários", "funcionalidade", "checkout", "cadastro"]
+      - id: referencia-iso
+        descricao: Pede para organizar pelas características da ISO/IEC 25010
+        palavrasChave: ["25010", "característica", "caracteristica"]
+      - id: formato-saida
+        descricao: Define o formato da resposta (tabela, lista, colunas)
+        palavrasChave: ["tabela", "lista", "coluna", "formato", "markdown"]
+      - id: priorizacao
+        descricao: Pede priorização por impacto e probabilidade
+        palavrasChave: ["prioridade", "priorize", "impacto", "probabilidade", "risco alto"]
+    exemploMelhorado: >-
+      Você é um analista de qualidade sênior. Vou lançar a funcionalidade de
+      checkout de um app de loja virtual usado por 50 mil pessoas por dia. Liste
+      até 10 riscos de qualidade organizados pelas características da ISO/IEC
+      25010. Responda em uma tabela com as colunas: característica, risco,
+      impacto (alto/médio/baixo), probabilidade e um teste sugerido. Ordene por
+      prioridade (impacto x probabilidade).
+    explicacao: Prompts com papel, contexto, referência, formato e critério de priorização geram respostas mais úteis e fáceis de verificar.

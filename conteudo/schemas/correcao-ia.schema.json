@@ -1,0 +1,47 @@
+{
+  "$id": "https://github.com/Icarohsilva/bugquest-ia/conteudo/schemas/correcao-ia.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "notasPorCriterio": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 10
+      }
+    },
+    "pontosFortes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "melhorar": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "desafioExtra": {
+      "type": "string",
+      "minLength": 5
+    },
+    "diagnostico": {
+      "type": "string",
+      "minLength": 10
+    }
+  },
+  "required": [
+    "notasPorCriterio",
+    "pontosFortes",
+    "melhorar",
+    "desafioExtra",
+    "diagnostico"
+  ]
+}

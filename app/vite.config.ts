@@ -1,0 +1,25 @@
+/// <reference types="vitest/config" />
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
+import { pluginArquivos } from './vite-plugin-arquivos.ts';
+
+const raizRepo = fileURLToPath(new URL('..', import.meta.url));
+
+export default defineConfig({
+  plugins: [react(), tailwindcss(), pluginArquivos(raizRepo)],
+  server: {
+    port: 5173,
+    strictPort: true,
+    host: 'localhost',
+    fs: { allow: [raizRepo] },
+  },
+  preview: { port: 4173, host: 'localhost' },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'vite-plugin-arquivos.test.ts'],
+  },
+});

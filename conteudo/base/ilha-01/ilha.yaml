@@ -1,0 +1,52 @@
+# Ilha 1, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 1
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 1
+  titulo: "Primeiro olhar de QA sobre a Loja Bugada"
+  contexto: >-
+    A Loja Bugada (pasta app-referencia/) é uma loja virtual fictícia que vai
+    lançar uma nova versão. A gerente de produto pediu a você um primeiro olhar
+    de qualidade sobre a funcionalidade "{{funcionalidade}}", pensando
+    principalmente em quem é {{persona}}. Ela quer saber quais riscos existem,
+    como você testaria e que defeitos já encontrou.
+  requisitos:
+    - "Rode a Loja Bugada localmente (npm run loja) e explore a funcionalidade \"{{funcionalidade}}\" por pelo menos 30 minutos."
+    - "Liste pelo menos 5 riscos de qualidade, cada um ligado a uma característica da ISO/IEC 25010, com impacto e probabilidade."
+    - "Escreva pelo menos 8 casos de teste, indicando o nível e o tipo de cada um."
+    - "Use uma IA para gerar parte dos casos e aponte pelo menos 2 erros ou lacunas na resposta dela."
+    - "Registre pelo menos 1 defeito encontrado, explicando o erro, o defeito e a falha envolvidos (quando for possível inferir)."
+  restricoes:
+    - "Não olhe o código-fonte da loja antes de terminar a exploração. Teste como caixa-preta."
+    - "Não use dados pessoais reais. Invente nomes, e-mails e CPFs fictícios."
+  entregaveis:
+    - "Um arquivo entrega-ilha-01.md com: riscos, casos de teste, defeito(s), prompts usados, erros da IA e custo estimado em tokens."
+    - "Prints ou trechos de log como evidência do defeito (opcional, mas recomendado)."
+  criteriosAceite:
+    - "Os riscos usam corretamente as características da ISO/IEC 25010."
+    - "Os casos têm resultado esperado verificável e indicam nível e tipo corretos."
+    - "Pelo menos 2 erros ou lacunas da IA são apontados e corrigidos."
+    - "O defeito tem passos para reproduzir, resultado esperado e resultado obtido."
+    - "O documento é claro para alguém do time que não acompanhou o trabalho."
+  variaveis:
+    funcionalidade:
+      - "checkout com cupom de desconto"
+      - "cadastro de cliente"
+      - "busca e filtro de produtos"
+      - "assistente virtual de dúvidas"
+      - "cálculo de frete"
+    persona:
+      - "uma cliente que compra pelo celular com internet lenta"
+      - "um cliente idoso que usa leitor de tela"
+      - "uma revendedora que faz pedidos grandes toda semana"
+      - "um cliente que só compra com cupom"
+  perguntasDecisao:
+    - "Qual risco você colocou como mais prioritário e por quê?"
+    - "Que erro da IA você encontrou e como percebeu que era um erro?"
+    - "Qual caso de teste você manteria se só pudesse rodar um antes do lançamento? Por quê?"
+  rubrica: padrao

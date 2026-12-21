@@ -1,0 +1,115 @@
+id: niveis-de-teste
+ilha: 1
+numero: 4
+titulo: Níveis de teste
+resumo: Do pedacinho de código até o aceite do cliente, cada nível tem seu foco.
+duracaoMin: 7
+teoria:
+  - titulo: Os níveis
+    texto: >-
+      Teste de componente (unidade) verifica partes isoladas, como uma função ou
+      classe. Teste de integração de componentes verifica a conversa entre essas
+      partes. Teste de sistema verifica o produto inteiro contra os requisitos.
+      Teste de integração de sistemas verifica a conversa com outros sistemas
+      (pagamento, ERP). Teste de aceite confirma que o produto atende o usuário
+      e o negócio.
+  - titulo: Cada nível tem objetivo, base e responsáveis
+    texto: >-
+      Os níveis diferem no objetivo, na base de teste (código, desenho,
+      requisitos, contratos de negócio), nos defeitos que encontram e em quem
+      costuma executar. Testes de unidade são rápidos e baratos. Testes de
+      aceite são mais lentos, mas mostram valor para o negócio.
+exercicios:
+  - id: l4-ordene-niveis
+    tipo: ordene
+    topico: niveis-de-teste
+    enunciado: Ordene os níveis do mais "perto do código" ao mais "perto do negócio".
+    itens:
+      - "Teste de componente (unidade)"
+      - "Teste de integração de componentes"
+      - "Teste de sistema"
+      - "Teste de aceite"
+    explicacao: Os níveis vão das partes isoladas até a validação com usuários e negócio.
+  - id: l4-classifique-niveis
+    tipo: classifique
+    topico: niveis-de-teste
+    enunciado: Classifique cada teste pelo nível.
+    categorias: ["Componente", "Integração", "Sistema", "Aceite"]
+    itens:
+      - { texto: "A função calcularDesconto(10, 0.2) retorna 8", categoria: "Componente" }
+      - { texto: "O serviço de pedidos salva corretamente no banco de dados", categoria: "Integração" }
+      - { texto: "Fluxo completo de compra no ambiente de homologação", categoria: "Sistema" }
+      - { texto: "A gerente da loja confirma que o relatório atende o fechamento do mês", categoria: "Aceite" }
+    explicacao: O nível depende do objeto testado e do objetivo, não da ferramenta usada.
+  - id: l4-integracao-sistemas
+    tipo: multipla-escolha
+    topico: niveis-de-teste
+    enunciado: Você testa se a loja envia o pedido corretamente para a transportadora (sistema externo). Que nível é esse?
+    opcoes:
+      - "Teste de componente"
+      - "Teste de integração de sistemas"
+      - "Teste de aceite do usuário"
+      - "Teste estático"
+    correta: 1
+    explicacao: A comunicação entre o seu sistema e sistemas externos é o foco do teste de integração de sistemas.
+  - id: l4-unidade-rapido
+    tipo: verdadeiro-falso
+    topico: niveis-de-teste
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Testes de unidade costumam ser mais rápidos e baratos de rodar do que testes de sistema.
+    resposta: true
+    explicacao: Eles rodam em milissegundos e não dependem de ambiente completo. Por isso a base da pirâmide de testes costuma ter muitos deles.
+  - id: l4-aceite-quem
+    tipo: multipla-escolha
+    topico: niveis-de-teste
+    enunciado: Quem normalmente tem a palavra final no teste de aceite?
+    opcoes:
+      - "Apenas o time de desenvolvimento"
+      - "Usuários, clientes ou representantes do negócio"
+      - "O banco de dados"
+      - "A ferramenta de CI"
+    correta: 1
+    explicacao: O aceite valida se o produto atende a necessidade de quem vai usar ou pagar por ele. QA apoia, mas a decisão é do negócio.
+  - id: l4-gherkin-aceite
+    tipo: complete-gherkin
+    topico: niveis-de-teste
+    enunciado: Monte o cenário de aceite na ordem certa. Uma das peças é distrator.
+    funcionalidade: Cupom de desconto
+    cenario: Aplicar cupom válido no carrinho
+    passos:
+      - { palavra: Dado, texto: "que tenho um carrinho de R$ 200,00" }
+      - { palavra: E, texto: "possuo o cupom BEMVINDO10 válido" }
+      - { palavra: Quando, texto: "aplico o cupom no carrinho" }
+      - { palavra: Então, texto: "o total passa a ser R$ 180,00" }
+    distratores:
+      - { palavra: Quando, texto: "a função aplicarCupom retorna 180" }
+    explicacao: Cenários de aceite descrevem comportamento de negócio, sem detalhes de implementação como nomes de funções.
+  - id: l4-ache-bug-nivel
+    tipo: ache-o-bug
+    topico: niveis-de-teste
+    enunciado: Estratégia de testes de um time. Qual linha tem um engano sobre níveis?
+    formato: texto
+    linhas:
+      - "Testes de unidade: rodam a cada commit e cobrem regras de cálculo."
+      - "Testes de integração: verificam API + banco com contêiner efêmero."
+      - "Testes de unidade substituem o teste de aceite, já que cobrem 90% do código."
+      - "Teste de aceite: sessão com a área de vendas antes de cada release."
+    linhaComBug: 2
+    explicacao: Cobertura de código alta não valida necessidades do negócio. Cada nível tem objetivo próprio e um não substitui o outro.
+  - id: l4-julgue-ia-niveis
+    tipo: julgue-a-ia
+    topico: pensamento-critico-ia
+    enunciado: A IA classificou testes de uma API de login. Marque os itens com ERRO.
+    contexto: Você pediu para a IA organizar a suíte por nível.
+    prompt: "Classifique estes testes por nível de teste."
+    saidaIA:
+      - texto: "validarSenhaForte('abc') retorna falso: teste de componente."
+        temErro: false
+        porque: Correto, é uma função isolada.
+      - texto: "POST /login com banco real devolve token: teste de aceite."
+        temErro: true
+        porque: É teste de integração (API + banco) ou de sistema. Aceite envolve validação pelo negócio ou pelos usuários.
+      - texto: "Usuário faz login, navega e sai, no ambiente de homologação: teste de sistema."
+        temErro: false
+        porque: Correto, é o sistema completo contra os requisitos.
+    explicacao: Ao revisar a saída da IA, pergunte sempre qual é o objeto testado e qual é o objetivo do teste.

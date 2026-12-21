@@ -1,0 +1,165 @@
+{
+  "$id": "https://github.com/Icarohsilva/bugquest-ia/conteudo/schemas/grade.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "versao": {
+      "type": "string"
+    },
+    "temporadas": {
+      "minItems": 4,
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 3
+          },
+          "meses": {
+            "type": "string"
+          },
+          "cor": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        },
+        "required": [
+          "numero",
+          "titulo",
+          "meses",
+          "cor"
+        ]
+      }
+    },
+    "ilhas": {
+      "minItems": 18,
+      "maxItems": 18,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 18
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 3
+          },
+          "temporada": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "mesSugerido": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "cargaHoras": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "emoji": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8
+          },
+          "descricao": {
+            "type": "string",
+            "minLength": 10
+          },
+          "objetivos": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 5
+            }
+          },
+          "topicosObrigatorios": {
+            "minItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                },
+                "titulo": {
+                  "type": "string",
+                  "minLength": 3
+                }
+              },
+              "required": [
+                "id",
+                "titulo"
+              ]
+            }
+          }
+        },
+        "required": [
+          "numero",
+          "slug",
+          "titulo",
+          "temporada",
+          "mesSugerido",
+          "cargaHoras",
+          "emoji",
+          "descricao",
+          "objetivos",
+          "topicosObrigatorios"
+        ]
+      }
+    },
+    "projetoFinal": {
+      "type": "object",
+      "properties": {
+        "titulo": {
+          "type": "string"
+        },
+        "descricao": {
+          "type": "string"
+        },
+        "mesSugerido": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "entregaveis": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "titulo",
+        "descricao",
+        "mesSugerido",
+        "entregaveis"
+      ]
+    }
+  },
+  "required": [
+    "versao",
+    "temporadas",
+    "ilhas",
+    "projetoFinal"
+  ]
+}

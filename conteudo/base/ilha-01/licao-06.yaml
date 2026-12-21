@@ -1,0 +1,117 @@
+id: verificacao-validacao-estatico
+ilha: 1
+numero: 6
+titulo: Verificação, validação e testes estáticos
+resumo: Construir certo e construir a coisa certa, e encontrar defeitos sem executar nada.
+duracaoMin: 7
+teoria:
+  - titulo: Verificação x validação
+    texto: >-
+      Verificação responde "construímos o produto CERTO?": está conforme a
+      especificação? Validação responde "construímos o produto certo?": atende a
+      necessidade real de quem usa? Um sistema pode passar na verificação e
+      falhar na validação.
+  - titulo: Testes estáticos
+    texto: >-
+      Testes estáticos avaliam artefatos sem executá-los: revisões de requisitos,
+      revisão de código, análise estática (linters, SAST). Eles encontram defeitos
+      cedo, como ambiguidades, contradições e código inseguro, quando corrigir é mais barato.
+exercicios:
+  - id: l6-classifique-vv
+    tipo: classifique
+    topico: verificacao-validacao
+    enunciado: Verificação ou validação?
+    categorias: ["Verificação", "Validação"]
+    itens:
+      - { texto: "Conferir se o relatório tem as 12 colunas pedidas na especificação", categoria: "Verificação" }
+      - { texto: "Observar se o vendedor consegue fechar o mês usando o relatório", categoria: "Validação" }
+      - { texto: "Revisar se a API segue o contrato OpenAPI", categoria: "Verificação" }
+      - { texto: "Entrevistar clientes depois de usarem o protótipo", categoria: "Validação" }
+    explicacao: Verificação compara com a especificação. Validação compara com a necessidade real.
+  - id: l6-estatico-exemplos
+    tipo: classifique
+    topico: verificacao-validacao
+    enunciado: Estático ou dinâmico?
+    categorias: ["Estático", "Dinâmico"]
+    itens:
+      - { texto: "Revisar a história de usuário no refinamento", categoria: "Estático" }
+      - { texto: "Rodar o linter no pull request", categoria: "Estático" }
+      - { texto: "Executar o teste E2E de checkout", categoria: "Dinâmico" }
+      - { texto: "Teste de carga com 500 usuários virtuais", categoria: "Dinâmico" }
+    explicacao: Testes estáticos não executam o software. Testes dinâmicos executam.
+  - id: l6-ache-bug-requisito
+    tipo: ache-o-bug
+    topico: verificacao-validacao
+    enunciado: "Revisão de requisito: qual linha tem uma CONTRADIÇÃO com outra?"
+    formato: requisito
+    linhas:
+      - "RN01: A senha deve ter no mínimo 8 caracteres."
+      - "RN02: A senha deve conter ao menos um número."
+      - "RN03: Senhas de 6 caracteres são aceitas para clientes antigos."
+      - "RN04: Após o cadastro, o cliente recebe um e-mail de boas-vindas."
+    linhaComBug: 2
+    explicacao: RN03 contradiz RN01 sem explicar a exceção. Uma revisão estática pega isso antes de qualquer linha de código.
+  - id: l6-vv-vf
+    tipo: verdadeiro-falso
+    topico: verificacao-validacao
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um sistema pode estar 100% de acordo com a especificação e mesmo assim não resolver o problema do usuário.
+    resposta: true
+    explicacao: Isso acontece quando a especificação está errada ou incompleta. Por isso a validação com usuários reais é importante.
+  - id: l6-revisao-beneficio
+    tipo: multipla-escolha
+    topico: verificacao-validacao
+    enunciado: Qual é a maior vantagem de revisar requisitos antes do desenvolvimento?
+    opcoes:
+      - "Dispensa testes depois"
+      - "Encontra ambiguidades e contradições quando corrigir ainda é barato"
+      - "Garante que o código não terá bugs"
+      - "Substitui o teste de aceite"
+    correta: 1
+    explicacao: Revisões são testes estáticos que aplicam o princípio de testar cedo. Elas não substituem os testes dinâmicos.
+  - id: l6-ordene-revisao
+    tipo: ordene
+    topico: verificacao-validacao
+    enunciado: Ordene as etapas de uma revisão de requisitos simples.
+    itens:
+      - "Planejar: definir o que revisar e quem participa"
+      - "Revisão individual: cada pessoa anota dúvidas e problemas"
+      - "Reunião ou discussão: consolidar os achados"
+      - "Corrigir o requisito e registrar as decisões"
+    explicacao: Um processo leve de revisão garante que os achados virem correções, e não só comentários.
+  - id: l6-ambiguidade
+    tipo: multipla-escolha
+    topico: verificacao-validacao
+    enunciado: "Qual requisito está AMBÍGUO?"
+    opcoes:
+      - "O cliente pode cancelar o pedido em até 7 dias corridos após a entrega."
+      - "O sistema deve processar os pedidos rapidamente."
+      - "O CEP deve ter 8 dígitos numéricos."
+      - "O frete é grátis a partir de R$ 100,00."
+    correta: 1
+    explicacao: "\"Rapidamente\" não é mensurável. Pergunte: em quanto tempo, com que carga, em qual percentil?"
+  - id: l6-melhore-prompt-revisao
+    tipo: melhore-o-prompt
+    topico: verificacao-validacao
+    enunciado: Melhore o prompt para usar a IA como revisora de requisitos.
+    promptOriginal: "revisa esse requisito"
+    criterios:
+      - id: papel
+        descricao: "Define um papel para a IA (ex.: analista de QA)"
+        palavrasChave: ["você é", "voce e", "atue como", "analista", "revisor", "qa"]
+      - id: o-que-procurar
+        descricao: Diz o que procurar (ambiguidades, contradições, lacunas, testabilidade)
+        palavrasChave: ["ambigu", "contradi", "lacuna", "testável", "testavel", "incomplet"]
+      - id: formato
+        descricao: Pede um formato de saída (lista, tabela, perguntas)
+        palavrasChave: ["tabela", "lista", "perguntas", "formato"]
+      - id: nao-inventar
+        descricao: Pede para não inventar regras e para sinalizar suposições
+        palavrasChave: ["não invente", "nao invente", "suposi", "não assuma", "nao assuma", "dúvida", "duvida"]
+    exemploMelhorado: >-
+      Você é um analista de QA revisando requisitos antes do desenvolvimento.
+      Analise o requisito abaixo e aponte ambiguidades, contradições, lacunas e
+      trechos não testáveis. Não invente regras de negócio: quando precisar
+      supor algo, marque como SUPOSIÇÃO. Responda em uma tabela com: trecho,
+      problema, por que importa e pergunta para o PO.
+    explicacao: Delimitar o que procurar e proibir invenções reduz alucinações e torna a revisão verificável.

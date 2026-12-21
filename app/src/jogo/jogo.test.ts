@@ -1,0 +1,157 @@
+import { describe, expect, it } from 'vitest';
+import { embaralhar } from './aleatorio';
+import { avaliarPromptOffline, corrigir } from './corrigir';
+import { diasEntre, semanaISO, somarDias } from './datas';
+import { dominioTopico, registrarTentativa } from './dominio';
+import { nivelPorXP } from './niveis';
+import { registrarEstudo, verificarOfensiva } from './ofensiva';
+import { agendarErro, pendentes, responderRevisao } from './revisao';
+import { atualizarVidas, MAX_VIDAS, RECARGA_MS } from './vidas';
+import type { Exercicio } from '../schemas';
+
+describe('datas', () => {
+  it('soma dias e calcula diferença', () => {
+    expect(somarDias('2026-12-31', 1)).toBe('2027-01-01');
+    expect(diasEntre('2026-12-20', '2026-12-25')).toBe(5);
+  });
+  it('calcula semana ISO na virada do ano', () => {
+    expect(semanaISO(new Date(2027, 0, 1))).toBe('2026-W53');
+    expect(semanaISO(new Date(2026, 11, 21))).toBe('2026-W52');
+  });
+});
+
+describe('embaralhar', () => {
+  it('é determinístico e nunca devolve a ordem original', () => {
+    const itens = ['a', 'b', 'c', 'd'];
+    expect(embaralhar(itens, 'x')).toEqual(embaralhar(itens, 'x'));
+    for (const s of ['1', '2', '3', '4', '5', '6']) expect(embaralhar(itens, s)).not.toEqual(itens);
+    expect([...embaralhar(itens, 'y')].sort()).toEqual(itens);
+  });
+});
+
+const base = { id: 'x', topico: 't', enunciado: 'Enunciado', explicacao: 'Explicação longa' };
+
+describe('corrigir', () => {
+  it('múltipla escolha', () => {
+    const ex = { ...base, tipo: 'multipla-escolha', opcoes: ['a', 'b'], correta: 1 } as Exercicio;
+    expect(corrigir(ex, { tipo: 'multipla-escolha', opcao: 1 }).correto).toBe(true);
+    expect(corrigir(ex, { tipo: 'multipla-escolha', opcao: 0 }).correto).toBe(false);
+  });
+  it('ordene dá pontuação parcial', () => {
+    const ex = { ...base, tipo: 'ordene', itens: ['1', '2', '3', '4'] } as Exercicio;
+    const r = corrigir(ex, { tipo: 'ordene', itens: ['1', '2', '4', '3'] });
+    expect(r.correto).toBe(false);
+    expect(r.pontuacao).toBe(0.5);
+  });
+  it('complete o gherkin rejeita distrator', () => {
+    const ex = {
+      ...base,
+      tipo: 'complete-gherkin',
+      funcionalidade: 'F',
+      cenario: 'C',
+      passos: [
+        { palavra: 'Dado', texto: 'abc' },
+        { palavra: 'Quando', texto: 'def' },
+        { palavra: 'Então', texto: 'ghi' },
+      ],
+      distratores: [{ palavra: 'Então', texto: 'xyz' }],
+    } as Exercicio;
+    expect(corrigir(ex, { tipo: 'complete-gherkin', passos: ['Dado abc', 'Quando def', 'Então ghi'] }).correto).toBe(true);
+    expect(corrigir(ex, { tipo: 'complete-gherkin', passos: ['Dado abc', 'Quando def', 'Então xyz'] }).correto).toBe(false);
+  });
+  it('julgue a IA exige marcar exatamente os itens com erro', () => {
+    const ex = {
+      ...base,
+      tipo: 'julgue-a-ia',
+      contexto: 'ctx',
+      prompt: 'prompt',
+      saidaIA: [
+        { texto: 'certo', temErro: false, porque: 'ok!' },
+        { texto: 'errado', temErro: true, porque: 'não!' },
+        { texto: 'certo2', temErro: false, porque: 'ok!' },
+      ],
+    } as Exercicio;
+    expect(corrigir(ex, { tipo: 'julgue-a-ia', marcados: [1] }).correto).toBe(true);
+    expect(corrigir(ex, { tipo: 'julgue-a-ia', marcados: [1, 2] }).correto).toBe(false);
+  });
+  it('classifique e verdadeiro-falso', () => {
+    const c = { ...base, tipo: 'classifique', categorias: ['A', 'B'], itens: [{ texto: 'x1', categoria: 'A' }, { texto: 'x2', categoria: 'B' }] } as Exercicio;
+    expect(corrigir(c, { tipo: 'classifique', escolhas: { x1: 'A', x2: 'B' } }).correto).toBe(true);
+    const v = { ...base, tipo: 'verdadeiro-falso', afirmacao: 'Afirmação', resposta: false } as Exercicio;
+    expect(corrigir(v, { tipo: 'verdadeiro-falso', valor: false }).correto).toBe(true);
+  });
+  it('melhore o prompt offline usa critérios e acentos', () => {
+    const ex = {
+      ...base,
+      tipo: 'melhore-o-prompt',
+      promptOriginal: 'ruim',
+      exemploMelhorado: 'x'.repeat(30),
+      criterios: [
+        { id: 'a', descricao: 'Critério A', palavrasChave: ['tabela'] },
+        { id: 'b', descricao: 'Critério B', palavrasChave: ['inválido'] },
+      ],
+    } as Extract<Exercicio, { tipo: 'melhore-o-prompt' }>;
+    const r = avaliarPromptOffline(ex, 'Gere casos invalidos em uma TABELA, com resultado esperado e contexto suficiente para revisão.');
+    expect(r.atendidos).toEqual(['a', 'b']);
+    expect(corrigir(ex, { tipo: 'melhore-o-prompt', texto: 'oi' }).correto).toBe(false);
+    expect(corrigir(ex, { tipo: 'melhore-o-prompt', texto: 'x', notaIA: 8 }).correto).toBe(true);
+  });
+});
+
+describe('vidas', () => {
+  it('renova no dia seguinte e recarrega com o tempo', () => {
+    const v = { quantidade: 1, dia: '2026-12-20', ultimaRecargaMs: 0 };
+    expect(atualizarVidas(v, '2026-12-21', 10).quantidade).toBe(MAX_VIDAS);
+    const hoje = { ...v, dia: '2026-12-21' };
+    expect(atualizarVidas(hoje, '2026-12-21', RECARGA_MS * 2 + 5).quantidade).toBe(3);
+    expect(atualizarVidas(hoje, '2026-12-21', RECARGA_MS * 10).quantidade).toBe(MAX_VIDAS);
+  });
+});
+
+describe('ofensiva', () => {
+  const zero = { atual: 0, recorde: 0, congelamentos: 0, congeladosUsados: [] as string[] };
+  it('conta dias seguidos uma vez por dia', () => {
+    let o = registrarEstudo(zero, '2026-12-20');
+    o = registrarEstudo(o, '2026-12-20');
+    o = registrarEstudo(o, '2026-12-21');
+    expect(o.atual).toBe(2);
+    expect(o.recorde).toBe(2);
+  });
+  it('usa congelamento quando pula um dia e zera sem ele', () => {
+    const o = { ...zero, atual: 5, recorde: 5, ultimoDia: '2026-12-18', congelamentos: 1 };
+    const congelado = verificarOfensiva(o, '2026-12-20');
+    expect(congelado.atual).toBe(5);
+    expect(congelado.congelamentos).toBe(0);
+    expect(registrarEstudo(congelado, '2026-12-20').atual).toBe(6);
+    expect(verificarOfensiva({ ...o, congelamentos: 0 }, '2026-12-20').atual).toBe(0);
+  });
+});
+
+describe('revisão espaçada', () => {
+  it('agenda, avança caixas e remove quando dominado', () => {
+    let fila = agendarErro([], { ilha: 1, licao: 'l', exercicio: 'e' }, '2026-12-21');
+    expect(pendentes(fila, '2026-12-21')).toHaveLength(1);
+    for (let i = 0; i < 5; i++) fila = responderRevisao(fila, fila[0], true, '2026-12-21');
+    expect(fila).toHaveLength(0);
+  });
+  it('erro volta para a caixa 0 para amanhã', () => {
+    let fila = agendarErro([], { ilha: 1, licao: 'l', exercicio: 'e' }, '2026-12-21');
+    fila = responderRevisao(fila, fila[0], false, '2026-12-21');
+    expect(fila[0]).toMatchObject({ caixa: 0, proximaEm: '2026-12-22' });
+  });
+});
+
+describe('domínio e níveis', () => {
+  it('precisa de 3 tentativas e pesa as recentes', () => {
+    let t = registrarTentativa({}, 'gherkin', false);
+    expect(dominioTopico({ topicos: t, revisao: [] }, 'gherkin')).toBeNull();
+    t = registrarTentativa(registrarTentativa(t, 'gherkin', true), 'gherkin', true);
+    const pct = dominioTopico({ topicos: t, revisao: [] }, 'gherkin') as number;
+    expect(pct).toBeGreaterThan(66);
+  });
+  it('níveis por XP', () => {
+    expect(nivelPorXP(0).titulo).toContain('Estagiário');
+    expect(nivelPorXP(900).titulo).toBe('QA Jr');
+    expect(nivelPorXP(99999).proximo).toBeUndefined();
+  });
+});

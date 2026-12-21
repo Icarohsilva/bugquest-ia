@@ -1,0 +1,11 @@
+{
+  "name": "@bugquest/app-referencia",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Loja Bugada: loja fictícia com bugs plantados, usada nas avaliações práticas do BugQuest.IA.",
+  "type": "module",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/servidor.js",
+    "test": "vitest run"
+  }
+}

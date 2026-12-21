@@ -1,0 +1,80 @@
+{
+  "$id": "https://github.com/Icarohsilva/bugquest-ia/conteudo/schemas/rubrica.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "titulo": {
+      "type": "string"
+    },
+    "notaMinima": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "criterios": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "nome": {
+            "type": "string",
+            "minLength": 3
+          },
+          "peso": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "descricao": {
+            "type": "string",
+            "minLength": 10
+          },
+          "niveis": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nota": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "descricao": {
+                  "type": "string",
+                  "minLength": 5
+                }
+              },
+              "required": [
+                "nota",
+                "descricao"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "peso",
+          "descricao",
+          "niveis"
+        ]
+      }
+    }
+  },
+  "required": [
+    "id",
+    "titulo",
+    "notaMinima",
+    "criterios"
+  ]
+}
