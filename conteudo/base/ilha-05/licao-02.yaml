@@ -1,0 +1,125 @@
+id: reproduzir-e-isolar
+ilha: 5
+numero: 2
+titulo: "Reproduzir, isolar e juntar evidências"
+resumo: Antes de relatar, transforme "deu pau" em passos mínimos que qualquer pessoa repete.
+duracaoMin: 8
+teoria:
+  - titulo: Reproduzir
+    texto: >-
+      Tente de novo, do zero, anotando cada passo e os dados usados. Se não
+      reproduz, mude uma variável por vez: outro navegador, outro usuário,
+      outra ordem, depois de recarregar. Falhas que dependem de tempo, de
+      concorrência ou de dados específicos costumam se esconder.
+  - titulo: Isolar
+    texto: >-
+      Reduza os passos até sobrar o mínimo que ainda faz a falha acontecer.
+      Remova o que não muda o resultado. Passos mínimos aceleram a correção e
+      mostram a provável causa. Também verifique o alcance: a falha acontece
+      com outros produtos, outros valores, outros perfis?
+    exemplo: >-
+      Primeira versão: 12 passos, do cadastro à compra. Depois de isolar:
+      "com 1 livro no carrinho, remova o livro: o frete continua cobrado".
+  - titulo: Evidências
+    texto: >-
+      Print com a área do problema destacada; vídeo curto para fluxos;
+      trechos de log com o horário; a requisição e a resposta da API (pelas
+      ferramentas do navegador). Tire dados pessoais e segredos das
+      evidências antes de anexar.
+exercicios:
+  - id: i5-l2-mudar-uma
+    tipo: verdadeiro-falso
+    topico: anatomia-bug-report
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Para descobrir quando a falha acontece, é melhor mudar várias coisas ao mesmo tempo, para ir mais rápido.
+    resposta: false
+    explicacao: Mudando uma variável por vez, você sabe qual delas importa.
+  - id: i5-l2-minimo
+    tipo: multipla-escolha
+    topico: anatomia-bug-report
+    enunciado: Seus passos têm cadastro, login, busca, carrinho e pagamento. A falha aparece ao remover um item do carrinho. O que fazer?
+    opcoes:
+      - "Relatar os 5 blocos, por garantia"
+      - "Testar se a falha acontece começando já com um item no carrinho e reduzir os passos"
+      - "Relatar só \"o carrinho falha\""
+      - "Esperar alguém perguntar"
+    correta: 1
+    explicacao: Se a falha continua com menos passos, os outros eram ruído.
+  - id: i5-l2-ordene
+    tipo: ordene
+    topico: anatomia-bug-report
+    enunciado: Ordene o trabalho entre ver a falha e registrar.
+    itens:
+      - "Anotar o que aconteceu logo que viu"
+      - "Reproduzir do zero"
+      - "Reduzir aos passos mínimos"
+      - "Verificar o alcance (outros dados, perfis, navegadores)"
+      - "Juntar evidências e registrar"
+    explicacao: Esse trabalho é parte do teste, não um extra. Ele economiza horas de quem vai corrigir.
+  - id: i5-l2-evidencia
+    tipo: classifique
+    topico: anatomia-bug-report
+    enunciado: Qual evidência funciona melhor para cada falha?
+    categorias: ["Print", "Vídeo curto", "Requisição e resposta da API", "Log com horário"]
+    itens:
+      - { texto: "Texto cortado no botão em telas pequenas", categoria: "Print" }
+      - { texto: "Menu que pisca e fecha ao passar o mouse", categoria: "Vídeo curto" }
+      - { texto: "O servidor devolve preço errado para o produto", categoria: "Requisição e resposta da API" }
+      - { texto: "Erro interno às 10:42 ao salvar o pedido", categoria: "Log com horário" }
+    explicacao: A evidência certa encurta a investigação.
+  - id: i5-l2-privacidade
+    tipo: multipla-escolha
+    topico: anatomia-bug-report
+    enunciado: O print do defeito mostra o CPF e o endereço de uma cliente real de homologação. O que fazer?
+    opcoes:
+      - "Anexar assim mesmo, é homologação"
+      - "Cobrir os dados pessoais antes de anexar ou refazer com dados fictícios"
+      - "Não anexar nenhuma evidência"
+      - "Mandar o print por e-mail pessoal"
+    correta: 1
+    explicacao: Ferramentas de defeito são lidas por muita gente. Dado pessoal não é necessário para reproduzir.
+  - id: i5-l2-nao-reproduz
+    tipo: multipla-escolha
+    topico: anatomia-bug-report
+    enunciado: O dev respondeu "não reproduz". Qual é a melhor reação?
+    opcoes:
+      - "Fechar o relatório"
+      - "Insistir que acontece"
+      - "Comparar ambientes e dados, tentar de novo e acrescentar o que mudou (versão, usuário, ordem dos passos)"
+      - "Abrir outro relatório igual"
+    correta: 2
+    explicacao: '"Não reproduz" geralmente indica uma condição faltando no relatório.'
+  - id: i5-l2-gherkin
+    tipo: complete-gherkin
+    topico: anatomia-bug-report
+    enunciado: Escreva os passos mínimos do defeito como cenário. Há um distrator.
+    funcionalidade: Carrinho da livraria fictícia
+    cenario: Frete é zerado ao remover o único livro
+    passos:
+      - { palavra: Dado, texto: "que tenho 1 livro no carrinho e o frete calculado para o CEP 01310-100" }
+      - { palavra: Quando, texto: "removo o livro do carrinho" }
+      - { palavra: Então, texto: "o carrinho fica vazio" }
+      - { palavra: E, texto: "o frete mostrado é R$ 0,00" }
+    distratores:
+      - { palavra: Dado, texto: "que fiz cadastro, login e busquei 5 livros antes" }
+    explicacao: O distrator traz passos que não influenciam a falha. Passos mínimos facilitam a correção e viram um bom teste de regressão.
+  - id: i5-l2-julgue
+    tipo: julgue-a-ia
+    topico: anatomia-bug-report
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: Você pediu ajuda para investigar uma falha intermitente no login de um sistema fictício.
+    prompt: "Como investigar uma falha que acontece só às vezes no login?"
+    saidaIA:
+      - texto: "Anote horário, usuário e navegador de cada ocorrência para achar padrões."
+        temErro: false
+        porque: Boa prática.
+      - texto: "Se não acontecer em 3 tentativas, conclua que não é um defeito."
+        temErro: true
+        porque: Falhas intermitentes podem ser raras e reais. Registre com a frequência observada.
+      - texto: "Peça ao time os logs do servidor nos horários das falhas."
+        temErro: false
+        porque: Boa prática.
+      - texto: "Mude navegador, usuário e rede ao mesmo tempo para acelerar."
+        temErro: true
+        porque: Mudando tudo junto, você não sabe qual variável importa.
+    explicacao: Investigação boa é sistemática e honesta sobre o que foi observado.

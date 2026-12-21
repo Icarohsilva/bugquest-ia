@@ -1,0 +1,121 @@
+id: severidade-prioridade
+ilha: 5
+numero: 3
+titulo: "Severidade x prioridade"
+resumo: Uma diz o tamanho do estrago; a outra, a ordem da fila.
+duracaoMin: 8
+teoria:
+  - titulo: Duas perguntas diferentes
+    texto: >-
+      Severidade mede o impacto do defeito no sistema e no usuário: perda de
+      dados, bloqueio de uma função, erro contornável, detalhe visual.
+      Prioridade diz quando corrigir, considerando o negócio: prazos,
+      quantos clientes são afetados, imagem, contratos, custo da correção.
+      Em geral, QA propõe a severidade e o time de produto decide a
+      prioridade, mas isso varia de empresa para empresa.
+  - titulo: Quando elas não andam juntas
+    texto: >-
+      Alta severidade e baixa prioridade: o sistema trava num relatório
+      anual que só será usado daqui a 10 meses. Baixa severidade e alta
+      prioridade: o nome da empresa escrito errado na página inicial, no dia
+      do lançamento. Por isso os dois campos existem separados.
+  - titulo: Escalas comuns
+    texto: >-
+      Severidade: crítica (perda de dados, falha de segurança, sistema fora),
+      alta (função principal quebrada sem contorno), média (função quebrada
+      com contorno), baixa (cosmético). Prioridade: P1 (agora), P2 (nesta
+      entrega), P3 (próximas entregas), P4 (quando der). Cada empresa define
+      a sua; o importante é ter critérios escritos.
+exercicios:
+  - id: i5-l3-definicao
+    tipo: multipla-escolha
+    topico: severidade-prioridade
+    enunciado: Qual frase define prioridade?
+    opcoes:
+      - "O tamanho do dano técnico do defeito"
+      - "A ordem em que o defeito deve ser corrigido, considerando o negócio"
+      - "Quantas linhas de código precisam mudar"
+      - "Quem encontrou o defeito"
+    correta: 1
+    explicacao: Prioridade é decisão de negócio sobre a fila. Severidade é o impacto.
+  - id: i5-l3-severidade
+    tipo: classifique
+    topico: severidade-prioridade
+    enunciado: Classifique a severidade de cada defeito numa livraria on-line fictícia.
+    categorias: ["Crítica", "Alta", "Média", "Baixa"]
+    itens:
+      - { texto: "Pedidos pagos somem do banco de dados", categoria: "Crítica" }
+      - { texto: "Não dá para finalizar compra com cartão, e não há outra forma de pagamento", categoria: "Alta" }
+      - { texto: "O filtro por autor falha, mas a busca por nome do autor funciona", categoria: "Média" }
+      - { texto: "Ícone desalinhado 2 pixels no rodapé", categoria: "Baixa" }
+    explicacao: A existência de um contorno costuma separar alta de média.
+  - id: i5-l3-descasadas
+    tipo: classifique
+    topico: severidade-prioridade
+    enunciado: Classifique a combinação de cada caso.
+    categorias: ["Severidade alta, prioridade baixa", "Severidade baixa, prioridade alta"]
+    itens:
+      - { texto: "Erro de digitação no nome da marca na página inicial, no dia de uma campanha nacional", categoria: "Severidade baixa, prioridade alta" }
+      - { texto: "Travamento no relatório anual, usado só daqui a 10 meses", categoria: "Severidade alta, prioridade baixa" }
+      - { texto: "Logo do patrocinador errado no evento que começa amanhã", categoria: "Severidade baixa, prioridade alta" }
+      - { texto: "Falha numa funcionalidade antiga que será removida na próxima versão", categoria: "Severidade alta, prioridade baixa" }
+    explicacao: O contexto de negócio pode inverter a ordem que a severidade sugeriria.
+  - id: i5-l3-quem
+    tipo: verdadeiro-falso
+    topico: severidade-prioridade
+    enunciado: Verdadeiro ou falso?
+    afirmacao: QA deve sempre marcar prioridade máxima nos defeitos para garantir que sejam corrigidos.
+    resposta: false
+    explicacao: Inflar a prioridade faz tudo ser urgente, e então nada é. Proponha com critério e explique o impacto.
+  - id: i5-l3-negociar
+    tipo: multipla-escolha
+    topico: severidade-prioridade
+    enunciado: O PO quer baixar a prioridade de um defeito que você acha grave. Qual é o melhor argumento?
+    opcoes:
+      - "Eu acho que é grave"
+      - "Dados de impacto: quais clientes são afetados, quanto, com que frequência e se há contorno"
+      - "Todo defeito é importante"
+      - "Vou reclamar com a gerência"
+    correta: 1
+    explicacao: Prioridade se negocia com informação de impacto. A decisão final pode continuar com o PO, e tudo bem.
+  - id: i5-l3-seguranca
+    tipo: multipla-escolha
+    topico: severidade-prioridade
+    enunciado: Um cliente consegue ver pedidos de outros clientes mudando um número na URL. Qual severidade?
+    opcoes:
+      - "Baixa, porque precisa mexer na URL"
+      - "Média, porque há contorno"
+      - "Crítica, porque expõe dados pessoais de outras pessoas"
+      - "Nenhuma, porque o usuário não deveria fazer isso"
+    correta: 2
+    explicacao: Vazamento de dados pessoais é falha de segurança e também tem implicações de LGPD.
+  - id: i5-l3-julgue
+    tipo: julgue-a-ia
+    topico: severidade-prioridade
+    enunciado: Marque as classificações da IA que têm ERRO.
+    contexto: "Agenda de consultas fictícia, com lançamento em 3 dias."
+    prompt: "Sugira severidade e prioridade para estes defeitos."
+    saidaIA:
+      - texto: "Consulta é marcada duas vezes no mesmo horário para médicos diferentes: severidade alta, prioridade P1."
+        temErro: false
+        porque: Afeta a função principal e o lançamento está perto.
+      - texto: "Cor do botão um pouco diferente do guia de estilo: severidade crítica."
+        temErro: true
+        porque: É cosmético. Severidade baixa.
+      - texto: "Dados de pacientes visíveis para outros pacientes: severidade média, porque poucos perceberiam."
+        temErro: true
+        porque: Exposição de dados de saúde é crítica, independente de quantos percebam.
+      - texto: "Texto de ajuda com erro de concordância: severidade baixa, prioridade P3."
+        temErro: false
+        porque: Razoável.
+    explicacao: A IA ajuda a propor, mas confira com os critérios do time e com o risco real.
+  - id: i5-l3-ordene
+    tipo: ordene
+    topico: severidade-prioridade
+    enunciado: "Ordene as severidades, da mais grave para a menos grave."
+    itens:
+      - "Crítica"
+      - "Alta"
+      - "Média"
+      - "Baixa"
+    explicacao: A escala é simples; difícil é aplicar com critério. Por isso vale ter exemplos escritos para o time.

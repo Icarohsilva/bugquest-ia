@@ -1,0 +1,120 @@
+id: ciclo-de-vida-defeito
+ilha: 5
+numero: 4
+titulo: "Ciclo de vida do defeito"
+resumo: Do "achei" ao "fechado", com reteste, reabertura e tudo o que pode acontecer no meio.
+duracaoMin: 8
+teoria:
+  - titulo: Um fluxo típico
+    texto: >-
+      Novo (alguém registrou) → Triagem (o time confirma, classifica e
+      decide) → Atribuído (alguém vai corrigir) → Em correção → Corrigido
+      (a correção foi entregue num ambiente de teste) → Em reteste (QA
+      verifica) → Fechado. Se o reteste falhar, o defeito volta: Reaberto.
+      Os nomes mudam de ferramenta para ferramenta, mas a ideia é parecida.
+  - titulo: Outros desfechos
+    texto: >-
+      Rejeitado (não é defeito: comportamento esperado ou erro no teste);
+      Duplicado (já existe outro relatório: ligue os dois); Adiado (é defeito,
+      mas fica para depois, por decisão registrada); Não reproduz (faltam
+      informações). Cada desfecho precisa de uma justificativa escrita.
+  - titulo: Reteste e regressão
+    texto: >-
+      Reteste (ou teste de confirmação) verifica se aquele defeito foi
+      corrigido, repetindo os passos do relatório. Teste de regressão
+      verifica se a correção não quebrou outra coisa. Os dois são
+      necessários antes de fechar.
+exercicios:
+  - id: i5-l4-ordene
+    tipo: ordene
+    topico: ciclo-de-vida-defeito
+    enunciado: Ordene o caminho feliz de um defeito.
+    itens:
+      - "Novo"
+      - "Triagem"
+      - "Atribuído"
+      - "Em correção"
+      - "Corrigido"
+      - "Em reteste"
+      - "Fechado"
+    explicacao: Quem fecha, em geral, é quem verificou no reteste, não quem corrigiu.
+  - id: i5-l4-desfecho
+    tipo: classifique
+    topico: ciclo-de-vida-defeito
+    enunciado: Qual é o desfecho de cada situação?
+    categorias: ["Rejeitado", "Duplicado", "Adiado", "Reaberto"]
+    itens:
+      - { texto: "O comportamento relatado é exatamente o que a regra pede", categoria: "Rejeitado" }
+      - { texto: "Já existe o BUG-88 com os mesmos passos", categoria: "Duplicado" }
+      - { texto: "É defeito, mas o PO decidiu corrigir na próxima versão", categoria: "Adiado" }
+      - { texto: "No reteste, a falha continua acontecendo", categoria: "Reaberto" }
+    explicacao: Cada desfecho precisa de justificativa para quem ler o histórico depois.
+  - id: i5-l4-reteste-regressao
+    tipo: multipla-escolha
+    topico: ciclo-de-vida-defeito
+    enunciado: A correção do frete foi entregue. Qual combinação de testes faz sentido antes de fechar?
+    opcoes:
+      - "Só o reteste dos passos do relatório"
+      - "Reteste dos passos do relatório e regressão nas áreas próximas, como carrinho e cupons"
+      - "Nenhum teste, porque o dev já testou"
+      - "Só a regressão completa de todo o sistema"
+    correta: 1
+    explicacao: O reteste confirma a correção; a regressão focada verifica efeitos colaterais.
+  - id: i5-l4-quem-fecha
+    tipo: verdadeiro-falso
+    topico: ciclo-de-vida-defeito
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um defeito pode ser fechado assim que o desenvolvedor marca como corrigido.
+    resposta: false
+    explicacao: Corrigido não é verificado. O reteste em ambiente de teste é o que permite fechar.
+  - id: i5-l4-duplicado
+    tipo: multipla-escolha
+    topico: ciclo-de-vida-defeito
+    enunciado: Você encontrou um relatório antigo parecido com o seu, mas com passos diferentes. O que fazer?
+    opcoes:
+      - "Abrir um novo e ignorar o antigo"
+      - "Marcar o seu como duplicado sem conferir"
+      - "Comparar os dois, acrescentar o que é novo ao existente ou ligar os relatórios explicando a relação"
+      - "Apagar o antigo"
+    correta: 2
+    explicacao: Duplicados espalham informação. Ligar e consolidar mantém o histórico útil.
+  - id: i5-l4-ache-bug
+    tipo: ache-o-bug
+    topico: ciclo-de-vida-defeito
+    enunciado: "Histórico de um defeito numa ferramenta. Qual linha mostra uma falha de processo?"
+    formato: texto
+    linhas:
+      - "10/03 09:00 Novo, por Ana (QA)"
+      - "10/03 11:00 Triagem: severidade alta, prioridade P2"
+      - "11/03 14:00 Atribuído a Bruno"
+      - "12/03 16:00 Corrigido por Bruno, versão 2.3.2"
+      - "12/03 16:05 Fechado por Bruno"
+    linhaComBug: 4
+    explicacao: Ninguém retestou. O defeito foi fechado por quem corrigiu, cinco minutos depois.
+  - id: i5-l4-adiado
+    tipo: verdadeiro-falso
+    topico: ciclo-de-vida-defeito
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Adiar um defeito é aceitável quando a decisão e o motivo ficam registrados e alguém é responsável por revisitar.
+    resposta: true
+    explicacao: Adiar é uma decisão de negócio legítima. O problema é adiar sem registro e esquecer.
+  - id: i5-l4-julgue
+    tipo: julgue-a-ia
+    topico: ciclo-de-vida-defeito
+    enunciado: Marque as afirmações com ERRO.
+    contexto: Uma IA explicou o ciclo de vida de defeitos para estagiários.
+    prompt: "Explique o ciclo de vida de um defeito em tópicos."
+    saidaIA:
+      - texto: "Na triagem, o time confirma se é defeito e define severidade e prioridade."
+        temErro: false
+        porque: Correto.
+      - texto: "Defeito rejeitado pode ser apagado da ferramenta para não poluir."
+        temErro: true
+        porque: Rejeitados ficam registrados com justificativa. Isso evita que o mesmo assunto volte sem contexto.
+      - texto: "Se o reteste falhar, o defeito volta como reaberto."
+        temErro: false
+        porque: Correto.
+      - texto: "Teste de regressão e reteste são a mesma coisa."
+        temErro: true
+        porque: Reteste confirma a correção; regressão procura efeitos colaterais.
+    explicacao: Termos parecidos escondem diferenças importantes. Confira as definições.

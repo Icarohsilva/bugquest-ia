@@ -1,0 +1,121 @@
+id: metricas-defeitos
+ilha: 5
+numero: 5
+titulo: "Métricas de defeitos sem incentivos ruins"
+resumo: Números ajudam a decidir, desde que ninguém passe a trabalhar só para mexer no número.
+duracaoMin: 9
+teoria:
+  - titulo: Métricas úteis
+    texto: >-
+      Defeitos abertos por severidade (o risco atual); defeitos que escaparam
+      para produção (o que os testes deixaram passar); percentual de detecção
+      antes da entrega, ou DDP (defeitos achados nos testes divididos pelo
+      total de defeitos, contando os achados depois); tempo médio de correção;
+      taxa de reabertura (correções que não resolveram); idade dos defeitos
+      abertos. Olhe tendências ao longo do tempo, não um número solto.
+    exemplo: >-
+      Os testes acharam 45 defeitos e os clientes acharam mais 5 depois da
+      entrega. DDP = 45 ÷ (45 + 5) = 90%.
+  - titulo: O perigo
+    texto: >-
+      Quando uma métrica vira meta, as pessoas passam a otimizar o número em
+      vez do resultado (a chamada Lei de Goodhart). Premiar QA por quantidade
+      de bugs gera relatórios duplicados e triviais. Cobrar dev por "zero
+      bugs" gera discussões para rejeitar defeitos. Medir tempo de correção
+      sem olhar reabertura gera correções apressadas.
+  - titulo: Boas práticas
+    texto: >-
+      Use métricas para fazer perguntas, não para ranquear pessoas. Combine
+      métricas que se equilibram (velocidade e reabertura). Mostre o contexto
+      (tamanho da entrega, área do sistema). E pergunte sempre: que decisão
+      este número ajuda a tomar?
+exercicios:
+  - id: i5-l5-ddp
+    tipo: multipla-escolha
+    topico: metricas-defeitos
+    enunciado: "Os testes acharam 72 defeitos. Depois da entrega, os clientes acharam mais 8. Qual é o DDP?"
+    opcoes:
+      - "8%"
+      - "72%"
+      - "90%"
+      - "111%"
+    correta: 2
+    explicacao: "72 ÷ (72 + 8) = 72 ÷ 80 = 0,90, ou 90%."
+  - id: i5-l5-reabertura
+    tipo: multipla-escolha
+    topico: metricas-defeitos
+    enunciado: "De 40 defeitos corrigidos no mês, 10 foram reabertos no reteste. Qual é a taxa de reabertura?"
+    opcoes:
+      - "10%"
+      - "25%"
+      - "40%"
+      - "4%"
+    correta: 1
+    explicacao: "10 ÷ 40 = 0,25, ou 25%. Uma taxa alta sugere correções apressadas ou relatórios pouco claros."
+  - id: i5-l5-goodhart
+    tipo: verdadeiro-falso
+    topico: metricas-defeitos
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Dar bônus para quem abre mais bugs é uma boa forma de melhorar a qualidade.
+    resposta: false
+    explicacao: O incentivo vira a meta. Surgem relatórios duplicados, triviais e conflitos com o time de desenvolvimento.
+  - id: i5-l5-pergunta
+    tipo: classifique
+    topico: metricas-defeitos
+    enunciado: Que pergunta cada métrica ajuda a responder?
+    categorias: ["Estamos prontos para entregar?", "Os testes estão deixando passar coisas?", "As correções estão sendo bem feitas?"]
+    itens:
+      - { texto: "Defeitos abertos por severidade", categoria: "Estamos prontos para entregar?" }
+      - { texto: "Defeitos encontrados em produção", categoria: "Os testes estão deixando passar coisas?" }
+      - { texto: "Taxa de reabertura", categoria: "As correções estão sendo bem feitas?" }
+      - { texto: "DDP", categoria: "Os testes estão deixando passar coisas?" }
+    explicacao: Uma métrica boa está ligada a uma decisão.
+  - id: i5-l5-equilibrio
+    tipo: multipla-escolha
+    topico: metricas-defeitos
+    enunciado: O time quer reduzir o tempo médio de correção. Que métrica acompanhar junto para não criar um incentivo ruim?
+    opcoes:
+      - "Número de linhas de código"
+      - "Taxa de reabertura"
+      - "Quantidade de reuniões"
+      - "Número de testes automatizados"
+    correta: 1
+    explicacao: Se o tempo cai e a reabertura sobe, as correções estão ficando apressadas.
+  - id: i5-l5-tendencia
+    tipo: verdadeiro-falso
+    topico: metricas-defeitos
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um mês com mais defeitos encontrados significa, necessariamente, que a qualidade piorou.
+    resposta: false
+    explicacao: Pode ser uma entrega maior, testes melhores ou uma área nova. Olhe o contexto e a tendência.
+  - id: i5-l5-julgue
+    tipo: julgue-a-ia
+    topico: metricas-defeitos
+    enunciado: Marque as conclusões da IA que têm ERRO.
+    contexto: "Dados do trimestre: 120 defeitos nos testes, 30 em produção; 20 de 100 correções reabertas."
+    prompt: "Analise estes números de defeitos."
+    saidaIA:
+      - texto: "DDP de 80%: 120 ÷ 150."
+        temErro: false
+        porque: Correto.
+      - texto: "A taxa de reabertura é de 2%."
+        temErro: true
+        porque: "20 ÷ 100 = 20%."
+      - texto: "Os 30 defeitos de produção mostram que o QA Fulano é o pior do time."
+        temErro: true
+        porque: Métricas de defeitos não servem para ranquear pessoas, e os números não dizem nada sobre indivíduos.
+      - texto: "Vale investigar em que áreas os defeitos de produção aparecem."
+        temErro: false
+        porque: Boa pergunta a partir do número.
+    explicacao: Refaça as contas e recuse conclusões que transformam métricas em julgamento de pessoas.
+  - id: i5-l5-ordene
+    tipo: ordene
+    topico: metricas-defeitos
+    enunciado: Ordene o jeito saudável de criar uma métrica.
+    itens:
+      - "Definir a decisão que a métrica deve apoiar"
+      - "Escolher a métrica e outra que a equilibre"
+      - "Definir como coletar os dados de forma consistente"
+      - "Acompanhar a tendência com contexto"
+      - "Revisar se a métrica ainda ajuda ou se virou meta"
+    explicacao: A métrica começa pela decisão, não pelo dado disponível.

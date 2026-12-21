@@ -1,0 +1,138 @@
+id: bug-report-com-ia
+ilha: 5
+numero: 6
+titulo: "Bug reports com apoio de IA"
+resumo: A IA escreve rápido e organiza bem. Os fatos continuam sendo seus.
+duracaoMin: 9
+teoria:
+  - titulo: Onde a IA ajuda
+    texto: >-
+      Transformar anotações soltas em um relatório no modelo do time; sugerir
+      um título claro; revisar se faltam campos; resumir logs longos;
+      traduzir; agrupar relatórios parecidos para achar duplicados; sugerir
+      perguntas para reproduzir melhor. Tudo isso economiza tempo.
+  - titulo: Onde ela atrapalha
+    texto: >-
+      Inventar passos, ambientes ou frequência que você não observou;
+      "suavizar" ou exagerar a severidade; explicar uma causa técnica sem
+      evidência; e copiar dados pessoais ou segredos das anotações para o
+      relatório. Um relatório errado é pior do que nenhum, porque faz o time
+      perder tempo.
+  - titulo: Um fluxo seguro
+    texto: >-
+      1) Escreva as anotações com os fatos e as evidências. 2) Retire dados
+      pessoais e segredos. 3) Peça à IA para organizar no modelo do time, sem
+      acrescentar fatos e marcando lacunas como DÚVIDA. 4) Revise linha por
+      linha contra as suas anotações. 5) Reproduza de novo seguindo os passos
+      do texto final. Só então registre.
+exercicios:
+  - id: i5-l6-onde-ajuda
+    tipo: classifique
+    topico: bug-report-com-ia
+    enunciado: A IA ajuda bem ou é arriscado sem verificação?
+    categorias: ["Ajuda bem", "Arriscado sem verificar"]
+    itens:
+      - { texto: "Organizar anotações no modelo de relatório do time", categoria: "Ajuda bem" }
+      - { texto: "Dizer qual linha de código causou o defeito sem ver o código", categoria: "Arriscado sem verificar" }
+      - { texto: "Resumir um log de 2.000 linhas em pontos de atenção", categoria: "Ajuda bem" }
+      - { texto: "Definir a frequência da falha sem dados", categoria: "Arriscado sem verificar" }
+      - { texto: "Sugerir um título mais claro", categoria: "Ajuda bem" }
+    explicacao: Organização e escrita, sim. Fatos novos, só com evidência.
+  - id: i5-l6-melhore
+    tipo: melhore-o-prompt
+    topico: bug-report-com-ia
+    enunciado: Melhore o pedido para a IA montar um bug report.
+    promptOriginal: "escreve um bug report disso aqui"
+    criterios:
+      - id: modelo
+        descricao: Define o modelo ou os campos do relatório
+        palavrasChave: ["título", "titulo", "passos", "esperado", "obtido", "ambiente", "campos", "modelo"]
+      - id: fiel
+        descricao: Proíbe acrescentar fatos
+        palavrasChave: ["não acrescente", "nao acrescente", "não invente", "nao invente", "apenas", "somente"]
+      - id: lacunas
+        descricao: Pede para marcar lacunas
+        palavrasChave: ["dúvida", "duvida", "lacuna", "faltando", "marque"]
+      - id: tom
+        descricao: Pede tom neutro e objetivo
+        palavrasChave: ["neutro", "objetivo", "sem adjetivos", "factual"]
+    exemploMelhorado: >-
+      Organize as anotações abaixo num bug report com os campos: título,
+      ambiente, pré-condições, passos numerados, resultado esperado (com a
+      regra), resultado obtido, evidências e frequência. Use apenas o que está
+      nas anotações: não acrescente fatos. Marque como DÚVIDA o que faltar.
+      Tom neutro e objetivo, sem adjetivos.
+    explicacao: Campos claros, proibição de invenções e marcação de lacunas tornam a saída revisável.
+  - id: i5-l6-julgue
+    tipo: julgue-a-ia
+    topico: bug-report-com-ia
+    enunciado: Marque os trechos do relatório da IA que você deve CORRIGIR.
+    contexto: "Anotação: biblioteca fictícia, Firefox, homologação. Livro com reserva de outra pessoa foi renovado por mais 14 dias. Esperado pela RB09: renovação bloqueada. Print renovacao.png."
+    prompt: "Organize em bug report sem acrescentar fatos."
+    saidaIA:
+      - texto: "Título: Biblioteca: renovação aceita para livro reservado por outra pessoa (RB09)"
+        temErro: false
+        porque: Fiel às anotações.
+      - texto: "Causa provável: falta de verificação na tabela de reservas, linha 212."
+        temErro: true
+        porque: Ninguém viu o código. É especulação apresentada como fato.
+      - texto: "Esperado: renovação bloqueada, conforme RB09."
+        temErro: false
+        porque: Fiel às anotações.
+      - texto: "Severidade: baixa, porque o leitor pode devolver depois."
+        temErro: true
+        porque: A IA decidiu a severidade com um argumento fraco. Quem reservou fica sem o livro; avalie você com os critérios do time.
+    explicacao: Mesmo pedindo para não acrescentar fatos, revise. A IA tende a "completar" o relatório.
+  - id: i5-l6-duplicados
+    tipo: multipla-escolha
+    topico: bug-report-com-ia
+    enunciado: Como a IA pode ajudar com 300 relatórios abertos?
+    opcoes:
+      - "Fechando os que ela achar irrelevantes"
+      - "Sugerindo grupos de relatórios parecidos para uma pessoa revisar possíveis duplicados"
+      - "Mudando a prioridade de todos"
+      - "Apagando os mais antigos"
+    correta: 1
+    explicacao: A IA sugere; as decisões sobre o ciclo de vida continuam com o time.
+  - id: i5-l6-privacidade
+    tipo: verdadeiro-falso
+    topico: bug-report-com-ia
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Antes de colar um log na IA, vale remover tokens, senhas e dados pessoais que estejam nele.
+    resposta: true
+    explicacao: Logs costumam carregar segredos e dados pessoais. Mascare antes de enviar.
+  - id: i5-l6-ordene
+    tipo: ordene
+    topico: bug-report-com-ia
+    enunciado: Ordene o fluxo seguro de relatório com IA.
+    itens:
+      - "Anotar fatos e evidências"
+      - "Retirar dados pessoais e segredos"
+      - "Pedir à IA para organizar sem acrescentar fatos"
+      - "Revisar linha por linha contra as anotações"
+      - "Reproduzir seguindo o texto final e registrar"
+    explicacao: O último passo testa o próprio relatório.
+  - id: i5-l6-ache-bug
+    tipo: ache-o-bug
+    topico: bug-report-com-ia
+    enunciado: "Este log vai ser colado numa IA para ser resumido. Qual linha precisa ser mascarada antes?"
+    formato: codigo
+    linguagem: text
+    linhas:
+      - "10:42:01 INFO pedido 5531 criado"
+      - "10:42:02 INFO calculando frete para CEP 01310-100"
+      - "10:42:02 DEBUG Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.exemplo.assinatura"
+      - "10:42:03 ERROR falha ao salvar pedido 5531: timeout no banco"
+    linhaComBug: 2
+    explicacao: Tokens de acesso nunca devem sair do sistema. Mascare, por exemplo, como "Bearer ***".
+  - id: i5-l6-responsavel
+    tipo: multipla-escolha
+    topico: bug-report-com-ia
+    enunciado: O relatório que a IA ajudou a escrever tinha um passo errado e o time perdeu uma tarde. De quem é a responsabilidade?
+    opcoes:
+      - "Da IA"
+      - "De quem registrou o relatório sem revisar"
+      - "Do time de desenvolvimento"
+      - "De ninguém"
+    correta: 1
+    explicacao: A ferramenta ajuda, mas quem assina o relatório responde por ele. Por isso a revisão e a reprodução final.

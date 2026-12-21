@@ -1,0 +1,53 @@
+# Ilha 5, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 5
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 5
+  titulo: "Relatórios de defeitos da Loja Bugada"
+  contexto: >-
+    O time da Loja Bugada vai fazer uma triagem amanhã e quer chegar com os
+    defeitos de "{{area}}" bem registrados. Você vai encontrar, reproduzir e
+    relatar os defeitos dessa área, propor severidade e prioridade pensando
+    em {{contexto_negocio}}, e montar um pequeno painel de métricas para a
+    reunião.
+  requisitos:
+    - "Rode a Loja Bugada (npm run loja) e encontre pelo menos 3 defeitos em \"{{area}}\", usando a especificação como oráculo."
+    - "Escreva um bug report completo para cada defeito: título, ambiente, pré-condições, passos mínimos, resultado esperado (com a regra RNxx), resultado obtido e evidência."
+    - "Proponha severidade e prioridade de cada defeito e justifique as duas separadamente, considerando {{contexto_negocio}}."
+    - "Desenhe o ciclo de vida que esses defeitos vão seguir e diga em que estado cada um está ao final da sua entrega."
+    - "Monte um painel simples com pelo menos 3 métricas sobre os seus defeitos e explique como cada uma poderia ser mal usada."
+    - "Use uma IA para revisar um dos seus relatórios e registre o que você aceitou e o que recusou da revisão."
+  restricoes:
+    - "Teste como caixa-preta: não olhe o código-fonte da loja."
+    - "Não use dados pessoais reais nos passos nem nos prints."
+  entregaveis:
+    - "Um arquivo entrega-ilha-05.md com: os relatórios, a classificação justificada, o ciclo de vida, o painel de métricas e a revisão feita com IA."
+    - "Evidências (prints, logs ou respostas da API) de cada defeito."
+  criteriosAceite:
+    - "Cada relatório pode ser reproduzido por outra pessoa sem perguntas."
+    - "Os passos são mínimos e o resultado esperado cita a regra violada."
+    - "Severidade e prioridade são justificadas de forma independente e coerente com o contexto."
+    - "As métricas são calculadas corretamente e os riscos de mau uso são concretos."
+    - "A revisão com IA mostra julgamento crítico: sugestões aceitas e recusadas com motivo."
+  variaveis:
+    area:
+      - "carrinho e cupons"
+      - "cadastro e login"
+      - "frete"
+      - "busca e vitrine"
+      - "assistente virtual (Bia)"
+    contexto_negocio:
+      - "uma Black Friday que começa em 2 dias"
+      - "uma loja que vende sobretudo para clientes idosos"
+      - "uma auditoria de segurança marcada para a semana que vem"
+      - "uma campanha de cupons para novos clientes"
+  perguntasDecisao:
+    - "Qual defeito você colocaria como prioridade 1 e por quê?"
+    - "Em que caso a severidade e a prioridade que você deu ficaram diferentes, e por quê?"
+    - "Que sugestão da IA você recusou e por quê?"
+  rubrica: padrao

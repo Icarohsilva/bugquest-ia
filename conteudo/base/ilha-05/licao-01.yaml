@@ -1,0 +1,132 @@
+id: anatomia-bug-report
+ilha: 5
+numero: 1
+titulo: "Anatomia de um bom bug report"
+resumo: Um relatório que se resolve rápido é aquele que ninguém precisa perguntar nada.
+duracaoMin: 8
+teoria:
+  - titulo: Para que serve um bug report
+    texto: >-
+      O relatório de defeito comunica um problema a quem vai decidir e
+      corrigir. Ele precisa permitir reproduzir a falha, entender o impacto e
+      acompanhar a correção. Um relatório ruim custa caro: idas e vindas,
+      defeitos fechados como "não reproduz" e correções erradas.
+  - titulo: Os campos essenciais
+    texto: >-
+      Identificador; título curto e específico; ambiente e versão (navegador,
+      sistema, ambiente de teste, versão do produto); pré-condições; passos
+      para reproduzir, numerados e mínimos; resultado esperado (com a fonte:
+      regra, requisito, padrão); resultado obtido; evidências (prints, vídeo,
+      logs, resposta da API); severidade, prioridade e frequência (sempre, às
+      vezes, uma vez).
+  - titulo: Título que se explica sozinho
+    texto: >-
+      Um bom título diz onde, o quê e em que condição. "Erro no sistema" não
+      ajuda. "Agenda: consulta remarcada para 31/02 é aceita e some da lista"
+      permite triar sem abrir o relatório.
+    exemplo: >-
+      Ruim: "Não funciona". Bom: "Biblioteca: multa não é cobrada no 8º dia
+      de atraso (RB05)".
+  - titulo: Fatos, não opiniões
+    texto: >-
+      Descreva o que aconteceu, sem acusar pessoas nem adjetivos ("absurdo",
+      "óbvio"). Um tom neutro facilita a conversa e mantém o foco no produto.
+exercicios:
+  - id: i5-l1-titulo
+    tipo: multipla-escolha
+    topico: anatomia-bug-report
+    enunciado: Qual é o melhor título de bug?
+    opcoes:
+      - "Erro grave!!!"
+      - "Livraria: frete não é recalculado ao remover item do carrinho"
+      - "O dev esqueceu o frete de novo"
+      - "Problema no carrinho"
+    correta: 1
+    explicacao: Diz onde, o quê e em que condição, sem acusar ninguém.
+  - id: i5-l1-campos
+    tipo: classifique
+    topico: anatomia-bug-report
+    enunciado: Em que campo do relatório vai cada informação?
+    categorias: ["Ambiente", "Passos", "Resultado esperado", "Resultado obtido", "Evidência"]
+    itens:
+      - { texto: "Chrome 140, Windows 11, ambiente de homologação, versão 2.3.1", categoria: "Ambiente" }
+      - { texto: "1. Entrar como cliente. 2. Abrir a agenda. 3. Remarcar para 31/02", categoria: "Passos" }
+      - { texto: "Mensagem \"Data inválida\" e consulta mantida (RA03)", categoria: "Resultado esperado" }
+      - { texto: "A remarcação é aceita e a consulta some da lista", categoria: "Resultado obtido" }
+      - { texto: "remarcacao-31-02.png e trecho do log das 10:42", categoria: "Evidência" }
+    explicacao: Separar os campos permite que cada pessoa encontre rápido o que precisa.
+  - id: i5-l1-esperado
+    tipo: multipla-escolha
+    topico: anatomia-bug-report
+    enunciado: Qual resultado esperado está mais bem escrito?
+    opcoes:
+      - "Deveria funcionar"
+      - "O certo é o que todo mundo sabe"
+      - "Multa de R$ 2,00 cobrada no 8º dia de atraso, conforme RB05"
+      - "O sistema não pode ter bug"
+    correta: 2
+    explicacao: É observável e cita a fonte. Assim ninguém discute se é defeito ou não.
+  - id: i5-l1-tom
+    tipo: verdadeiro-falso
+    topico: anatomia-bug-report
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Escrever "o desenvolvedor foi descuidado" no relatório ajuda a priorizar a correção.
+    resposta: false
+    explicacao: Relatórios descrevem o produto, não pessoas. Acusações geram defesa e atrasam a correção.
+  - id: i5-l1-frequencia
+    tipo: multipla-escolha
+    topico: anatomia-bug-report
+    enunciado: A falha aconteceu 2 vezes em 10 tentativas. O que registrar?
+    opcoes:
+      - "Nada, porque não é sempre"
+      - "Frequência \"intermitente (2 de 10)\" e as condições observadas em cada ocorrência"
+      - "Que acontece sempre, para chamar atenção"
+      - "Só a ocorrência que deu certo"
+    correta: 1
+    explicacao: Frequência honesta e condições ajudam a investigar falhas intermitentes, que costumam ser as mais difíceis.
+  - id: i5-l1-ache-bug
+    tipo: ache-o-bug
+    topico: anatomia-bug-report
+    enunciado: Qual linha deste relatório tem o problema mais grave?
+    formato: texto
+    linhas:
+      - "Título: Biblioteca: renovação aceita para livro reservado por outra pessoa"
+      - "Ambiente: Firefox 135, homologação, versão 4.2.0"
+      - "Passos: 1. Fazer login. 2. Renovar. 3. Ver que deu errado."
+      - "Esperado: mensagem \"Livro reservado, renovação indisponível\" (RB09)"
+      - "Obtido: renovação confirmada por mais 14 dias"
+    linhaComBug: 2
+    explicacao: Os passos não dizem qual livro, nem que ele precisa estar reservado, e o passo 3 é vago. Ninguém conseguiria reproduzir.
+  - id: i5-l1-ordene
+    tipo: ordene
+    topico: anatomia-bug-report
+    enunciado: Ordene as seções de um relatório no formato mais comum.
+    itens:
+      - "Título"
+      - "Ambiente e versão"
+      - "Pré-condições"
+      - "Passos para reproduzir"
+      - "Resultado esperado"
+      - "Resultado obtido"
+      - "Evidências"
+    explicacao: A ordem segue o raciocínio de quem vai reproduzir. Muitas ferramentas usam um modelo parecido.
+  - id: i5-l1-julgue
+    tipo: julgue-a-ia
+    topico: anatomia-bug-report
+    enunciado: Marque os campos do relatório gerado pela IA que têm ERRO.
+    contexto: "Achado real: na agenda fictícia, a remarcação para 31/02 foi aceita no Chrome, em homologação. Nada mais foi testado."
+    prompt: "Escreva um bug report com base na minha anotação."
+    saidaIA:
+      - texto: "Título: Agenda: remarcação para data inexistente (31/02) é aceita"
+        temErro: false
+        porque: Correto e específico.
+      - texto: "Ambiente: Chrome, Firefox e Safari, homologação e produção"
+        temErro: true
+        porque: Só o Chrome em homologação foi testado. A IA inventou ambientes.
+      - texto: "Esperado: mensagem \"Data inválida\" e consulta mantida"
+        temErro: false
+        porque: Coerente com a regra.
+      - texto: "Frequência: acontece em 100% dos usuários"
+        temErro: true
+        porque: Não há dados para afirmar isso. Registre o que foi observado.
+    explicacao: Relatórios gerados por IA tendem a "completar" com fatos que ninguém verificou.
