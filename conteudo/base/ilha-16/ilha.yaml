@@ -1,0 +1,44 @@
+# Ilha 16, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 16
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 16
+  titulo: "Avaliação de segurança da Loja Bugada"
+  contexto: >-
+    Antes de colocar a Loja Bugada na internet, o time pediu uma avaliação de
+    segurança. Você vai modelar ameaças, rodar ferramentas e testar à mão,
+    tudo na sua máquina, com foco em {{foco}}.
+  requisitos:
+    - "Teste só a sua cópia local da loja (http://localhost:3000). Nunca rode ferramentas de segurança contra sistemas de terceiros sem autorização por escrito."
+    - "Desenhe o fluxo de dados da loja (navegador, API, banco, Bia e provedor de IA), marque as fronteiras de confiança e faça uma modelagem STRIDE, com pelo menos uma ameaça por letra."
+    - "Na pipeline do repositório das ilhas anteriores, rode SAST (por exemplo, Semgrep ou CodeQL), SCA (npm audit ou OSV-Scanner) e uma varredura de segredos. Triagem: separe achados reais de falsos positivos e explique."
+    - "Rode um DAST passivo (por exemplo, a varredura baseline do ZAP) contra a loja local e registre o que apareceu."
+    - "Teste à mão as ameaças de {{foco}}, guiado pelo OWASP Top 10, pelo OWASP API Security Top 10 e pela ESPECIFICACAO.md (RN13 a RN19)."
+    - "Classifique cada vulnerabilidade confirmada com CVSS (versão 3.1 ou 4.0, usando a calculadora oficial do FIRST), com o vetor completo, e diga o que muda no risco considerando o contexto da loja."
+  restricoes:
+    - "Nada de exploração destrutiva: prove a vulnerabilidade com o mínimo necessário e dados fictícios."
+    - "Os relatórios ficam no seu repositório de estudo; não publique instruções de ataque contra sistemas reais."
+  entregaveis:
+    - "Um arquivo entrega-ilha-16.md com: o diagrama e a tabela STRIDE, os resultados de SAST, SCA, segredos e DAST com a triagem, os testes manuais e os relatórios de vulnerabilidade (descrição, passos, impacto, CVSS com vetor, correção sugerida)."
+    - "Link do PR com as ferramentas de segurança rodando na pipeline."
+  criteriosAceite:
+    - "A modelagem STRIDE cobre as fronteiras de confiança e tem mitigação proposta para cada ameaça."
+    - "A triagem das ferramentas distingue achados reais de falsos positivos com justificativa."
+    - "Cada vulnerabilidade confirmada tem evidência reproduzível, vetor CVSS e correção sugerida."
+    - "O trabalho respeita os limites éticos e legais (só o sistema autorizado, sem dano)."
+  variaveis:
+    foco:
+      - "autenticação, senhas e sessão"
+      - "entrada e saída de dados (injeção e XSS)"
+      - "autorização na API"
+      - "a assistente Bia e o provedor de IA"
+  perguntasDecisao:
+    - "Qual vulnerabilidade você corrigiria antes de ir para a internet, e por quê?"
+    - "Qual ferramenta deu mais falsos positivos e como você ajustaria?"
+    - "Onde o CVSS sozinho não refletiu bem o risco para a loja?"
+  rubrica: padrao

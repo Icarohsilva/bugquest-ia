@@ -1,0 +1,131 @@
+id: owasp-api-top-10
+ilha: 16
+numero: 2
+titulo: "OWASP API Security Top 10"
+resumo: APIs têm riscos próprios, quase sempre de autorização e de consumo de recursos.
+duracaoMin: 9
+teoria:
+  - titulo: A lista de 2023
+    texto: >-
+      A edição de 2023 do OWASP API Security Top 10 traz: API1 autorização
+      quebrada no nível de objeto (BOLA), API2 autenticação quebrada, API3
+      autorização quebrada no nível de propriedade do objeto, API4 consumo de
+      recursos sem restrição, API5 autorização quebrada no nível de função,
+      API6 acesso sem restrição a fluxos de negócio sensíveis, API7 SSRF,
+      API8 configuração incorreta, API9 inventário mal gerenciado e API10
+      consumo inseguro de APIs de terceiros.
+  - titulo: Autorização em três níveis
+    texto: >-
+      Objeto (API1): posso ver o empréstimo 982, que não é meu? Propriedade
+      (API3): a resposta traz campos que eu não devia ver, ou aceita que eu
+      altere campos que não devia (como perfil ou saldo)? Função (API5):
+      um leitor comum consegue chamar a rota de administração? Teste os três
+      com usuários diferentes, como na Ilha 9.
+  - titulo: Abuso de recursos e de fluxos
+    texto: >-
+      Sem limites de taxa e de tamanho, uma API pode ser usada para derrubar
+      o serviço ou gerar custo (API4), por exemplo com milhares de chamadas a
+      um recurso que usa IA paga. Fluxos de negócio (API6) também podem ser
+      abusados: comprar todo o estoque de uma promoção com um robô, criar
+      contas em massa para ganhar bônus.
+    exemplo: >-
+      A API da biblioteca fictícia permite reservar sem limite. Um robô
+      reserva todos os exemplares de um lançamento em segundos. É abuso de
+      fluxo de negócio sensível.
+exercicios:
+  - id: i16-l2-categoria
+    tipo: classifique
+    topico: owasp-api-top-10
+    enunciado: Qual risco do API Security Top 10 cada caso ilustra?
+    categorias: ["API1 BOLA", "API3 Propriedade", "API4 Recursos", "API5 Função"]
+    itens:
+      - { texto: "Trocar o id na URL mostra o pedido de outra pessoa", categoria: "API1 BOLA" }
+      - { texto: "Enviar o campo perfil igual a admin no cadastro e virar administrador", categoria: "API3 Propriedade" }
+      - { texto: "Mandar uma busca pedindo 1 milhão de resultados por página", categoria: "API4 Recursos" }
+      - { texto: "Leitor comum consegue chamar DELETE /admin/livros/7", categoria: "API5 Função" }
+    explicacao: Objeto, propriedade e função são níveis diferentes de autorização.
+  - id: i16-l2-excesso
+    tipo: multipla-escolha
+    topico: owasp-api-top-10
+    enunciado: GET /leitoras/7 devolve nome, e-mail e também o hash da senha e o CPF, que a tela não usa. Qual é o risco?
+    opcoes:
+      - "Nenhum, a tela não mostra"
+      - "Exposição de propriedades sensíveis (API3): qualquer um que chame a API vê os dados"
+      - "Lentidão"
+      - "Erro de layout"
+    correta: 1
+    explicacao: A API deve devolver só o necessário. Esconder na tela não protege.
+  - id: i16-l2-limite
+    tipo: verdadeiro-falso
+    topico: owasp-api-top-10
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Uma rota que chama um modelo de IA pago, sem limite de requisições por usuário, pode gerar custo alto se for abusada.
+    resposta: true
+    explicacao: Consumo de recursos sem restrição também é risco financeiro.
+  - id: i16-l2-ache-bug
+    tipo: ache-o-bug
+    topico: owasp-api-top-10
+    enunciado: Qual linha desta rota de uma API fictícia aceita alteração de propriedade que não devia?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "app.patch('/api/leitoras/:id', async (req, res) => {"
+      - "  const leitora = autenticar(req);"
+      - "  if (leitora.id !== Number(req.params.id)) return res.status(403).end();"
+      - "  await db.leitoras.atualizar(leitora.id, req.body);"
+      - "  res.status(204).end();"
+      - "});"
+    linhaComBug: 3
+    explicacao: Grava o corpo inteiro, inclusive campos como perfil ou multas. Aceite só uma lista permitida de campos (nome, telefone).
+  - id: i16-l2-inventario
+    tipo: multipla-escolha
+    topico: owasp-api-top-10
+    enunciado: A versão antiga da API (/v1) continua no ar sem as correções da /v2. Qual risco?
+    opcoes:
+      - "Nenhum"
+      - "Inventário mal gerenciado (API9): versões esquecidas viram porta de entrada"
+      - "SSRF"
+      - "Excesso de logs"
+    correta: 1
+    explicacao: Saiba quais APIs e versões estão no ar e desligue as antigas.
+  - id: i16-l2-terceiros
+    tipo: multipla-escolha
+    topico: owasp-api-top-10
+    enunciado: A API usa a resposta de um serviço de CEP de terceiros direto numa consulta ao banco, sem validar. Qual risco?
+    opcoes:
+      - "Consumo inseguro de APIs de terceiros (API10)"
+      - "BOLA"
+      - "Falha de acessibilidade"
+      - "Nenhum"
+    correta: 0
+    explicacao: Dados de terceiros também são entrada não confiável.
+  - id: i16-l2-ordene
+    tipo: ordene
+    topico: owasp-api-top-10
+    enunciado: Ordene um teste de autorização no nível de função.
+    itens:
+      - "Listar as rotas administrativas (documentação, OpenAPI, tráfego do app)"
+      - "Criar um usuário comum de teste"
+      - "Chamar cada rota administrativa com o token do usuário comum"
+      - "Exigir 403 e conferir que nada mudou"
+    explicacao: Usuário comum não pode alcançar funções de administração.
+  - id: i16-l2-julgue
+    tipo: julgue-a-ia
+    topico: owasp-api-top-10
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você perguntou à IA sobre segurança da API de uma livraria fictícia.
+    prompt: "Quais os principais riscos de segurança da minha API?"
+    saidaIA:
+      - texto: "Teste se um usuário consegue acessar objetos de outro trocando o id."
+        temErro: false
+        porque: É o BOLA, primeiro da lista.
+      - texto: "Limite taxa e tamanho das requisições."
+        temErro: false
+        porque: Combate consumo de recursos sem restrição.
+      - texto: "Se o front não mostra um campo, ele está protegido."
+        temErro: true
+        porque: A API pode ser chamada direto, sem o front.
+      - texto: "APIs internas não precisam de autorização, porque ninguém de fora conhece."
+        temErro: true
+        porque: Segurança por obscuridade falha; APIs internas também são descobertas e abusadas.
+    explicacao: A proteção mora na API, não na tela nem no segredo do endereço.

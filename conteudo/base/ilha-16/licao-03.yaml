@@ -1,0 +1,125 @@
+id: stride
+ilha: 16
+numero: 3
+titulo: "Modelagem de ameaças com STRIDE"
+resumo: Pense nos ataques antes de escrever o código. Seis letras ajudam a não esquecer nada.
+duracaoMin: 9
+teoria:
+  - titulo: Quatro perguntas
+    texto: >-
+      Modelar ameaças é responder, em grupo: no que estamos trabalhando? O
+      que pode dar errado? O que vamos fazer a respeito? Fizemos um trabalho
+      bom o suficiente? Comece com um diagrama de fluxo de dados: pessoas e
+      sistemas externos, processos, armazenamentos de dados, fluxos entre
+      eles e as fronteiras de confiança (onde o nível de confiança muda,
+      como entre o navegador e a API).
+  - titulo: STRIDE
+    texto: >-
+      Spoofing (falsificar identidade) ameaça a autenticidade. Tampering
+      (adulterar dados) ameaça a integridade. Repudiation (negar que fez)
+      ameaça o não repúdio. Information disclosure (vazar informação) ameaça
+      a confidencialidade. Denial of service (negar o serviço) ameaça a
+      disponibilidade. Elevation of privilege (ganhar permissão) ameaça a
+      autorização. Para cada elemento e fluxo do diagrama, pergunte por cada
+      letra.
+    exemplo: >-
+      No fluxo "app da biblioteca para a API de reservas", S - alguém usa o
+      token de outra leitora? T - alguém altera a reserva em trânsito? R - a
+      leitora nega que cancelou? I - a resposta traz dados de outras
+      pessoas? D - um robô lota a API? E - um leitor vira bibliotecário?
+  - titulo: Do modelo ao teste
+    texto: >-
+      Cada ameaça vira uma mitigação (autenticação forte, assinatura,
+      registro de auditoria, criptografia, limites de taxa, checagem de
+      permissão) e cada mitigação vira um caso de teste. O modelo é um
+      documento vivo: revise quando a arquitetura mudar.
+exercicios:
+  - id: i16-l3-letras
+    tipo: classifique
+    topico: stride
+    enunciado: Qual letra do STRIDE cada ameaça representa?
+    categorias: ["Spoofing", "Tampering", "Information disclosure", "Elevation of privilege"]
+    itens:
+      - { texto: "Usar o token roubado de outra pessoa para entrar como ela", categoria: "Spoofing" }
+      - { texto: "Alterar o valor do pedido na requisição antes de chegar à API", categoria: "Tampering" }
+      - { texto: "A mensagem de erro mostra a string de conexão do banco", categoria: "Information disclosure" }
+      - { texto: "Um paciente consegue acessar funções de médico", categoria: "Elevation of privilege" }
+    explicacao: Cada letra ameaça uma propriedade de segurança diferente.
+  - id: i16-l3-repudio
+    tipo: multipla-escolha
+    topico: stride
+    enunciado: Um leitor diz que nunca cancelou a reserva, e o sistema não tem registro de quem fez o quê. Qual ameaça do STRIDE está descoberta?
+    opcoes: ["Spoofing", "Repudiation", "Denial of service", "Tampering"]
+    correta: 1
+    explicacao: Sem registro confiável, não há como provar quem fez a ação.
+  - id: i16-l3-fronteira
+    tipo: multipla-escolha
+    topico: stride
+    enunciado: O que é uma fronteira de confiança no diagrama?
+    opcoes:
+      - "A cor das caixas"
+      - "Um ponto onde o nível de confiança muda, como entre o navegador da pessoa e a API, onde os dados precisam ser verificados"
+      - "O limite do papel"
+      - "A borda da tela"
+    correta: 1
+    explicacao: Tudo que cruza uma fronteira de confiança é entrada a validar.
+  - id: i16-l3-perguntas
+    tipo: ordene
+    topico: stride
+    enunciado: Ordene as quatro perguntas da modelagem de ameaças.
+    itens:
+      - "No que estamos trabalhando?"
+      - "O que pode dar errado?"
+      - "O que vamos fazer a respeito?"
+      - "Fizemos um trabalho bom o suficiente?"
+    explicacao: Entender, imaginar, mitigar e revisar.
+  - id: i16-l3-mitigacao
+    tipo: classifique
+    topico: stride
+    enunciado: Qual mitigação combina com cada ameaça?
+    categorias: ["Limite de taxa", "Registro de auditoria", "Checagem de permissão", "Criptografia em trânsito (HTTPS)"]
+    itens:
+      - { texto: "Denial of service - robô lota a API de reservas", categoria: "Limite de taxa" }
+      - { texto: "Repudiation - leitor nega ter cancelado", categoria: "Registro de auditoria" }
+      - { texto: "Elevation of privilege - leitor chama rota de administração", categoria: "Checagem de permissão" }
+      - { texto: "Information disclosure - senha lida no Wi-Fi público", categoria: "Criptografia em trânsito (HTTPS)" }
+    explicacao: Cada ameaça pede uma defesa que também vira teste.
+  - id: i16-l3-vivo
+    tipo: verdadeiro-falso
+    topico: stride
+    enunciado: Verdadeiro ou falso?
+    afirmacao: O modelo de ameaças é feito uma vez no começo do projeto e nunca mais precisa ser revisto.
+    resposta: false
+    explicacao: Revise quando surgirem novos fluxos, integrações ou dados.
+  - id: i16-l3-ache-bug
+    tipo: ache-o-bug
+    topico: stride
+    enunciado: Qual linha desta tabela STRIDE de uma clínica fictícia classificou a ameaça na letra errada?
+    formato: texto
+    linhas:
+      - "S - Alguém entra com a senha vazada de um médico."
+      - "T - Alguém altera o horário da consulta no banco sem passar pela API."
+      - "R - A recepção apaga o histórico de prontuários e ninguém consegue usar o sistema."
+      - "I - O relatório exportado traz dados de todos os pacientes."
+    linhaComBug: 2
+    explicacao: Apagar dados e deixar o sistema inutilizável é adulteração e negação de serviço, não repúdio. Repúdio seria alguém negar uma ação sem que haja registro.
+  - id: i16-l3-julgue
+    tipo: julgue-a-ia
+    topico: stride
+    enunciado: Marque o que está ERRADO na modelagem que a IA fez.
+    contexto: Você deu à IA o diagrama do app de uma biblioteca fictícia e pediu ameaças STRIDE.
+    prompt: "Faça a modelagem STRIDE deste diagrama."
+    saidaIA:
+      - texto: "Ameaças listadas por elemento e por fluxo do diagrama."
+        temErro: false
+        porque: Método correto.
+      - texto: "Cada ameaça com uma mitigação proposta."
+        temErro: false
+        porque: Correto.
+      - texto: "O fluxo entre o app e a API está dentro da mesma fronteira de confiança, então não precisa validar nada."
+        temErro: true
+        porque: O app roda no aparelho da pessoa, fora do controle do servidor. É fronteira de confiança.
+      - texto: "Como não há ameaças de Denial of service em apps pequenos, a letra D foi pulada."
+        temErro: true
+        porque: Qualquer sistema exposto pode sofrer negação de serviço. Pense em cada letra.
+    explicacao: A IA ajuda a listar; você revisa fronteiras e lacunas.

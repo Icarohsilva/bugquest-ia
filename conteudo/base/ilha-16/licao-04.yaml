@@ -1,0 +1,132 @@
+id: sast-sca-dast
+ilha: 16
+numero: 4
+titulo: "SAST, SCA e DAST na pipeline"
+resumo: Ferramentas automáticas acham problemas cedo, se alguém fizer a triagem.
+duracaoMin: 9
+teoria:
+  - titulo: Três tipos de análise
+    texto: >-
+      SAST (análise estática) lê o código sem executar e procura padrões
+      perigosos, como SQL concatenado ou innerHTML com dados externos
+      (exemplos de ferramentas - Semgrep, CodeQL). SCA (análise de
+      composição) confere as dependências contra bases de vulnerabilidades
+      conhecidas (npm audit, Dependabot, OSV-Scanner). DAST (análise
+      dinâmica) ataca a aplicação rodando, de fora, como um usuário
+      malicioso faria (ZAP, por exemplo).
+  - titulo: Segredos e onde rodar
+    texto: >-
+      A varredura de segredos (como gitleaks ou a do próprio GitHub) procura
+      chaves e senhas no código e no histórico. Na pipeline - segredos e SAST
+      a cada commit, SCA a cada mudança de dependência e periodicamente (novas
+      falhas são descobertas em versões antigas), DAST num ambiente de teste
+      com a aplicação no ar.
+    exemplo: >-
+      Um commit de um time fictício trouxe uma chave de API num arquivo de
+      configuração. A varredura de segredos barrou o PR, e o time revogou a
+      chave, porque apagar do código não tira a chave do histórico.
+  - titulo: Triagem
+    texto: >-
+      Ferramentas geram falsos positivos e deixam passar falsos negativos.
+      Cada achado precisa de triagem - é real? É alcançável? Qual o impacto?
+      Registre a decisão (corrigir, aceitar o risco com justificativa ou
+      marcar como falso positivo). Sem triagem, as ferramentas viram ruído e
+      o time para de olhar.
+exercicios:
+  - id: i16-l4-tipo
+    tipo: classifique
+    topico: sast-sca-dast
+    enunciado: Que tipo de análise encontra cada problema?
+    categorias: ["SAST", "SCA", "DAST", "Segredos"]
+    itens:
+      - { texto: "Consulta SQL montada com concatenação no código", categoria: "SAST" }
+      - { texto: "Biblioteca de datas numa versão com vulnerabilidade publicada", categoria: "SCA" }
+      - { texto: "Cabeçalho de segurança ausente na resposta do site rodando", categoria: "DAST" }
+      - { texto: "Chave de API escrita num arquivo commitado", categoria: "Segredos" }
+    explicacao: Cada análise olha um lado diferente do sistema.
+  - id: i16-l4-dast
+    tipo: multipla-escolha
+    topico: sast-sca-dast
+    enunciado: Onde rodar o DAST?
+    opcoes:
+      - "Em produção, no horário de pico, sem avisar ninguém"
+      - "Num ambiente de teste com a aplicação no ar e autorização"
+      - "Só no código-fonte, sem rodar a aplicação"
+      - "Em sites de terceiros"
+    correta: 1
+    explicacao: DAST ataca a aplicação de verdade; precisa de ambiente e autorização.
+  - id: i16-l4-segredo
+    tipo: multipla-escolha
+    topico: sast-sca-dast
+    enunciado: Uma chave de API foi commitada e já está no histórico do repositório público. O que fazer primeiro?
+    opcoes:
+      - "Apagar o arquivo e seguir"
+      - "Revogar e trocar a chave imediatamente; depois limpar o histórico e investigar uso indevido"
+      - "Tornar o repositório privado e pronto"
+      - "Esperar alguém usar"
+    correta: 1
+    explicacao: A chave deve ser considerada comprometida. Revogar vem antes de tudo.
+  - id: i16-l4-periodico
+    tipo: verdadeiro-falso
+    topico: sast-sca-dast
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Rodar SCA só quando uma dependência muda é suficiente, porque as vulnerabilidades de uma versão nunca mudam.
+    resposta: false
+    explicacao: Novas falhas são descobertas em versões antigas o tempo todo. Rode periodicamente.
+  - id: i16-l4-triagem
+    tipo: ordene
+    topico: sast-sca-dast
+    enunciado: Ordene a triagem de um achado de ferramenta.
+    itens:
+      - "Ler o achado e o trecho apontado"
+      - "Verificar se é real e alcançável"
+      - "Avaliar o impacto"
+      - "Decidir - corrigir, aceitar com justificativa ou marcar falso positivo"
+      - "Registrar a decisão"
+    explicacao: Sem registro, o mesmo achado volta a ser discutido.
+  - id: i16-l4-ache-bug
+    tipo: ache-o-bug
+    topico: sast-sca-dast
+    enunciado: Qual linha deste workflow fictício desliga a proteção que deveria dar?
+    formato: codigo
+    linguagem: yaml
+    linhas:
+      - "- name: Dependências vulneráveis"
+      - "  run: npm audit --audit-level=high || true"
+      - "- name: Análise estática"
+      - "  run: npx semgrep scan --config auto --error"
+      - "- name: Segredos"
+      - "  run: gitleaks detect --redact"
+    linhaComBug: 1
+    explicacao: O "|| true" faz o passo sempre passar, mesmo com vulnerabilidades altas. Se houver exceções, registre-as de forma explícita.
+  - id: i16-l4-ruido
+    tipo: multipla-escolha
+    topico: sast-sca-dast
+    enunciado: A ferramenta de SAST gera 400 alertas e ninguém olha mais. O que fazer?
+    opcoes:
+      - "Desligar a ferramenta"
+      - "Fazer a triagem, ajustar regras para o contexto, bloquear só os achados novos de alta severidade e tratar o restante aos poucos"
+      - "Ignorar"
+      - "Mandar todos os 400 para o time de uma vez"
+    correta: 1
+    explicacao: Ruído mata a adoção. Comece pelo que importa e evite regressões.
+  - id: i16-l4-julgue
+    tipo: julgue-a-ia
+    topico: sast-sca-dast
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA para montar a segurança na pipeline de uma API fictícia.
+    prompt: "Que ferramentas de segurança coloco na pipeline?"
+    saidaIA:
+      - texto: "Varredura de segredos e SAST a cada PR."
+        temErro: false
+        porque: Correto.
+      - texto: "SCA a cada mudança de dependência e também periodicamente."
+        temErro: false
+        porque: Correto.
+      - texto: "Com SAST, SCA e DAST, testes manuais de segurança ficam desnecessários."
+        temErro: true
+        porque: Falhas de lógica e autorização costumam escapar das ferramentas.
+      - texto: "Marque todos os achados como falso positivo para a pipeline ficar verde."
+        temErro: true
+        porque: Sem triagem honesta, a ferramenta perde o sentido.
+    explicacao: Ferramenta mais triagem mais teste manual.

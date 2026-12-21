@@ -1,0 +1,132 @@
+id: owasp-top-10
+ilha: 16
+numero: 1
+titulo: "OWASP Top 10"
+resumo: As categorias de risco mais comuns em aplicações web, e como pensar como quem testa.
+duracaoMin: 9
+teoria:
+  - titulo: O que é
+    texto: >-
+      A OWASP é uma fundação aberta de segurança de aplicações. O OWASP Top
+      10 é um documento de conscientização com as categorias de risco mais
+      críticas em aplicações web, revisado de tempos em tempos com dados da
+      comunidade. A edição de 2021 foi referência por anos e uma revisão de
+      2025 foi publicada; confira a lista atual no site da OWASP antes de
+      citar números e posições.
+  - titulo: Categorias que aparecem sempre
+    texto: >-
+      Controle de acesso quebrado (alguém faz o que não devia), falhas
+      criptográficas (dados sensíveis sem proteção, senhas mal guardadas),
+      injeção (SQL, comandos, XSS), design inseguro, configuração incorreta,
+      componentes vulneráveis e cadeia de suprimentos, falhas de
+      identificação e autenticação, falhas de integridade e falhas de
+      registro e monitoramento.
+    exemplo: >-
+      Num sistema de biblioteca fictício, uma leitora troca o número na URL
+      /emprestimos/981 para /emprestimos/982 e vê o empréstimo de outra
+      pessoa. É controle de acesso quebrado.
+  - titulo: Ética e lei
+    texto: >-
+      Teste segurança só em sistemas seus ou com autorização por escrito e
+      escopo definido. No Brasil, invadir dispositivo informático sem
+      autorização é crime (Código Penal, art. 154-A). Prove a falha com o
+      mínimo necessário, sem apagar dados nem prejudicar pessoas, e reporte
+      pelo canal combinado.
+exercicios:
+  - id: i16-l1-categoria
+    tipo: classifique
+    topico: owasp-top-10
+    enunciado: A qual categoria do OWASP Top 10 cada falha pertence?
+    categorias: ["Controle de acesso quebrado", "Falhas criptográficas", "Injeção", "Configuração incorreta"]
+    itens:
+      - { texto: "Leitor comum acessa a página de administração digitando a URL", categoria: "Controle de acesso quebrado" }
+      - { texto: "Senhas guardadas sem hash no banco", categoria: "Falhas criptográficas" }
+      - { texto: "Campo de busca monta SQL concatenando o texto digitado", categoria: "Injeção" }
+      - { texto: "Página de erro mostra a pilha completa e a versão do servidor", categoria: "Configuração incorreta" }
+    explicacao: As categorias ajudam a organizar o que testar.
+  - id: i16-l1-senha
+    tipo: multipla-escolha
+    topico: owasp-top-10
+    enunciado: Qual é a forma adequada de guardar senhas?
+    opcoes:
+      - "Em texto puro, para facilitar a recuperação"
+      - "Com um algoritmo de hash próprio para senhas (como bcrypt, scrypt ou Argon2), com sal"
+      - "Criptografadas com uma chave fixa no código"
+      - "Em base64"
+    correta: 1
+    explicacao: Hash lento e com sal. Base64 é só codificação, qualquer um reverte.
+  - id: i16-l1-xss
+    tipo: ache-o-bug
+    topico: owasp-top-10
+    enunciado: Qual linha deste código de um mural de recados fictício permite XSS?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "const recados = await fetch('/api/recados').then((r) => r.json());"
+      - "for (const recado of recados) {"
+      - "  const item = document.createElement('li');"
+      - "  item.innerHTML = `<strong>${recado.autor}</strong>: ${recado.texto}`;"
+      - "  lista.append(item);"
+      - "}"
+    linhaComBug: 3
+    explicacao: Texto vindo de usuários entra como HTML. Use textContent (ou crie os elementos e preencha com texto) para que nada seja interpretado.
+  - id: i16-l1-etica
+    tipo: multipla-escolha
+    topico: owasp-top-10
+    enunciado: Você suspeita de uma falha no site de uma loja onde compra. O que fazer?
+    opcoes:
+      - "Explorar para confirmar e postar nas redes"
+      - "Não testar sem autorização; se a empresa tiver um canal de divulgação responsável, relatar o que observou no uso normal"
+      - "Rodar uma ferramenta de varredura à noite"
+      - "Vender a informação"
+    correta: 1
+    explicacao: Sem autorização, testar é ilegal. Use canais de divulgação responsável.
+  - id: i16-l1-componentes
+    tipo: multipla-escolha
+    topico: owasp-top-10
+    enunciado: A aplicação usa uma biblioteca com uma vulnerabilidade conhecida e publicada. Qual categoria?
+    opcoes:
+      - "Injeção"
+      - "Componentes vulneráveis e desatualizados (cadeia de suprimentos)"
+      - "Design inseguro"
+      - "Nenhuma"
+    correta: 1
+    explicacao: Ferramentas de SCA ajudam a pegar isso, assunto da Lição 4.
+  - id: i16-l1-log
+    tipo: verdadeiro-falso
+    topico: owasp-top-10
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Não registrar tentativas de login falhas nem alertar sobre muitas tentativas seguidas é uma falha de segurança, porque impede detectar ataques.
+    resposta: true
+    explicacao: Falhas de registro e monitoramento atrasam a resposta a incidentes.
+  - id: i16-l1-ordene
+    tipo: ordene
+    topico: owasp-top-10
+    enunciado: Ordene o começo de um teste de segurança autorizado.
+    itens:
+      - "Obter autorização por escrito com escopo e limites"
+      - "Entender o sistema e o que ele protege"
+      - "Escolher categorias de risco a investigar"
+      - "Testar com o mínimo necessário e dados fictícios"
+      - "Reportar pelo canal combinado"
+    explicacao: Autorização vem antes de qualquer teste.
+  - id: i16-l1-julgue
+    tipo: julgue-a-ia
+    topico: owasp-top-10
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA um resumo do OWASP Top 10 para o time de uma clínica fictícia.
+    prompt: "Resuma o OWASP Top 10 para o meu time."
+    saidaIA:
+      - texto: "É um documento de conscientização com as categorias de risco mais críticas em aplicações web."
+        temErro: false
+        porque: Correto.
+      - texto: "Controle de acesso quebrado e injeção estão entre as categorias."
+        temErro: false
+        porque: Correto.
+      - texto: "Se o sistema passar no Top 10, ele está totalmente seguro."
+        temErro: true
+        porque: É um ponto de partida, não uma lista completa de tudo que pode dar errado.
+      - texto: "Para aprender, teste os sites dos concorrentes; é legal se você não roubar nada."
+        temErro: true
+        porque: Testar sem autorização é crime, mesmo sem roubar dados.
+    explicacao: O Top 10 orienta; a autorização é inegociável.

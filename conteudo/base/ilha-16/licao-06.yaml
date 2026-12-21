@@ -1,0 +1,143 @@
+id: cvss
+ilha: 16
+numero: 6
+titulo: "CVSS e o relatório de vulnerabilidade"
+resumo: Uma linguagem comum para severidade, e por que ela não é a última palavra sobre risco.
+duracaoMin: 9
+teoria:
+  - titulo: O que é o CVSS
+    texto: >-
+      O Common Vulnerability Scoring System, mantido pelo FIRST, dá uma nota
+      de 0 a 10 para a severidade de uma vulnerabilidade, a partir de um
+      vetor de métricas. A versão 3.1 ainda é muito usada e a 4.0 foi
+      publicada em 2023. As faixas são - nenhuma (0), baixa (0,1 a 3,9),
+      média (4,0 a 6,9), alta (7,0 a 8,9) e crítica (9,0 a 10).
+  - titulo: Métricas base (3.1)
+    texto: >-
+      Vetor de ataque (rede, adjacente, local, físico), complexidade do
+      ataque (baixa, alta), privilégios exigidos (nenhum, baixo, alto),
+      interação do usuário (nenhuma, exigida), escopo (inalterado, alterado)
+      e impacto em confidencialidade, integridade e disponibilidade (nenhum,
+      baixo, alto). O vetor completo, como AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H,
+      deixa a nota reproduzível. Use a calculadora oficial do FIRST.
+    exemplo: >-
+      Ver dados de outra leitora pela internet, logado como qualquer leitora,
+      sem ajuda de ninguém - vetor rede, complexidade baixa, privilégio baixo,
+      sem interação, impacto alto em confidencialidade.
+  - titulo: Severidade não é risco
+    texto: >-
+      O CVSS base mede a severidade técnica, não o risco para o seu negócio.
+      O risco considera o contexto - o sistema está exposto na internet? Que
+      dados ele guarda? Há exploração ativa conhecida? Existe mitigação? Use
+      o CVSS como linguagem comum e complete com o contexto para priorizar.
+exercicios:
+  - id: i16-l6-faixa
+    tipo: classifique
+    topico: cvss
+    enunciado: Qual a faixa de severidade de cada nota CVSS?
+    categorias: ["Baixa", "Média", "Alta", "Crítica"]
+    itens:
+      - { texto: "3,1", categoria: "Baixa" }
+      - { texto: "5,4", categoria: "Média" }
+      - { texto: "8,1", categoria: "Alta" }
+      - { texto: "9,8", categoria: "Crítica" }
+    explicacao: Baixa até 3,9; média até 6,9; alta até 8,9; crítica a partir de 9,0.
+  - id: i16-l6-vetor
+    tipo: multipla-escolha
+    topico: cvss
+    enunciado: No vetor CVSS 3.1, o que significa PR:N?
+    opcoes:
+      - "Não há rede"
+      - "Nenhum privilégio é exigido do atacante (não precisa estar logado)"
+      - "Precisa de privilégio de administrador"
+      - "O impacto é nulo"
+    correta: 1
+    explicacao: PR é privilégios exigidos; N é nenhum.
+  - id: i16-l6-ui
+    tipo: multipla-escolha
+    topico: cvss
+    enunciado: Um XSS armazenado só dispara quando outra pessoa abre a página. Como fica a métrica de interação do usuário (UI)?
+    opcoes:
+      - "Nenhuma (N)"
+      - "Exigida (R)"
+      - "Não se aplica"
+      - "Alta"
+    correta: 1
+    explicacao: Depende de a vítima abrir a página.
+  - id: i16-l6-risco
+    tipo: verdadeiro-falso
+    topico: cvss
+    enunciado: Verdadeiro ou falso?
+    afirmacao: A nota base do CVSS sozinha já diz qual vulnerabilidade a empresa deve corrigir primeiro, sem precisar de contexto.
+    resposta: false
+    explicacao: Exposição, dados envolvidos, exploração ativa e mitigações mudam a prioridade.
+  - id: i16-l6-ache-bug
+    tipo: ache-o-bug
+    topico: cvss
+    enunciado: Qual linha deste relatório de vulnerabilidade de um sistema fictício está incompleta ou incoerente?
+    formato: texto
+    linhas:
+      - "Título - leitora vê empréstimos de outras trocando o id na URL."
+      - "Passos - logar como leitora A, abrir /emprestimos/982 (de B), ver os dados."
+      - "CVSS - 9,9 (crítica). Vetor - não calculado."
+      - "Correção sugerida - conferir se o empréstimo pertence à leitora logada."
+    linhaComBug: 2
+    explicacao: Nota sem vetor não é reproduzível. E com privilégio baixo e impacto só em confidencialidade, dificilmente chega a 9,9. Calcule e informe o vetor.
+  - id: i16-l6-ordene
+    tipo: ordene
+    topico: cvss
+    enunciado: Ordene as partes de um relatório de vulnerabilidade.
+    itens:
+      - "Título claro com o problema e o local"
+      - "Passos para reproduzir e evidência"
+      - "Impacto possível"
+      - "CVSS com vetor completo e contexto de risco"
+      - "Correção sugerida"
+    explicacao: Do problema à solução, com severidade reproduzível.
+  - id: i16-l6-melhore
+    tipo: melhore-o-prompt
+    topico: cvss
+    enunciado: Melhore o prompt que pede à IA o cálculo de CVSS de uma vulnerabilidade.
+    promptOriginal: "Qual o CVSS dessa falha?"
+    criterios:
+      - id: descricao
+        descricao: Descreve a falha e como foi explorada
+        palavrasChave: ["falha", "vulnerabilidade", "trocando", "passos"]
+      - id: condicoes
+        descricao: Informa condições do ataque (rede, login, interação)
+        palavrasChave: ["internet", "logad", "login", "intera", "privilégio"]
+      - id: impacto
+        descricao: Informa o impacto em confidencialidade, integridade ou disponibilidade
+        palavrasChave: ["confidencialidade", "integridade", "disponibilidade", "impacto"]
+      - id: vetor
+        descricao: Pede o vetor completo e a justificativa de cada métrica
+        palavrasChave: ["vetor", "justifi", "métrica"]
+    exemploMelhorado: >-
+      Calcule o CVSS 3.1 desta vulnerabilidade de um sistema fictício de
+      biblioteca. Falha - uma leitora logada vê empréstimos de outras trocando
+      o id na URL. Condições - pela internet, exige estar logada como
+      qualquer leitora, sem interação de outra pessoa. Impacto - leitura de
+      dados pessoais (nome, livros, datas), sem alteração e sem afetar a
+      disponibilidade. Dê o vetor completo, a nota e a justificativa de cada
+      métrica, e diga o que eu devo conferir na calculadora oficial.
+    explicacao: Com fatos claros, a IA propõe um vetor que você consegue conferir.
+  - id: i16-l6-julgue
+    tipo: julgue-a-ia
+    topico: cvss
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA para revisar a severidade das vulnerabilidades de uma clínica fictícia.
+    prompt: "Revise a severidade destes achados."
+    saidaIA:
+      - texto: "Informe o vetor completo para que a nota possa ser reproduzida."
+        temErro: false
+        porque: Correto.
+      - texto: "Considere o contexto (exposição, dados de saúde) ao priorizar."
+        temErro: false
+        porque: Correto.
+      - texto: "Coloque todas como críticas para o time levar a sério."
+        temErro: true
+        porque: Inflar severidade gera descrédito e atrapalha a priorização.
+      - texto: "CVSS 4.0 e 3.1 dão sempre a mesma nota, então tanto faz informar a versão."
+        temErro: true
+        porque: As versões têm métricas e cálculos diferentes. Informe sempre a versão.
+    explicacao: Severidade honesta, reproduzível e com contexto.

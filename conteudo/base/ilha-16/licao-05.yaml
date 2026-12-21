@@ -1,0 +1,131 @@
+id: testes-manuais-seguranca
+ilha: 16
+numero: 5
+titulo: "Testes manuais de segurança"
+resumo: Ferramentas não entendem a regra de negócio. Quem testa, sim.
+duracaoMin: 9
+teoria:
+  - titulo: O que as ferramentas não veem
+    texto: >-
+      Falhas de autorização (ver o dado de outra pessoa), de lógica de
+      negócio (ganhar pontos de fidelidade duas vezes pela mesma compra, pular uma etapa de pagamento),
+      de sessão (token que nunca expira, logout que não invalida) e de
+      fluxo (repetir uma ação que devia ser única) dependem de entender o
+      que o sistema deveria fazer. É aí que o teste manual brilha.
+  - titulo: Um roteiro básico
+    texto: >-
+      Para cada entrada - teste caracteres especiais e trechos de HTML e SQL
+      e veja se aparecem interpretados. Para cada identificador - troque por
+      outro e veja se acessa o que não devia. Para a sessão - veja se o
+      token é longo e imprevisível, se expira, se o logout funciona, se o
+      cookie tem as flags HttpOnly, Secure e SameSite. Para cada regra de
+      negócio - tente quebrar a ordem, repetir e usar valores-limite.
+    exemplo: >-
+      Na biblioteca fictícia, um teste de lógica descobre que dá para
+      renovar o empréstimo infinitas vezes chamando a rota de renovação
+      direto, sem passar pela tela que bloqueava a terceira renovação.
+  - titulo: Provar com responsabilidade
+    texto: >-
+      Para XSS, um alert simples ou um texto marcador já prova o problema.
+      Para injeção, um erro de sintaxe ou um resultado diferente basta, sem
+      extrair dados. Registre o passo a passo, a evidência e o impacto
+      possível, e pare quando estiver provado.
+exercicios:
+  - id: i16-l5-ferramenta
+    tipo: classifique
+    topico: owasp-top-10
+    enunciado: Ferramenta automática costuma pegar ou precisa de teste manual?
+    categorias: ["Ferramenta costuma pegar", "Precisa de teste manual"]
+    itens:
+      - { texto: "Dependência com vulnerabilidade conhecida", categoria: "Ferramenta costuma pegar" }
+      - { texto: "Renovar empréstimo além do limite chamando a API direto", categoria: "Precisa de teste manual" }
+      - { texto: "Cabeçalho de segurança ausente", categoria: "Ferramenta costuma pegar" }
+      - { texto: "Ver o histórico de outra leitora trocando o id", categoria: "Precisa de teste manual" }
+    explicacao: Lógica de negócio e autorização pedem alguém que entenda o sistema.
+  - id: i16-l5-token
+    tipo: multipla-escolha
+    topico: owasp-top-10
+    enunciado: Qual característica de um token de sessão é um problema sério?
+    opcoes:
+      - "Ser longo e aleatório"
+      - "Ser previsível, por exemplo baseado no id da pessoa ou num contador"
+      - "Expirar depois de um tempo"
+      - "Ser invalidado no logout"
+    correta: 1
+    explicacao: Se dá para adivinhar, dá para entrar como outra pessoa.
+  - id: i16-l5-cookie
+    tipo: classifique
+    topico: owasp-top-10
+    enunciado: O que cada flag de cookie faz?
+    categorias: ["HttpOnly", "Secure", "SameSite"]
+    itens:
+      - { texto: "Impede que JavaScript da página leia o cookie", categoria: "HttpOnly" }
+      - { texto: "Faz o cookie só ser enviado por HTTPS", categoria: "Secure" }
+      - { texto: "Limita o envio do cookie em requisições vindas de outros sites", categoria: "SameSite" }
+    explicacao: As três juntas reduzem roubo de sessão e ataques entre sites.
+  - id: i16-l5-prova
+    tipo: multipla-escolha
+    topico: owasp-top-10
+    enunciado: Você encontrou uma injeção de SQL no ambiente de teste autorizado. Como provar?
+    opcoes:
+      - "Extrair a tabela inteira de clientes"
+      - "Mostrar um erro de sintaxe ou um resultado alterado com uma entrada específica, registrar e parar"
+      - "Apagar uma tabela para ver se funciona"
+      - "Publicar a falha nas redes"
+    correta: 1
+    explicacao: Prova mínima, sem dano e sem extrair dados.
+  - id: i16-l5-ache-bug
+    tipo: ache-o-bug
+    topico: owasp-top-10
+    enunciado: Qual linha deste código de login de um sistema fictício cria um token previsível?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "const leitora = await db.buscarPorEmail(email);"
+      - "if (!leitora || !(await bcrypt.compare(senha, leitora.hash))) return res.status(401).end();"
+      - "const token = Buffer.from(`${leitora.id}:${Date.now()}`).toString('base64');"
+      - "res.json({ token });"
+    linhaComBug: 2
+    explicacao: Id mais horário em base64 é fácil de adivinhar e forjar. Use um valor aleatório criptograficamente seguro (como randomBytes) ou um token assinado.
+  - id: i16-l5-logica
+    tipo: multipla-escolha
+    topico: owasp-top-10
+    enunciado: Numa biblioteca fictícia, a tela impede que a leitora avalie o mesmo livro duas vezes. Como testar se a regra é segura?
+    opcoes:
+      - "Clicar duas vezes na tela"
+      - "Chamar a API de avaliação duas vezes direto, inclusive em paralelo, e ver se a segunda avaliação é aceita"
+      - "Ler o manual"
+      - "Não testar"
+    correta: 1
+    explicacao: Regra só na tela não é regra. Teste a API e a concorrência.
+  - id: i16-l5-ordene
+    tipo: ordene
+    topico: owasp-top-10
+    enunciado: Ordene um teste manual de XSS responsável.
+    itens:
+      - "Identificar onde um texto digitado volta a aparecer na página"
+      - "Enviar um texto marcador com HTML inofensivo"
+      - "Ver se ele aparece interpretado ou como texto"
+      - "Se interpretado, provar com um alert simples e registrar"
+      - "Parar e reportar com passos e impacto"
+    explicacao: Prova mínima, evidência e relatório.
+  - id: i16-l5-julgue
+    tipo: julgue-a-ia
+    topico: owasp-top-10
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: Você pediu à IA um roteiro de testes manuais de segurança para o seu próprio sistema fictício de agenda, em ambiente de teste.
+    prompt: "Monte um roteiro de testes manuais de segurança."
+    saidaIA:
+      - texto: "Troque identificadores nas requisições para testar autorização."
+        temErro: false
+        porque: Correto.
+      - texto: "Verifique se o logout invalida o token."
+        temErro: false
+        porque: Correto.
+      - texto: "Para provar a injeção, baixe todos os dados dos pacientes."
+        temErro: true
+        porque: Prova mínima, sem extrair dados pessoais.
+      - texto: "Se a tela bloqueia a ação, a API está protegida."
+        temErro: true
+        porque: A API pode ser chamada direto.
+    explicacao: Testar fundo, provar pouco, nunca causar dano.
