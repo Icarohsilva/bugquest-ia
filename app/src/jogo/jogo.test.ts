@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { embaralhar } from './aleatorio';
 import { avaliarPromptOffline, corrigir } from './corrigir';
 import { diasEntre, semanaISO, somarDias } from './datas';
@@ -11,6 +11,8 @@ import type { Exercicio, ReforcoIlha } from '../schemas';
 import { ReforcoIlhaSchema } from '../schemas';
 import { checarReforco } from '../conteudo/reforco';
 import { grade, ilhasBase } from '../conteudo/repositorio';
+import { mesclarPersistido, progressoInicial } from '../estado/loja';
+import { acharLicao, conteudoDaIlha, lerReforcoLocal, licoesFeitas, reforcoDaIlha } from '../estado/seletores';
 
 describe('datas', () => {
   it('soma dias e calcula diferença', () => {
@@ -244,5 +246,64 @@ describe('reforço', () => {
     const res = ReforcoIlhaSchema.safeParse(r);
     expect(res.success).toBe(false);
     expect(JSON.stringify(res.error?.issues)).toContain('tópicos repetidos');
+  });
+});
+
+describe('estado e seletores do reforço', () => {
+  const oficial = ilhasBase[1];
+  const topico = oficial.licoes[0].exercicios[0].topico;
+  const reforcoCom = (geradoEm: string): ReforcoIlha => ({
+    ilha: 1,
+    geradoEm,
+    topicos: [topico],
+    licoes: [{ ...structuredClone(oficial.licoes[0]), id: 'reforco-x', exercicios: oficial.licoes[0].exercicios.map((e, i) => ({ ...structuredClone(e), id: `rx-${i + 1}`, topico })) }],
+  });
+  const fonte = oficial.fontes[0];
+  const sem = { ilhasGeradas: {}, fontesAtualizadas: {} };
+
+  it('conteudoDaIlha sobrepõe as fontes atualizadas sem trocar as lições', () => {
+    const f = { ...fonte, titulo: 'Fonte nova' };
+    const c = conteudoDaIlha(1, { ilhasGeradas: {}, fontesAtualizadas: { 1: { fontes: [f], atualizadoEm: '2026-12-21' } } }, {})!;
+    expect(c.fontes).toEqual([f]);
+    expect(c.licoes).toBe(ilhasBase[1].licoes);
+    expect(conteudoDaIlha(1, sem, {})!.fontes).toBe(ilhasBase[1].fontes);
+  });
+  it('reforcoDaIlha prefere o mais recente por geradoEm', () => {
+    const antigo = reforcoCom('2026-01-01T00:00:00Z');
+    const novo = reforcoCom('2026-06-01T00:00:00Z');
+    expect(reforcoDaIlha(1, { reforcos: { 1: antigo } }, { 1: novo })).toBe(novo);
+    expect(reforcoDaIlha(1, { reforcos: { 1: novo } }, { 1: antigo })).toBe(novo);
+    expect(reforcoDaIlha(1, { reforcos: {} }, {})).toBeUndefined();
+    expect(reforcoDaIlha(1, { reforcos: { 1: antigo } }, {})).toBe(antigo);
+  });
+  it('acharLicao acha lição oficial e de reforço', () => {
+    const p = { ...sem, reforcos: { 1: reforcoCom('2026-01-01T00:00:00Z') } };
+    expect(acharLicao(1, 'reforco-x', p, {}, {})?.id).toBe('reforco-x');
+    expect(acharLicao(1, oficial.licoes[0].id, p, {}, {})).toBe(oficial.licoes[0]);
+    expect(acharLicao(1, 'nao-existe', p, {}, {})).toBeUndefined();
+  });
+  it('licoesFeitas ignora chaves de reforço', () => {
+    const licoes = { [`1:reforco-x`]: { melhorPontuacao: 1, vezes: 1, ultimaEm: '2026-12-21', perfeita: true } };
+    expect(licoesFeitas({ licoes }, oficial)).toBe(0);
+  });
+  it('lerReforcoLocal ignora JSON inválido ou fora do schema, com aviso', () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(lerReforcoLocal('não é json', 'x')).toBeUndefined();
+    expect(lerReforcoLocal('{}', 'y')).toBeUndefined();
+    expect(aviso).toHaveBeenCalledTimes(2);
+    expect(String(aviso.mock.calls[0][0])).toContain('x');
+    expect(String(aviso.mock.calls[1][0])).toContain('y');
+    aviso.mockRestore();
+    const r = reforcoCom('2026-01-01T00:00:00Z');
+    expect(lerReforcoLocal(JSON.stringify(r), 'z')).toEqual(r);
+  });
+  it('mesclarPersistido completa progresso antigo sem reforcos/fontesAtualizadas', () => {
+    const atual = { progresso: progressoInicial(), perfil: null };
+    const { reforcos: _r, fontesAtualizadas: _f, ...antigo } = progressoInicial();
+    const m = mesclarPersistido({ perfil: null, progresso: antigo }, atual) as typeof atual & { progresso: ReturnType<typeof progressoInicial> };
+    expect(m.progresso.reforcos).toEqual({});
+    expect(m.progresso.fontesAtualizadas).toEqual({});
+    expect(m.progresso.xp).toEqual([]);
+    expect((mesclarPersistido(undefined, atual) as typeof atual).progresso).toEqual(atual.progresso);
   });
 });

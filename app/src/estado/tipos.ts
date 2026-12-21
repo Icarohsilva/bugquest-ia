@@ -1,4 +1,4 @@
-import type { Certificado, ConteudoIlha, ResultadoAvaliacao } from '../schemas';
+import type { Certificado, ConteudoIlha, Fonte, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
 
 export type NivelDeclarado = 'iniciante' | 'intermediario' | 'avancado';
 export type ModoIA = 'chave-propria' | 'claude-code' | 'depois';
@@ -118,6 +118,8 @@ export interface Progresso {
   gastosCursos: GastoCurso[];
   gastosTokens: GastoTokens[];
   ilhasGeradas: Record<number, ConteudoIlha>;
+  reforcos: Record<number, ReforcoIlha>;
+  fontesAtualizadas: Record<number, { fontes: Fonte[]; atualizadoEm: string }>;
   fontesConcluidas: string[];
   diario: { data: string; texto: string }[];
   diagnosticos: Record<number, string>;

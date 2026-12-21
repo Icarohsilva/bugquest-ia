@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react
 import { Confete } from '../componentes/Confete';
 import { Mascote } from '../componentes/Mascote';
 import { useJogo } from '../estado/loja';
-import { conteudoDaIlha, useConteudoLocal } from '../estado/seletores';
+import { acharLicao, useConteudoLocal } from '../estado/seletores';
 import type { ItemRevisao } from '../estado/tipos';
 import { ExercicioView, NOME_TIPO, respostaCorretaTexto, respostaPronta } from '../exercicios/Exercicio';
 import { corrigir, type Correcao, type Resposta } from '../jogo/corrigir';
@@ -33,13 +33,14 @@ type Modo = { tipo: 'licao'; ilha: number; licao: string } | { tipo: 'revisao' }
 function useFilaInicial(modo: Modo) {
   const progresso = useJogo((s) => s.progresso);
   const locais = useConteudoLocal((s) => s.ilhas);
+  const locaisReforco = useConteudoLocal((s) => s.reforcos);
   // A fila é montada uma vez, no início da sessão.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => montarFila(modo, progresso, locais), []);
+  return useMemo(() => montarFila(modo, progresso, locais, locaisReforco), []);
 }
 
-function montarFila(modo: Modo, progresso: ReturnType<typeof useJogo.getState>['progresso'], locais: ReturnType<typeof useConteudoLocal.getState>['ilhas']) {
-  const achar = (ilha: number, licaoId: string) => conteudoDaIlha(ilha, progresso, locais)?.licoes.find((l) => l.id === licaoId);
+function montarFila(modo: Modo, progresso: ReturnType<typeof useJogo.getState>['progresso'], locais: ReturnType<typeof useConteudoLocal.getState>['ilhas'], locaisReforco: ReturnType<typeof useConteudoLocal.getState>['reforcos']) {
+  const achar = (ilha: number, licaoId: string) => acharLicao(ilha, licaoId, progresso, locais, locaisReforco);
   if (modo.tipo === 'licao') {
     const licao = achar(modo.ilha, modo.licao);
     return { licao, fila: licao ? licao.exercicios.map((e) => ({ ilha: modo.ilha, licao: licao.id, exercicio: e, tentativa: 1 })) : [] };

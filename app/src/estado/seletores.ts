@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ConteudoIlhaSchema, type ConteudoIlha } from '../schemas';
+import { ConteudoIlhaSchema, ReforcoIlhaSchema, type ConteudoIlha, type Licao, type ReforcoIlha } from '../schemas';
 import { grade, ilhasBase } from '../conteudo/repositorio';
 import { diaLocal } from '../jogo/datas';
 import { pendentes } from '../jogo/revisao';
@@ -7,8 +7,20 @@ import { lerArquivoLocal, listarArquivosLocais } from './armazenamento';
 import type { Progresso } from './tipos';
 
 /** Ilhas geradas no Modo B (arquivos em meu-progresso/ilhas). Não persistido: relido ao abrir. */
-export const useConteudoLocal = create<{ ilhas: Record<number, ConteudoIlha>; carregar: () => Promise<void> }>((set) => ({
+export function lerReforcoLocal(texto: string, arquivo: string): ReforcoIlha | undefined {
+  try {
+    const r = ReforcoIlhaSchema.safeParse(JSON.parse(texto));
+    if (r.success) return r.data;
+    console.warn(`[BugQuest] ${arquivo} não passou no schema e foi ignorado.`, r.error.issues);
+  } catch {
+    console.warn(`[BugQuest] ${arquivo} não é um JSON válido.`);
+  }
+  return undefined;
+}
+
+export const useConteudoLocal = create<{ ilhas: Record<number, ConteudoIlha>; reforcos: Record<number, ReforcoIlha>; carregar: () => Promise<void> }>((set) => ({
   ilhas: {},
+  reforcos: {},
   carregar: async () => {
     const arquivos = (await listarArquivosLocais('ilhas')).filter((a) => /^ilhas\/ilha-\d{2}\/conteudo\.json$/.test(a));
     const ilhas: Record<number, ConteudoIlha> = {};
@@ -23,13 +35,43 @@ export const useConteudoLocal = create<{ ilhas: Record<number, ConteudoIlha>; ca
         console.warn(`[BugQuest] ${a} não é um JSON válido.`);
       }
     }
-    set({ ilhas });
+    const reforcos: Record<number, ReforcoIlha> = {};
+    for (const a of (await listarArquivosLocais('ilhas')).filter((x) => /^ilhas\/ilha-\d{2}\/reforco\.json$/.test(x))) {
+      const texto = await lerArquivoLocal(a);
+      const r = texto ? lerReforcoLocal(texto, a) : undefined;
+      if (r) reforcos[r.ilha] = r;
+    }
+    set({ ilhas, reforcos });
   },
 }));
 
 /** Prioridade: conteúdo da comunidade > gerado no jogo (Modo A) > gerado pelo Claude Code (Modo B). */
-export function conteudoDaIlha(n: number, p: Pick<Progresso, 'ilhasGeradas'>, locais: Record<number, ConteudoIlha>): ConteudoIlha | undefined {
-  return ilhasBase[n] ?? p.ilhasGeradas[n] ?? locais[n];
+export function conteudoDaIlha(n: number, p: Pick<Progresso, 'ilhasGeradas' | 'fontesAtualizadas'>, locais: Record<number, ConteudoIlha>): ConteudoIlha | undefined {
+  const c = ilhasBase[n] ?? p.ilhasGeradas[n] ?? locais[n];
+  const atualizadas = p.fontesAtualizadas?.[n];
+  return c && atualizadas ? { ...c, fontes: atualizadas.fontes } : c;
+}
+
+/** Reforço da ilha: o mais recente (por geradoEm) entre o do navegador e o do Modo B. */
+export function reforcoDaIlha(n: number, p: Pick<Progresso, 'reforcos'>, locaisReforco: Record<number, ReforcoIlha>): ReforcoIlha | undefined {
+  const a = p.reforcos?.[n];
+  const b = locaisReforco[n];
+  if (a && b) return b.geradoEm > a.geradoEm ? b : a;
+  return a ?? b;
+}
+
+/** Acha uma lição no conteúdo oficial/gerado e, depois, no reforço da ilha. */
+export function acharLicao(
+  ilha: number,
+  licaoId: string,
+  p: Pick<Progresso, 'ilhasGeradas' | 'fontesAtualizadas' | 'reforcos'>,
+  locais: Record<number, ConteudoIlha>,
+  locaisReforco: Record<number, ReforcoIlha>,
+): Licao | undefined {
+  return (
+    conteudoDaIlha(ilha, p, locais)?.licoes.find((l) => l.id === licaoId) ??
+    reforcoDaIlha(ilha, p, locaisReforco)?.licoes.find((l) => l.id === licaoId)
+  );
 }
 
 export function ilhasConcluidas(p: Pick<Progresso, 'avaliacoes'>): number[] {

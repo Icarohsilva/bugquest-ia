@@ -5,7 +5,7 @@
  */
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { Certificado, ConteudoIlha, Exercicio, ResultadoAvaliacao } from '../schemas';
+import type { Certificado, ConteudoIlha, Exercicio, Fonte, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
 import { CONQUISTAS, novasConquistas, type Conquista } from '../jogo/conquistas';
 import { diaLocal } from '../jogo/datas';
 import { registrarTentativa } from '../jogo/dominio';
@@ -51,6 +51,8 @@ export const progressoInicial = (): Progresso => ({
   gastosCursos: [],
   gastosTokens: [],
   ilhasGeradas: {},
+  reforcos: {},
+  fontesAtualizadas: {},
   fontesConcluidas: [],
   diario: [],
   diagnosticos: {},
@@ -92,6 +94,8 @@ interface EstadoJogo {
   registrarGastoCurso: (ilha: number, fonte: string, valorBRL: number) => void;
   alternarFonteConcluida: (fonteId: string) => void;
   salvarIlhaGerada: (c: ConteudoIlha) => void;
+  salvarReforco: (r: ReforcoIlha) => void;
+  salvarFontesAtualizadas: (ilha: number, fontes: Fonte[]) => void;
   salvarDiagnostico: (ilha: number, texto: string) => void;
   anotarDiario: (texto: string) => void;
   ganharXP: (xp: number, motivo: string) => void;
@@ -116,6 +120,12 @@ function comConquistas(progresso: Progresso): { progresso: Progresso; novas: Con
   };
 }
 
+/** Completa dados salvos por versões antigas (sem reforcos/fontesAtualizadas) com os valores iniciais. */
+export function mesclarPersistido<T extends { progresso: Progresso }>(persistido: unknown, atual: T): T {
+  const p = (persistido ?? {}) as Partial<T>;
+  return { ...atual, ...p, progresso: { ...progressoInicial(), ...(p.progresso ?? atual.progresso) } };
+}
+
 export const useJogo = create<EstadoJogo>()(
   persist(
     (set, get) => {
@@ -126,7 +136,7 @@ export const useJogo = create<EstadoJogo>()(
         const { perfil, config, progresso } = get();
         if (!perfil) return;
         // Espelho em meu-progresso/ (só funciona com npm run dev). Sem segredos.
-        void salvarArquivoLocal('progresso.json', JSON.stringify({ versao: VERSAO_DADOS, perfil, config, progresso: { ...progresso, ilhasGeradas: {} } }, null, 2));
+        void salvarArquivoLocal('progresso.json', JSON.stringify({ versao: VERSAO_DADOS, perfil, config, progresso: { ...progresso, ilhasGeradas: {}, reforcos: {} } }, null, 2));
       };
 
       return {
@@ -257,6 +267,12 @@ export const useJogo = create<EstadoJogo>()(
           set((s) => ({ progresso: { ...s.progresso, ilhasGeradas: { ...s.progresso.ilhasGeradas, [c.ilha]: c } } }));
           void salvarArquivoLocal(`ilhas/ilha-${String(c.ilha).padStart(2, '0')}/conteudo.json`, JSON.stringify(c, null, 2));
         },
+        salvarReforco: (r) => {
+          set((s) => ({ progresso: { ...s.progresso, reforcos: { ...s.progresso.reforcos, [r.ilha]: r } } }));
+          void salvarArquivoLocal(`ilhas/ilha-${String(r.ilha).padStart(2, '0')}/reforco.json`, JSON.stringify(r, null, 2));
+        },
+        salvarFontesAtualizadas: (ilha, fontes) =>
+          set((s) => ({ progresso: { ...s.progresso, fontesAtualizadas: { ...s.progresso.fontesAtualizadas, [ilha]: { fontes, atualizadoEm: new Date().toISOString() } } } })),
         salvarDiagnostico: (ilha, texto) => set((s) => ({ progresso: { ...s.progresso, diagnosticos: { ...s.progresso.diagnosticos, [ilha]: texto } } })),
         anotarDiario: (texto) =>
           set((s) => {
@@ -274,6 +290,7 @@ export const useJogo = create<EstadoJogo>()(
       name: 'bugquest-ia',
       version: VERSAO_DADOS,
       storage: createJSONStorage(() => armazenamentoLocal),
+      merge: (persistido, atual) => mesclarPersistido(persistido, atual),
       partialize: (s) => ({ versao: s.versao, perfil: s.perfil, config: s.config, segredos: s.segredos, progresso: s.progresso }),
       onRehydrateStorage: () => () => useJogo.setState({ carregado: true }),
     },
