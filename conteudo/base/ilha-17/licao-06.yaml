@@ -1,0 +1,134 @@
+id: versionamento-de-dados
+ilha: 17
+numero: 6
+titulo: "Versionamento de dados de teste"
+resumo: Dados de teste são código - mudam junto, passam por revisão e podem ser reproduzidos.
+duracaoMin: 9
+teoria:
+  - titulo: O que vai para o git
+    texto: >-
+      Versione o gerador, as fábricas, a semente, as massas pequenas (em JSON,
+      CSV ou SQL) e os arquivos de resultado esperado. Massas grandes não
+      cabem bem no git - gere na hora a partir do gerador versionado, ou
+      guarde fora do repositório (com ferramentas como Git LFS ou DVC, ou num
+      armazenamento de artefatos) e registre a versão e um checksum.
+  - titulo: Dados mudam junto com o esquema
+    texto: >-
+      Quando uma migração muda uma tabela, as massas e os seeds precisam
+      mudar no mesmo PR. Uma etapa da CI que cria o banco na versão atual e
+      carrega todos os seeds pega a massa que ficou para trás antes que ela
+      quebre os testes de outra pessoa.
+  - titulo: Diffs que dá para revisar
+    texto: >-
+      Gere arquivos em formato estável - chaves em ordem, uma linha por
+      registro, sem datas de geração que mudam toda vez. Assim o diff mostra
+      só o que mudou de verdade e a revisão do PR consegue avaliar a mudança
+      nos dados.
+  - titulo: Revisão e incidentes
+    texto: >-
+      Dado de teste passa por revisão como código - confira se não entrou
+      dado real nem segredo. Uma varredura de segredos no pre-commit e na CI
+      ajuda. Se um dado real foi commitado, apagar num commit novo não basta,
+      ele continua no histórico. Trate como incidente - avise os responsáveis,
+      limpe o histórico e revogue o que for credencial.
+exercicios:
+  - id: i17-l6-git
+    tipo: classifique
+    topico: versionamento-dados
+    enunciado: O que vai direto para o git num projeto de uma biblioteca fictícia?
+    categorias: ["Vai para o git", "Fica fora do git"]
+    itens:
+      - { texto: "O gerador e as fábricas de dados", categoria: "Vai para o git" }
+      - { texto: "A semente usada na CI", categoria: "Vai para o git" }
+      - { texto: "Um seed JSON com 30 leitoras sintéticas", categoria: "Vai para o git" }
+      - { texto: "Uma massa de 5 GB para teste de carga", categoria: "Fica fora do git" }
+      - { texto: "A chave secreta do mascaramento", categoria: "Fica fora do git" }
+      - { texto: "Um extrato da produção, mesmo mascarado", categoria: "Fica fora do git" }
+    explicacao: Código e massas pequenas sintéticas entram. Volume, segredos e dados derivados de produção ficam fora.
+  - id: i17-l6-esquema
+    tipo: multipla-escolha
+    topico: versionamento-dados
+    enunciado: Uma migração renomeou a coluna "telefone" para "celular" e os seeds não foram atualizados. Como evitar que isso chegue à main?
+    opcoes:
+      - "Pedir para todos lembrarem"
+      - "Ter na CI uma etapa que cria o banco na versão atual e carrega todos os seeds, falhando se algum não encaixar"
+      - "Apagar os seeds"
+      - "Não usar migrações"
+    correta: 1
+    explicacao: A própria pipeline confere que dados e esquema andam juntos.
+  - id: i17-l6-vf-historico
+    tipo: verdadeiro-falso
+    topico: versionamento-dados
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se um arquivo com dados reais foi commitado por engano, basta apagá-lo num novo commit para resolver.
+    resposta: false
+    explicacao: O arquivo continua no histórico. É incidente - limpar o histórico e avisar os responsáveis.
+  - id: i17-l6-ache-bug
+    tipo: ache-o-bug
+    topico: versionamento-dados
+    enunciado: Qual campo deste seed de uma livraria fictícia vai sujar o diff a cada regeneração?
+    formato: codigo
+    linguagem: json
+    linhas:
+      - "{"
+      - '  "versaoGerador": "2.1.0",'
+      - '  "semente": 42,'
+      - '  "geradoEm": "2026-12-21T10:31:07Z",'
+      - '  "clientes": ['
+      - '    { "id": 1, "nome": "Lia Prado", "email": "lia@exemplo.test" }'
+      - "  ]"
+      - "}"
+    linhaComBug: 3
+    explicacao: A data de geração muda toda vez, mesmo sem mudança nos dados. Tire do arquivo ou registre fora dele.
+  - id: i17-l6-grande
+    tipo: multipla-escolha
+    topico: versionamento-dados
+    enunciado: O teste de carga precisa de uma massa de 3 milhões de pedidos fictícios. Como deixá-la reproduzível sem colocá-la no git?
+    opcoes:
+      - "Mandar por e-mail para o time"
+      - "Versionar o gerador e a semente, e gerar na hora (ou guardar fora do git com versão e checksum)"
+      - "Commitar mesmo assim"
+      - "Gerar sem semente a cada execução"
+    correta: 1
+    explicacao: O que precisa ser reproduzível é a receita (gerador e semente), não necessariamente o arquivo.
+  - id: i17-l6-ordene
+    tipo: ordene
+    topico: versionamento-dados
+    enunciado: Ordene a mudança segura de uma massa de teste.
+    itens:
+      - "Alterar o gerador ou o seed no mesmo PR da migração"
+      - "Regenerar a massa em formato estável"
+      - "Rodar a varredura de segredos e a carga dos seeds na CI"
+      - "Revisar o diff dos dados no PR antes do merge"
+    explicacao: Mudança junto com o esquema, formato estável, checagens automáticas e revisão humana.
+  - id: i17-l6-readme
+    tipo: multipla-escolha
+    topico: versionamento-dados
+    enunciado: Qual informação NÃO pode faltar no README de dados de teste?
+    opcoes:
+      - "A cor preferida de quem escreveu"
+      - "Como regenerar a massa (comando, semente e versão do gerador)"
+      - "A senha do banco de produção"
+      - "Uma cópia dos dados reais para comparação"
+    correta: 1
+    explicacao: O README existe para qualquer pessoa reproduzir a massa sem perguntar a ninguém.
+  - id: i17-l6-julgue
+    tipo: julgue-a-ia
+    topico: versionamento-dados
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Um time pediu à IA um plano para versionar os dados de teste de uma clínica fictícia.
+    prompt: "Como versionar nossos dados de teste?"
+    saidaIA:
+      - texto: "Commite também o dump mascarado da produção, assim todo mundo tem dados realistas."
+        temErro: true
+        porque: Mascarado ainda costuma ser pseudonimizado e derivado de pessoas reais. Não vai para o repositório.
+      - texto: "Registre a semente e a versão do gerador junto com a massa."
+        temErro: false
+        porque: Correto, é o que permite reproduzir.
+      - texto: "Ordene as chaves e gere um registro por linha para facilitar a revisão do diff."
+        temErro: false
+        porque: Correto, formato estável deixa o diff legível.
+      - texto: "Guarde a chave do mascaramento no repositório para ninguém perdê-la."
+        temErro: true
+        porque: Com a chave no repositório, quem tem acesso ao código consegue religar os dados. Use um cofre de segredos.
+    explicacao: Receita versionada, formato estável e nada de dados de produção ou segredos no git.

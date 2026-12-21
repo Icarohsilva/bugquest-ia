@@ -1,0 +1,136 @@
+id: lgpd-em-testes
+ilha: 17
+numero: 3
+titulo: "LGPD nos ambientes de teste"
+resumo: Dado pessoal em teste continua sendo dado pessoal.
+duracaoMin: 9
+teoria:
+  - titulo: O que a LGPD protege
+    texto: >-
+      A Lei Geral de Proteção de Dados (Lei 13.709/2018) vale para qualquer
+      tratamento de dados pessoais, inclusive copiar, guardar e usar em
+      testes. Dado pessoal é qualquer informação sobre pessoa identificada ou
+      identificável. Dados sensíveis, como saúde, origem racial, religião,
+      biometria e dados genéticos, pedem cuidado ainda maior. Confira o texto
+      atual da lei no site do Planalto.
+  - titulo: Finalidade e necessidade
+    texto: >-
+      Entre os princípios da lei estão a finalidade (usar o dado só para o
+      propósito informado) e a necessidade (usar o mínimo de dados
+      necessário). Um cliente que deu o CPF para comprar não autorizou que
+      ele circule no notebook do time de testes. Se o teste funciona com
+      dados sintéticos, usar dados reais fere a necessidade.
+  - titulo: Anonimizado ou pseudonimizado
+    texto: >-
+      Dado anonimizado não permite identificar a pessoa por meios razoáveis,
+      e a lei deixa de tratá-lo como dado pessoal. Dado pseudonimizado
+      troca o identificador por outro, mas pode ser religado à pessoa com
+      uma informação guardada à parte (uma chave ou uma tabela de-para) -
+      ele continua sendo dado pessoal. A maior parte do mascaramento usado em
+      testes é pseudonimização.
+    exemplo: >-
+      Trocar o CPF por um código e guardar a tabela código-CPF em outro lugar
+      é pseudonimização. Se a tabela vazar junto, os dados voltam a ser
+      identificáveis.
+  - titulo: Reidentificação
+    texto: >-
+      Tirar o nome não basta. Combinações de dados aparentemente inocentes,
+      como data de nascimento, CEP e sexo, podem apontar para uma única
+      pessoa. Esses campos são chamados de quase-identificadores e precisam
+      de tratamento também.
+exercicios:
+  - id: i17-l3-vale
+    tipo: verdadeiro-falso
+    topico: mascaramento-lgpd
+    enunciado: Verdadeiro ou falso?
+    afirmacao: A LGPD não se aplica a dados pessoais usados só em ambiente de teste, porque não é produção.
+    resposta: false
+    explicacao: Copiar, guardar e usar já são tratamento de dados. O ambiente não muda isso.
+  - id: i17-l3-sensivel
+    tipo: classifique
+    topico: mascaramento-lgpd
+    enunciado: Classifique os dados de uma clínica fictícia.
+    categorias: ["Dado pessoal sensível", "Dado pessoal comum", "Não é dado pessoal"]
+    itens:
+      - { texto: "Diagnóstico de um paciente", categoria: "Dado pessoal sensível" }
+      - { texto: "Impressão digital usada no ponto", categoria: "Dado pessoal sensível" }
+      - { texto: "E-mail de um paciente", categoria: "Dado pessoal comum" }
+      - { texto: "Telefone de um paciente", categoria: "Dado pessoal comum" }
+      - { texto: "Total de consultas da clínica no mês", categoria: "Não é dado pessoal" }
+      - { texto: "Horário de funcionamento da clínica", categoria: "Não é dado pessoal" }
+    explicacao: Saúde e biometria são sensíveis. Números agregados sem ligação com pessoas não são dados pessoais.
+  - id: i17-l3-pseudo
+    tipo: multipla-escolha
+    topico: mascaramento-lgpd
+    enunciado: O time troca cada CPF por um código e guarda a tabela código-CPF numa pasta compartilhada. Como esses dados ficam perante a LGPD?
+    opcoes:
+      - "Anonimizados, livres da lei"
+      - "Pseudonimizados, ainda são dados pessoais, porque a tabela permite religar à pessoa"
+      - "Apagados"
+      - "Sensíveis"
+    correta: 1
+    explicacao: Se existe uma informação que religa o código à pessoa, o dado continua pessoal.
+  - id: i17-l3-quase
+    tipo: multipla-escolha
+    topico: mascaramento-lgpd
+    enunciado: Uma massa tirou nome e CPF, mas manteve data de nascimento, CEP completo e sexo de cada paciente. Qual é o risco?
+    opcoes:
+      - "Nenhum, sem nome não há como identificar"
+      - "Reidentificação - a combinação desses quase-identificadores pode apontar para uma única pessoa"
+      - "O arquivo fica grande demais"
+      - "Os testes ficam lentos"
+    correta: 1
+    explicacao: Quase-identificadores juntos podem identificar. Generalize (ano, CEP parcial) ou gere sintético.
+  - id: i17-l3-principios
+    tipo: classifique
+    topico: mascaramento-lgpd
+    enunciado: Qual princípio cada prática de testes respeita?
+    categorias: ["Necessidade", "Finalidade", "Segurança"]
+    itens:
+      - { texto: "Usar só os campos que o teste realmente precisa", categoria: "Necessidade" }
+      - { texto: "Usar os dados só para o propósito que foi informado à pessoa", categoria: "Finalidade" }
+      - { texto: "Restringir quem acessa o ambiente que guarda dados mascarados", categoria: "Segurança" }
+      - { texto: "Trocar a massa real por sintética quando o teste funciona igual", categoria: "Necessidade" }
+    explicacao: Mínimo necessário, propósito informado e proteção técnica.
+  - id: i17-l3-ache-bug
+    tipo: ache-o-bug
+    topico: mascaramento-lgpd
+    enunciado: Qual passo deste procedimento de uma livraria fictícia fere a LGPD?
+    formato: texto
+    linhas:
+      - "1. Gerar a massa sintética com o gerador versionado"
+      - "2. Para o bug do relatório, copiar 200 clientes reais da produção para o notebook"
+      - "3. Rodar os testes no ambiente de homologação"
+      - "4. Apagar os dados de teste ao final da execução"
+    linhaComBug: 1
+    explicacao: Copiar dados reais para uma máquina pessoal fere necessidade e segurança. Reproduza com dado sintético ou mascarado.
+  - id: i17-l3-julgue
+    tipo: julgue-a-ia
+    topico: mascaramento-lgpd
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Um time perguntou à IA como lidar com dados pessoais nos testes de uma agenda de consultas fictícia.
+    prompt: "Posso usar dados reais nos testes?"
+    saidaIA:
+      - texto: "Se tirar só o nome, os dados viram anônimos e saem da LGPD."
+        temErro: true
+        porque: Outros campos podem identificar. Anonimização exige que a reidentificação não seja possível por meios razoáveis.
+      - texto: "Prefira dados sintéticos sempre que o teste funcionar com eles."
+        temErro: false
+        porque: Correto, atende à necessidade.
+      - texto: "Dados de saúde são sensíveis e pedem cuidado extra."
+        temErro: false
+        porque: Correto.
+      - texto: "Pseudonimizar com uma tabela de-para guardada à parte torna o dado anônimo."
+        temErro: true
+        porque: Com a tabela, o dado pode ser religado. Ele continua pessoal.
+    explicacao: Na dúvida, sintético. Se precisar do real, mascaramento forte e acesso restrito.
+  - id: i17-l3-ordene
+    tipo: ordene
+    topico: mascaramento-lgpd
+    enunciado: Ordene a decisão sobre qual dado usar num teste.
+    itens:
+      - "Perguntar se o teste funciona com dados sintéticos"
+      - "Se não funcionar, justificar por escrito por que precisa da forma dos dados reais"
+      - "Mascarar os campos pessoais e os quase-identificadores antes de sair da produção"
+      - "Restringir o acesso e apagar a massa quando o teste acabar"
+    explicacao: Sintético primeiro. Real só com justificativa, mascaramento e prazo para acabar.

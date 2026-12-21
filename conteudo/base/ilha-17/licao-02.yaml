@@ -1,0 +1,130 @@
+id: geradores-e-sementes
+ilha: 17
+numero: 2
+titulo: "Geradores, sementes e IA"
+resumo: Gere massas grandes que se repetem igualzinho quando você precisa.
+duracaoMin: 9
+teoria:
+  - titulo: Bibliotecas geradoras
+    texto: >-
+      Bibliotecas como a Faker (Python) e a @faker-js/faker (JavaScript) geram
+      nomes, endereços, e-mails e textos com cara de reais. Com o idioma
+      pt_BR, elas geram nomes brasileiros, CEPs e até CPFs com dígitos
+      verificadores válidos que não pertencem a ninguém de propósito. Junte
+      isso às fábricas de dados da Ilha 10 - a fábrica decide a regra, a
+      biblioteca preenche o resto.
+  - titulo: A semente torna o aleatório repetível
+    texto: >-
+      Um gerador pseudoaleatório iniciado com a mesma semente produz sempre a
+      mesma sequência. Fixe a semente nos testes e registre-a no log - quando
+      um teste falhar com um dado estranho, você reproduz exatamente o mesmo
+      dado. Mudar a versão da biblioteca pode mudar os valores, então fixe a
+      versão também.
+    exemplo: >-
+      Em Python - Faker.seed(42) antes de gerar. Em JavaScript - faker.seed(42).
+      Rodou duas vezes, saiu a mesma leitora nas duas.
+  - titulo: IA como geradora de dados
+    texto: >-
+      A IA ajuda a escrever o gerador e a imaginar casos de fronteira, mas os
+      dados que ela devolve precisam de conferência - ela pode inventar CPF
+      com dígito errado, datas impossíveis ou repetir o mesmo padrão. Prefira
+      pedir o código do gerador (que você revisa e roda com semente) a pedir
+      a massa pronta. E nunca cole dados reais no prompt para pedir
+      variações deles.
+exercicios:
+  - id: i17-l2-semente
+    tipo: multipla-escolha
+    topico: dados-sinteticos
+    enunciado: Um teste falhou na CI com um nome gerado aleatoriamente e você não consegue reproduzir. O que faltou?
+    opcoes:
+      - "Mais dados"
+      - "Fixar e registrar a semente do gerador (e a versão da biblioteca)"
+      - "Rodar o teste de novo até passar"
+      - "Trocar a biblioteca"
+    correta: 1
+    explicacao: Com a semente no log, você gera de novo exatamente o mesmo dado.
+  - id: i17-l2-vf-versao
+    tipo: verdadeiro-falso
+    topico: dados-sinteticos
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Com a mesma semente, uma biblioteca geradora sempre dá os mesmos valores, mesmo depois de atualizada para outra versão.
+    resposta: false
+    explicacao: Versões novas podem mudar listas e algoritmos. Fixe a versão junto com a semente.
+  - id: i17-l2-ache-bug
+    tipo: ache-o-bug
+    topico: dados-sinteticos
+    enunciado: Qual linha deste gerador de uma livraria fictícia impede reproduzir a massa?
+    formato: codigo
+    linguagem: python
+    linhas:
+      - "from faker import Faker"
+      - "import random, time"
+      - "fake = Faker('pt_BR')"
+      - "Faker.seed(int(time.time()))"
+      - "clientes = [{'nome': fake.name(), 'email': fake.email()} for _ in range(50)]"
+    linhaComBug: 3
+    explicacao: A semente muda a cada segundo. Use um número fixo, ou leia de uma variável e imprima no log.
+  - id: i17-l2-papeis
+    tipo: classifique
+    topico: dados-sinteticos
+    enunciado: Quem deve decidir cada parte da massa?
+    categorias: ["A fábrica (regra do teste)", "A biblioteca geradora"]
+    itens:
+      - { texto: "A leitora tem 3 empréstimos atrasados", categoria: "A fábrica (regra do teste)" }
+      - { texto: "O nome da leitora", categoria: "A biblioteca geradora" }
+      - { texto: "O e-mail é duplicado de propósito", categoria: "A fábrica (regra do teste)" }
+      - { texto: "O endereço e o CEP", categoria: "A biblioteca geradora" }
+      - { texto: "A data de devolução é anterior à de hoje", categoria: "A fábrica (regra do teste)" }
+    explicacao: O que importa para o cenário fica explícito na fábrica. O resto a biblioteca preenche.
+  - id: i17-l2-ia
+    tipo: multipla-escolha
+    topico: dados-sinteticos
+    enunciado: Qual é o melhor pedido à IA para conseguir uma massa de 10 mil pacientes fictícios?
+    opcoes:
+      - "Colar 100 pacientes reais e pedir variações"
+      - "Pedir que a IA escreva um gerador com semente fixa e regras explícitas, que você revisa e roda"
+      - "Pedir os 10 mil pacientes prontos no chat"
+      - "Pedir dados aleatórios sem regra nenhuma"
+    correta: 1
+    explicacao: Código revisável e repetível vale mais que uma lista que ninguém consegue conferir ou regenerar.
+  - id: i17-l2-julgue
+    tipo: julgue-a-ia
+    topico: dados-sinteticos
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: A IA gerou 5 pacientes fictícios para os testes de uma clínica.
+    prompt: "Gere 5 pacientes fictícios com nome, CPF e data de nascimento."
+    saidaIA:
+      - texto: "Os CPFs gerados são todos válidos, pode usar sem conferir."
+        temErro: true
+        porque: A IA pode errar os dígitos verificadores. Confira com uma função de validação.
+      - texto: "Paciente 3 nasceu em 31/04/1990."
+        temErro: true
+        porque: Abril tem 30 dias. Data impossível no meio dos dados válidos.
+      - texto: "Os nomes são inventados e não identificam ninguém."
+        temErro: false
+        porque: É o esperado de dados fictícios.
+      - texto: "Para os testes de recusa, crie também pacientes com CPF inválido de propósito."
+        temErro: false
+        porque: Correto, os inválidos precisam existir e estar marcados como tal.
+    explicacao: Dado gerado por IA é rascunho. Confira com validação automática antes de usar.
+  - id: i17-l2-ordene
+    tipo: ordene
+    topico: dados-sinteticos
+    enunciado: Ordene a criação de um gerador repetível.
+    itens:
+      - "Fixar a versão da biblioteca geradora"
+      - "Definir a semente (fixa ou lida de uma variável)"
+      - "Gerar os dados aplicando as regras de negócio"
+      - "Validar os dados gerados e registrar a semente no log"
+    explicacao: Versão e semente fixas, regras aplicadas e validação no fim.
+  - id: i17-l2-propriedade
+    tipo: multipla-escolha
+    topico: dados-sinteticos
+    enunciado: Em testes baseados em propriedades (como Hypothesis ou fast-check), a ferramenta gera centenas de entradas. O que ela faz quando encontra uma falha?
+    opcoes:
+      - "Para sem dizer qual entrada falhou"
+      - "Tenta reduzir a entrada ao menor exemplo que ainda falha e informa como reproduzir"
+      - "Apaga o teste"
+      - "Gera mais dados até o teste passar"
+    correta: 1
+    explicacao: Esse encolhimento (shrinking) entrega o caso mínimo, e a semente permite repetir.

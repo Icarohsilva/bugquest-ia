@@ -1,0 +1,156 @@
+id: tecnicas-de-mascaramento
+ilha: 17
+numero: 4
+titulo: "Técnicas de mascaramento"
+resumo: Esconder a pessoa sem quebrar o formato e as relações que o teste precisa.
+duracaoMin: 10
+teoria:
+  - titulo: As técnicas mais usadas
+    texto: >-
+      Substituição troca o valor por outro sintético do mesmo formato.
+      Generalização reduz a precisão (data de nascimento vira ano, CEP vira
+      só o começo). Supressão apaga o campo. Embaralhamento mistura os
+      valores de uma coluna entre as linhas - preserva a distribuição, mas os
+      valores reais continuam lá. Tokenização troca o valor por um código e
+      guarda a tabela de-para num cofre separado.
+  - titulo: Consistência e formato
+    texto: >-
+      O mesmo valor original precisa virar sempre o mesmo valor mascarado,
+      em todas as tabelas e arquivos, senão as relações quebram (o pedido
+      aponta para um cliente que não existe mais). O valor mascarado também
+      precisa passar nas validações do sistema - um CPF mascarado com dígito
+      verificador errado derruba o teste antes de chegar onde interessa.
+    exemplo: >-
+      Uma função determinística com uma chave secreta (como HMAC) transforma
+      o mesmo CPF sempre no mesmo resultado. Desse resultado se monta um CPF
+      sintético com dígitos válidos.
+  - titulo: Hash não é anonimização
+    texto: >-
+      Hash simples, sem chave, de um campo com poucos valores possíveis é
+      revertido por força bruta - basta calcular o hash de todos os CPFs
+      possíveis e comparar. Com uma chave secreta, quem não tem a chave não
+      reverte, mas quem tem consegue religar - continua sendo
+      pseudonimização.
+  - titulo: Teste o mascaramento
+    texto: >-
+      Mascaramento também tem bug. Escreva testes que procuram os valores
+      originais na saída (não pode achar nenhum), conferem as contagens e as
+      relações entre tabelas e validam os formatos. Lembre dos campos de
+      texto livre, como observações e comentários - é ali que nomes e
+      telefones costumam escapar.
+exercicios:
+  - id: i17-l4-tecnicas
+    tipo: classifique
+    topico: mascaramento-lgpd
+    enunciado: Qual técnica foi usada em cada caso de uma clínica fictícia?
+    categorias: ["Substituição", "Generalização", "Supressão", "Embaralhamento"]
+    itens:
+      - { texto: "Nome trocado por um nome sintético", categoria: "Substituição" }
+      - { texto: "Data de nascimento virou só o ano", categoria: "Generalização" }
+      - { texto: "Campo de observações apagado", categoria: "Supressão" }
+      - { texto: "Telefones trocados de lugar entre os pacientes", categoria: "Embaralhamento" }
+      - { texto: "CEP reduzido aos 5 primeiros dígitos", categoria: "Generalização" }
+    explicacao: Cada técnica tem um custo diferente para o teste e para a privacidade.
+  - id: i17-l4-embaralhar
+    tipo: multipla-escolha
+    topico: mascaramento-lgpd
+    enunciado: Qual é o principal problema de só embaralhar os telefones entre os pacientes?
+    opcoes:
+      - "Nenhum"
+      - "Os telefones reais continuam na massa, só que em outra linha"
+      - "O formato do telefone quebra"
+      - "A massa fica maior"
+    correta: 1
+    explicacao: Embaralhar preserva a distribuição, mas não remove os valores reais.
+  - id: i17-l4-hash
+    tipo: multipla-escolha
+    topico: mascaramento-lgpd
+    enunciado: Um time trocou cada CPF pelo seu hash SHA-256, sem chave. Por que isso não protege?
+    opcoes:
+      - "Porque SHA-256 é lento"
+      - "Porque há poucos CPFs possíveis, e quem calcular o hash de todos descobre o original"
+      - "Porque o hash muda a cada execução"
+      - "Porque a LGPD proíbe SHA-256"
+    correta: 1
+    explicacao: Espaço pequeno de valores cai em força bruta. Use chave secreta ou substitua por sintético.
+  - id: i17-l4-consistencia
+    tipo: verdadeiro-falso
+    topico: mascaramento-lgpd
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se o mesmo CPF vira valores mascarados diferentes na tabela de pacientes e na de consultas, as relações entre as tabelas continuam funcionando.
+    resposta: false
+    explicacao: O mascaramento precisa ser determinístico para manter as ligações entre os dados.
+  - id: i17-l4-ache-bug
+    tipo: ache-o-bug
+    topico: mascaramento-lgpd
+    enunciado: Qual campo esta regra de mascaramento de uma agenda fictícia esqueceu de tratar?
+    formato: codigo
+    linguagem: yaml
+    linhas:
+      - "pacientes:"
+      - "  nome: substituir"
+      - "  cpf: substituir_com_digito_valido"
+      - "  nascimento: generalizar_para_ano"
+      - "  observacoes: manter"
+      - "  telefone: substituir"
+    linhaComBug: 4
+    explicacao: Texto livre costuma ter nomes, telefones e diagnósticos. Suprima ou trate o campo.
+  - id: i17-l4-ordene
+    tipo: ordene
+    topico: mascaramento-lgpd
+    enunciado: Ordene a criação de um mascaramento confiável.
+    itens:
+      - "Inventariar os campos pessoais, sensíveis e quase-identificadores"
+      - "Escolher a técnica de cada campo, mantendo formato e consistência"
+      - "Rodar o mascaramento num ambiente protegido"
+      - "Testar que nenhum valor original sobrou e que as relações continuam válidas"
+    explicacao: Inventário, regra, execução protegida e verificação.
+  - id: i17-l4-melhore
+    tipo: melhore-o-prompt
+    topico: mascaramento-lgpd
+    enunciado: Melhore o prompt que pede à IA um script de mascaramento.
+    promptOriginal: "Mascare esses dados de clientes pra mim: (cola a planilha da produção)"
+    criterios:
+      - id: sem-dados-reais
+        descricao: Não envia dados reais, só a estrutura (nomes e tipos dos campos)
+        palavrasChave: ["estrutura", "esquema", "colunas", "campos", "sem dados reais", "sintétic"]
+      - id: tecnica
+        descricao: Diz a técnica desejada para cada campo
+        palavrasChave: ["substitu", "generaliz", "suprim", "técnica"]
+      - id: consistencia
+        descricao: Pede consistência e formato válido
+        palavrasChave: ["consisten", "determin", "formato", "dígito", "válid"]
+      - id: testes
+        descricao: Pede testes que provem que nada original sobrou
+        palavrasChave: ["teste", "verific", "sobrou", "original"]
+    exemploMelhorado: >-
+      Escreva um script Python que mascare um arquivo CSV de uma livraria
+      fictícia. Vou passar só a estrutura, sem dados reais - colunas id,
+      nome, email, cpf, nascimento, observacoes. Técnicas - substituir nome
+      e e-mail por valores sintéticos, substituir o CPF por um CPF sintético
+      com dígito válido, generalizar o nascimento para o ano e suprimir as
+      observações. O resultado deve ser determinístico (o mesmo CPF vira
+      sempre o mesmo valor, usando uma chave lida de variável de ambiente).
+      Inclua testes que provam que nenhum valor original sobrou e que os ids
+      continuam ligados.
+    explicacao: Estrutura em vez de dados reais, regra por campo, consistência e testes.
+  - id: i17-l4-julgue
+    tipo: julgue-a-ia
+    topico: mascaramento-lgpd
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: A IA revisou o plano de mascaramento de uma biblioteca fictícia.
+    prompt: "Revise meu plano de mascaramento."
+    saidaIA:
+      - texto: "Use uma chave secreta guardada fora do repositório para o mascaramento determinístico."
+        temErro: false
+        porque: Correto, a chave não pode vazar junto com os dados.
+      - texto: "Como você usou HMAC com chave, os dados ficaram anônimos e fora da LGPD."
+        temErro: true
+        porque: Quem tem a chave consegue religar. Continua sendo pseudonimização.
+      - texto: "Teste se os e-mails mascarados ainda passam na validação de formato."
+        temErro: false
+        porque: Correto, o formato precisa ser preservado.
+      - texto: "O campo de comentários pode ficar como está, ninguém escreve dados pessoais ali."
+        temErro: true
+        porque: Texto livre é onde dados pessoais mais escapam.
+    explicacao: Chave protegida, formato válido, texto livre tratado e honestidade sobre o que é pseudonimização.

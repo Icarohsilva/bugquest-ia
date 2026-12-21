@@ -1,0 +1,47 @@
+# Ilha 17, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 17
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 17
+  titulo: "Os dados de teste da Loja Bugada"
+  contexto: >-
+    Os testes da Loja Bugada criam dados de jeitos diferentes, alguns dependem
+    da ordem em que rodam e ninguém sabe de onde veio a massa usada nas
+    demonstrações. Sua missão é organizar os dados de teste de {{entidade}},
+    usando como estratégia de isolamento {{estrategia}}.
+  requisitos:
+    - "Use só dados sintéticos. Nenhum dado de pessoa real entra no repositório, nos prompts de IA ou nos relatórios."
+    - "Escreva um gerador de dados sintéticos para {{entidade}} com semente fixa (por exemplo, com a biblioteca Faker em pt_BR). Ele deve gerar dados válidos, casos de fronteira e casos inválidos, separados por tipo, e respeitar as regras da ESPECIFICACAO.md."
+    - "Simule um extrato de produção usando o próprio gerador (marque o arquivo como sintético) e escreva um script de mascaramento que preserve o formato e a consistência (a mesma pessoa vira o mesmo valor mascarado em todos os arquivos)."
+    - "Escreva testes do mascaramento que provam que nenhum valor original sobrou e que as relações entre os dados continuam válidas."
+    - "Aplique a estratégia de isolamento {{estrategia}} e mostre que a suíte passa em ordem aleatória e em paralelo, rodando pelo menos três vezes."
+    - "Versione o gerador, a semente e as massas pequenas no git, com um README que explica como regenerar os dados."
+  restricoes:
+    - "Teste só a sua cópia local da loja (http://localhost:3000 ou a loja criada dentro do teste)."
+    - "Massas grandes não vão para o git: gere na hora ou guarde fora do repositório, registrando a semente e a versão do gerador."
+  entregaveis:
+    - "Um arquivo entrega-ilha-17.md com: o desenho da massa (o que cada tipo de dado testa), a técnica de mascaramento escolhida para cada campo e por quê, a estratégia de isolamento e a evidência das execuções em ordem aleatória."
+    - "Link do PR com o gerador, o script de mascaramento, os testes e o README de dados."
+  criteriosAceite:
+    - "Rodar o gerador duas vezes com a mesma semente produz exatamente os mesmos dados."
+    - "O mascaramento não deixa valores originais e mantém a consistência entre os arquivos."
+    - "Os testes passam em qualquer ordem e em paralelo, sem depender de dados criados por outro teste."
+    - "Qualquer pessoa do time regenera a massa seguindo só o README."
+  variaveis:
+    entidade:
+      - "clientes"
+      - "carrinhos e pedidos"
+      - "produtos e buscas"
+    estrategia:
+      - "uma loja nova por teste (criarApp com um banco novo)"
+      - "uma loja por arquivo de teste, com dados únicos criados pela API em cada teste"
+  perguntasDecisao:
+    - "Qual campo foi mais difícil de mascarar sem quebrar o formato ou as relações?"
+    - "Que caso de fronteira o seu gerador revelou que a massa antiga não cobria?"
+    - "O que você deixaria fora do git, e como garante que o time ainda consegue reproduzir os dados?"
+  rubrica: padrao

@@ -1,0 +1,129 @@
+id: dados-sinteticos
+ilha: 17
+numero: 1
+titulo: "Dados sintéticos"
+resumo: Dados inventados que se comportam como os reais, sem expor ninguém.
+duracaoMin: 8
+teoria:
+  - titulo: O que são dados sintéticos
+    texto: >-
+      Dados sintéticos são criados do zero, por regras ou geradores, e não
+      pertencem a nenhuma pessoa real. Eles imitam a forma dos dados de
+      produção (formatos, tamanhos, combinações) sem carregar a vida de
+      ninguém. Por isso podem circular em ambientes de teste, no repositório
+      e em prompts de IA sem risco de vazamento.
+  - titulo: Representativo, não bonitinho
+    texto: >-
+      Uma massa boa cobre três grupos - dados válidos e comuns (o caminho
+      feliz), dados de fronteira (tamanho máximo, acentos, datas no limite,
+      valores zero) e dados inválidos (para provar que o sistema recusa). Ela
+      também imita a distribuição real - se a maioria dos leitores tem um ou
+      dois empréstimos, a massa não pode ter todos com cinquenta.
+    exemplo: >-
+      Biblioteca fictícia - 80 leitoras com 0 a 3 empréstimos, 5 no limite
+      de empréstimos, 3 com nome de 120 caracteres, 2 com apóstrofo no nome
+      (D'Ávila) e 4 cadastros inválidos para os testes de recusa.
+  - titulo: Coerência entre os dados
+    texto: >-
+      Valores aleatórios soltos produzem dados impossíveis - devolução antes
+      do empréstimo, consulta marcada para um médico que não existe. Um bom
+      gerador respeita as regras de negócio e as relações entre as tabelas,
+      senão os testes falham pelo motivo errado ou passam sem testar nada.
+exercicios:
+  - id: i17-l1-definicao
+    tipo: multipla-escolha
+    topico: dados-sinteticos
+    enunciado: O que caracteriza um dado sintético?
+    opcoes:
+      - "É uma cópia da produção com os nomes trocados"
+      - "É criado do zero por regras ou geradores e não pertence a nenhuma pessoa real"
+      - "É qualquer dado que está no ambiente de teste"
+      - "É um dado criptografado"
+    correta: 1
+    explicacao: Cópia com nomes trocados ainda carrega dados reais. Sintético nasce inventado.
+  - id: i17-l1-grupos
+    tipo: classifique
+    topico: dados-sinteticos
+    enunciado: Classifique cada dado de uma agenda de consultas fictícia.
+    categorias: ["Válido comum", "Fronteira", "Inválido"]
+    itens:
+      - { texto: "Consulta às 14h de uma terça-feira", categoria: "Válido comum" }
+      - { texto: "Consulta no último horário do expediente", categoria: "Fronteira" }
+      - { texto: "Paciente com nome de tamanho máximo", categoria: "Fronteira" }
+      - { texto: "Consulta marcada para 30 de fevereiro", categoria: "Inválido" }
+      - { texto: "Paciente sem telefone, campo obrigatório", categoria: "Inválido" }
+      - { texto: "Paciente chamada Ana Souza", categoria: "Válido comum" }
+    explicacao: Uma massa completa tem os três grupos, cada um com um propósito.
+  - id: i17-l1-distribuicao
+    tipo: multipla-escolha
+    topico: dados-sinteticos
+    enunciado: Na produção de uma livraria fictícia, 90% dos pedidos têm de 1 a 3 itens. A massa de teste tem todos os pedidos com 40 itens. Qual é o problema?
+    opcoes:
+      - "Nenhum, mais itens é sempre melhor"
+      - "A massa não representa o uso real, então os testes de desempenho e de regra medem um cenário que quase não acontece"
+      - "Pedidos com 40 itens são proibidos pela LGPD"
+      - "O problema é só estético"
+    correta: 1
+    explicacao: Fronteira é importante, mas a massa precisa imitar também o caso comum.
+  - id: i17-l1-vf-copia
+    tipo: verdadeiro-falso
+    topico: dados-sinteticos
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Dados sintéticos podem ser colados num prompt de IA sem risco de expor pessoas reais.
+    resposta: true
+    explicacao: Como não pertencem a ninguém, não expõem ninguém. Confira só se não há segredos (senhas, chaves) misturados.
+  - id: i17-l1-ache-bug
+    tipo: ache-o-bug
+    topico: dados-sinteticos
+    enunciado: Qual linha desta massa de empréstimos de uma biblioteca fictícia é incoerente?
+    formato: texto
+    linhas:
+      - "Leitora L1 - empréstimo em 02/05, devolução em 10/05"
+      - "Leitora L2 - empréstimo em 03/05, devolução em 01/05"
+      - "Leitora L3 - empréstimo em 04/05, ainda emprestado"
+      - "Leitora L4 - empréstimo em 05/05, devolução em 05/05"
+    linhaComBug: 1
+    explicacao: Devolução antes do empréstimo é impossível. Devolver no mesmo dia é fronteira, não erro.
+  - id: i17-l1-ordene
+    tipo: ordene
+    topico: dados-sinteticos
+    enunciado: Ordene o desenho de uma massa sintética.
+    itens:
+      - "Listar as regras de negócio e as relações entre os dados"
+      - "Descobrir a distribuição do uso real (sem copiar dados)"
+      - "Definir os casos válidos, de fronteira e inválidos"
+      - "Escrever o gerador e conferir os dados gerados contra as regras"
+    explicacao: Primeiro entender as regras e o uso, depois gerar e conferir.
+  - id: i17-l1-julgue
+    tipo: julgue-a-ia
+    topico: dados-sinteticos
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA uma estratégia de dados para os testes de uma clínica fictícia.
+    prompt: "Como montar a massa de dados de teste da clínica?"
+    saidaIA:
+      - texto: "Inclua pacientes com acentos e apóstrofos no nome."
+        temErro: false
+        porque: Correto, são casos de fronteira comuns.
+      - texto: "Copie a base de produção, é o jeito mais realista."
+        temErro: true
+        porque: Dados de saúde são sensíveis. Copiar a produção expõe pacientes reais.
+      - texto: "Garanta que toda consulta aponte para um médico que existe na massa."
+        temErro: false
+        porque: Correto, respeita as relações entre os dados.
+      - texto: "Use só valores válidos, assim os testes ficam verdes."
+        temErro: true
+        porque: Sem inválidos, ninguém prova que o sistema recusa o que deve recusar.
+    explicacao: Sintético, coerente e com os três grupos de casos.
+  - id: i17-l1-gherkin
+    tipo: complete-gherkin
+    topico: dados-sinteticos
+    enunciado: Monte o cenário que usa um dado de fronteira. Há um distrator.
+    funcionalidade: Cadastro de leitoras
+    cenario: Nome com apóstrofo é aceito
+    passos:
+      - { palavra: Dado, texto: "que estou na tela de cadastro" }
+      - { palavra: Quando, texto: "cadastro a leitora Joana D'Ávila" }
+      - { palavra: Então, texto: "o cadastro é salvo com o nome exatamente como digitei" }
+    distratores:
+      - { palavra: Dado, texto: "que copiei uma leitora real da produção" }
+    explicacao: O dado de fronteira é inventado e o cenário verifica que ele é guardado sem alteração.

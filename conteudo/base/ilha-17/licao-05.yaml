@@ -1,0 +1,139 @@
+id: reset-de-estado
+ilha: 17
+numero: 5
+titulo: "Reset e isolamento de estado"
+resumo: Cada teste começa do mesmo lugar, em qualquer ordem e em paralelo.
+duracaoMin: 9
+teoria:
+  - titulo: O teste que depende do outro
+    texto: >-
+      Quando um teste usa dados deixados por outro, a suíte passa numa ordem
+      e falha em outra, ou falha só quando roda em paralelo. É uma das causas
+      mais comuns de testes instáveis. Para descobrir essas dependências,
+      rode a suíte em ordem aleatória (por exemplo, com a opção de embaralhar
+      do Vitest ou o plugin pytest-randomly).
+  - titulo: Estratégias de reset
+    texto: >-
+      Transação com rollback - o teste roda dentro de uma transação desfeita
+      no fim; é rápido, mas não serve quando o sistema testado usa outra
+      conexão ou outro processo. Limpeza (truncate) entre testes - simples,
+      mas exige ordem certa e cuidado com sequências. Banco novo por teste ou
+      por arquivo - em memória, a partir de um modelo ou num contêiner
+      descartável (como o Testcontainers). Dados únicos por teste - em
+      ambiente compartilhado, cada teste cria os próprios dados com
+      identificadores únicos e não depende de mais nada.
+  - titulo: Prepare antes, não confie no depois
+    texto: >-
+      Se a limpeza fica só no fim do teste, um teste que quebra no meio deixa
+      sujeira para o próximo. Prefira garantir o estado no começo de cada
+      teste (preparar ou criar do zero). A limpeza no fim continua útil, mas
+      não pode ser a única garantia.
+  - titulo: O estado não mora só no banco
+    texto: >-
+      Cache, filas, arquivos gerados, variáveis globais, relógio do sistema,
+      cookies e o armazenamento local do navegador também guardam estado.
+      Uma rota de reset ajuda nos testes de ponta a ponta, mas só pode existir
+      no ambiente de teste e protegida, nunca em produção.
+    exemplo: >-
+      Agenda fictícia - o banco foi limpo, mas o cache ainda devolve o
+      horário que o teste anterior reservou. O teste seguinte acha que a
+      agenda está cheia.
+exercicios:
+  - id: i17-l5-sintoma
+    tipo: multipla-escolha
+    topico: reset-de-estado
+    enunciado: Os testes de uma biblioteca fictícia passam um por um, mas falham quando rodam todos juntos em paralelo. Qual é a causa mais provável?
+    opcoes:
+      - "O computador é lento"
+      - "Os testes compartilham estado (dados, cache ou arquivos) e um interfere no outro"
+      - "Faltam asserções"
+      - "O framework tem bug"
+    correta: 1
+    explicacao: Passar isolado e falhar junto é o sinal clássico de estado compartilhado.
+  - id: i17-l5-estrategias
+    tipo: classifique
+    topico: reset-de-estado
+    enunciado: Qual estratégia de reset combina com cada situação?
+    categorias: ["Transação com rollback", "Banco novo descartável", "Dados únicos por teste"]
+    itens:
+      - { texto: "Teste de repositório que usa a mesma conexão do teste", categoria: "Transação com rollback" }
+      - { texto: "Teste de integração que sobe a aplicação em outro processo", categoria: "Banco novo descartável" }
+      - { texto: "Teste de ponta a ponta num ambiente de homologação compartilhado", categoria: "Dados únicos por teste" }
+      - { texto: "Banco em memória criado no começo de cada arquivo de teste", categoria: "Banco novo descartável" }
+    explicacao: Rollback só funciona na mesma conexão. Em ambiente compartilhado, isole pelos dados.
+  - id: i17-l5-vf-rollback
+    tipo: verdadeiro-falso
+    topico: reset-de-estado
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Envolver o teste numa transação com rollback limpa também os dados gravados pela aplicação rodando em outro processo, via HTTP.
+    resposta: false
+    explicacao: O outro processo usa outra conexão e confirma as próprias transações. O rollback do teste não alcança.
+  - id: i17-l5-ache-bug
+    tipo: ache-o-bug
+    topico: reset-de-estado
+    enunciado: Qual linha destes testes de uma livraria fictícia só passa por causa do teste anterior?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "let banco;"
+      - "beforeAll(() => { banco = criarBancoDeTeste(); });"
+      - "test('cadastra um livro', () => {"
+      - "  cadastrarLivro(banco, { titulo: 'Dom Casmurro' });"
+      - "});"
+      - "test('lista um livro', () => {"
+      - "  expect(listarLivros(banco)).toHaveLength(1);"
+      - "});"
+    linhaComBug: 6
+    explicacao: A listagem conta com o livro cadastrado no teste anterior. Cada teste deve criar o que precisa (ou usar beforeEach com banco novo).
+  - id: i17-l5-antes
+    tipo: multipla-escolha
+    topico: reset-de-estado
+    enunciado: Por que é melhor garantir o estado no começo de cada teste do que confiar só na limpeza no fim?
+    opcoes:
+      - "Porque é mais bonito"
+      - "Porque um teste que quebra no meio pode não chegar à limpeza e deixar sujeira para o próximo"
+      - "Porque a limpeza no fim é proibida"
+      - "Porque não faz diferença"
+    correta: 1
+    explicacao: Preparar no começo torna cada teste independente do que aconteceu antes.
+  - id: i17-l5-estado
+    tipo: classifique
+    topico: reset-de-estado
+    enunciado: Onde pode estar o estado que vazou entre os testes de uma agenda fictícia?
+    categorias: ["Servidor", "Navegador"]
+    itens:
+      - { texto: "Cache de horários disponíveis", categoria: "Servidor" }
+      - { texto: "Fila de lembretes ainda não enviados", categoria: "Servidor" }
+      - { texto: "Cookie de sessão do teste anterior", categoria: "Navegador" }
+      - { texto: "Preferências salvas no armazenamento local", categoria: "Navegador" }
+    explicacao: Banco limpo não basta. Todo lugar que guarda estado precisa de reset.
+  - id: i17-l5-ordene
+    tipo: ordene
+    topico: reset-de-estado
+    enunciado: Ordene o caminho para acabar com a dependência entre testes.
+    itens:
+      - "Rodar a suíte em ordem aleatória para revelar as dependências"
+      - "Achar o estado compartilhado (dados, cache, arquivos, globais)"
+      - "Fazer cada teste preparar ou criar o próprio estado"
+      - "Rodar várias vezes, em ordem aleatória e em paralelo, para confirmar"
+    explicacao: Revelar, achar a causa, isolar e confirmar com repetição.
+  - id: i17-l5-julgue
+    tipo: julgue-a-ia
+    topico: reset-de-estado
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA ideias para isolar os testes de ponta a ponta de uma clínica fictícia.
+    prompt: "Como resetar o estado entre os testes de ponta a ponta?"
+    saidaIA:
+      - texto: "Crie uma rota de reset e deixe-a ativa também em produção, para facilitar."
+        temErro: true
+        porque: Uma rota que apaga dados em produção é um desastre esperando acontecer. Só no ambiente de teste, protegida.
+      - texto: "Limpe cookies e o armazenamento local do navegador entre os testes."
+        temErro: false
+        porque: Correto, o navegador também guarda estado.
+      - texto: "Ordene os testes para que cada um aproveite os dados do anterior e a suíte fique mais rápida."
+        temErro: true
+        porque: Isso cria dependência de ordem e impede rodar em paralelo.
+      - texto: "Em ambiente compartilhado, use identificadores únicos nos dados de cada teste."
+        temErro: false
+        porque: Correto, evita colisão entre execuções.
+    explicacao: Isolamento real, reset só em ambiente de teste e nada de encadear testes.
