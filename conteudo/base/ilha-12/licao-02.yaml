@@ -1,0 +1,129 @@
+id: wcag-na-pratica
+ilha: 12
+numero: 2
+titulo: "WCAG na prática: os critérios mais violados"
+resumo: Texto alternativo, rótulos, contraste, nome acessível e reflow. Onde a maioria dos sites falha.
+duracaoMin: 9
+teoria:
+  - titulo: Texto alternativo e rótulos
+    texto: >-
+      Imagens que informam precisam de texto alternativo que diga o que
+      importa (1.1.1). Imagens decorativas usam alt vazio, para o leitor de
+      tela pular. Campos de formulário precisam de rótulo associado (label
+      com for, ou aria-label quando não houver texto visível), e placeholder
+      não é rótulo (1.3.1, 3.3.2, 4.1.2).
+    exemplo: >-
+      Na capa de um livro fictício, alt="Capa de Dom Casmurro" ajuda. Já
+      alt="imagem123.png" ou alt="foto" não dizem nada.
+  - titulo: Contraste
+    texto: >-
+      Texto normal precisa de contraste de pelo menos 4,5:1 com o fundo, e
+      texto grande (a partir de 18 pt, ou 14 pt em negrito) de 3:1 (1.4.3).
+      Bordas de campos, ícones e o indicador de foco precisam de 3:1 com o
+      que está ao redor (1.4.11). E a cor não pode ser a única forma de
+      passar uma informação (1.4.1).
+  - titulo: Nome, papel, estado e reflow
+    texto: >-
+      Todo controle precisa ter nome, papel e estado expostos (4.1.2): um
+      botão de verdade é anunciado como botão, um item marcado como
+      marcado. Use os elementos nativos (button, a, input) antes de ARIA.
+      E o conteúdo precisa funcionar com zoom de 200% (1.4.4) e em 320 px de
+      largura sem rolagem horizontal (1.4.10).
+exercicios:
+  - id: i12-l2-alt
+    tipo: multipla-escolha
+    topico: wcag-22
+    enunciado: Qual é o melhor texto alternativo para o ícone de lixeira que remove um livro da lista de leitura?
+    opcoes:
+      - "alt=\"lixeira\""
+      - "alt=\"Remover Dom Casmurro da lista\""
+      - "alt=\"\""
+      - "alt=\"ícone.svg\""
+    correta: 1
+    explicacao: O texto alternativo descreve a função, e de preferência o item afetado.
+  - id: i12-l2-decorativa
+    tipo: verdadeiro-falso
+    topico: wcag-22
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Uma imagem puramente decorativa deve ter alt vazio (alt="") para o leitor de tela ignorá-la.
+    resposta: true
+    explicacao: Sem o atributo, alguns leitores anunciam o nome do arquivo. Com alt vazio, ela é pulada.
+  - id: i12-l2-contraste
+    tipo: classifique
+    topico: wcag-22
+    enunciado: Cumpre ou não o contraste mínimo do nível AA?
+    categorias: ["Cumpre", "Não cumpre"]
+    itens:
+      - { texto: "Texto normal com contraste 4,6:1", categoria: "Cumpre" }
+      - { texto: "Texto normal com contraste 3,2:1", categoria: "Não cumpre" }
+      - { texto: "Título grande (24 pt) com contraste 3,5:1", categoria: "Cumpre" }
+      - { texto: "Borda de campo com contraste 1,8:1", categoria: "Não cumpre" }
+    explicacao: 4,5:1 para texto normal, 3:1 para texto grande e componentes.
+  - id: i12-l2-ache-bug
+    tipo: ache-o-bug
+    topico: wcag-22
+    enunciado: Qual linha deste formulário de uma clínica fictícia cria uma barreira para quem usa leitor de tela?
+    formato: codigo
+    linguagem: html
+    linhas:
+      - "<form>"
+      - "  <label for=\"nome\">Nome completo</label>"
+      - "  <input id=\"nome\" autocomplete=\"name\">"
+      - "  <input id=\"telefone\" placeholder=\"Telefone\">"
+      - "  <button type=\"submit\">Agendar</button>"
+      - "</form>"
+    linhaComBug: 3
+    explicacao: O campo de telefone só tem placeholder, que some ao digitar e não é um rótulo confiável. Faltou um label associado.
+  - id: i12-l2-cor
+    tipo: multipla-escolha
+    topico: wcag-22
+    enunciado: O formulário marca os campos com erro só com borda vermelha. Qual é o problema?
+    opcoes:
+      - "Vermelho é feio"
+      - "A cor é a única forma de passar a informação; quem não distingue cores ou usa leitor de tela não percebe o erro"
+      - "Bordas não são permitidas"
+      - "Nenhum"
+    correta: 1
+    explicacao: Acrescente texto de erro associado ao campo e, se quiser, um ícone.
+  - id: i12-l2-nativo
+    tipo: multipla-escolha
+    topico: wcag-22
+    enunciado: Qual opção cria um botão acessível com menos chance de erro?
+    opcoes:
+      - "<div onclick=\"reservar()\">Reservar</div>"
+      - "<button type=\"button\" onclick=\"reservar()\">Reservar</button>"
+      - "<span class=\"botao\">Reservar</span>"
+      - "<img src=\"reservar.png\" onclick=\"reservar()\">"
+    correta: 1
+    explicacao: O button nativo já tem papel, foco e ativação por teclado. A div precisaria de tudo isso à mão.
+  - id: i12-l2-reflow
+    tipo: multipla-escolha
+    topico: wcag-22
+    enunciado: Como verificar o critério de reflow (1.4.10)?
+    opcoes:
+      - "Imprimir a página"
+      - "Ver a página com 320 px de largura (ou zoom de 400% em 1280 px) e conferir que não precisa rolar na horizontal para ler"
+      - "Trocar a fonte"
+      - "Desligar o JavaScript"
+    correta: 1
+    explicacao: Pessoas com baixa visão usam zoom alto; o conteúdo precisa se reorganizar.
+  - id: i12-l2-julgue
+    tipo: julgue-a-ia
+    topico: wcag-22
+    enunciado: Marque o que está ERRADO nas correções que a IA sugeriu.
+    contexto: Você pediu à IA para corrigir a acessibilidade de um cartão de livro numa biblioteca fictícia.
+    prompt: "Deixe este cartão de livro acessível."
+    saidaIA:
+      - texto: "Trocar a div clicável por um button com o texto Reservar."
+        temErro: false
+        porque: Elemento nativo.
+      - texto: "Colocar alt descrevendo a capa."
+        temErro: false
+        porque: Texto alternativo útil.
+      - texto: "Adicionar role=button, aria-label, aria-pressed e tabindex=5 em todos os elementos do cartão, por garantia."
+        temErro: true
+        porque: ARIA em excesso confunde, e tabindex positivo bagunça a ordem do foco.
+      - texto: "Diminuir o contraste do texto para ficar mais elegante."
+        temErro: true
+        porque: Pode ficar abaixo de 4,5:1 e criar barreira para baixa visão.
+    explicacao: HTML nativo primeiro, ARIA só quando necessário e contraste sempre medido.

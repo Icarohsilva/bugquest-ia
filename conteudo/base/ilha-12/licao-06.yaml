@@ -1,0 +1,145 @@
+id: testes-automaticos-a11y
+ilha: 12
+numero: 6
+titulo: "Testes automáticos e relatórios de barreira"
+resumo: Ferramentas pegam parte do problema rápido. O resto exige gente, e um bom relatório.
+duracaoMin: 9
+teoria:
+  - titulo: Ferramentas
+    texto: >-
+      O axe-core é um motor de regras de acessibilidade que roda no navegador
+      e em testes (por exemplo, @axe-core/playwright, usado nos testes do
+      próprio BugQuest.IA). O Lighthouse e a extensão WAVE fazem análises
+      parecidas. Elas pegam rápido problemas como falta de texto alternativo,
+      contraste baixo e campos sem rótulo.
+    exemplo: >-
+      const resultado = await new AxeBuilder({ page }).withTags(['wcag2a',
+      'wcag2aa', 'wcag22aa']).analyze(); expect(resultado.violations).toEqual([]);
+  - titulo: O limite das ferramentas
+    texto: >-
+      A ferramenta sabe que uma imagem tem alt, mas não sabe se o texto
+      descreve a imagem. Sabe que há foco, mas não se a ordem faz sentido.
+      Ela verifica só uma parte dos critérios. Por isso a estratégia combina
+      teste automático na pipeline (para não regredir) com teclado, leitor
+      de tela, zoom e revisão humana.
+  - titulo: Relatório de barreira
+    texto: >-
+      Um bom relatório diz: o critério WCAG (número e nome), o que acontece,
+      quem é afetado e como (por exemplo, quem usa leitor de tela não sabe
+      para que serve o botão), os passos com a tecnologia usada (navegador e
+      leitor, com versões), a evidência (o que foi anunciado, captura) e uma
+      sugestão de correção. Fale da barreira, não da pessoa.
+exercicios:
+  - id: i12-l6-pega
+    tipo: classifique
+    topico: testes-automaticos-a11y
+    enunciado: A ferramenta automática costuma pegar ou precisa de teste manual?
+    categorias: ["Ferramenta pega", "Precisa de teste manual"]
+    itens:
+      - { texto: "Imagem sem o atributo alt", categoria: "Ferramenta pega" }
+      - { texto: "Texto alternativo que não descreve a imagem", categoria: "Precisa de teste manual" }
+      - { texto: "Contraste de texto abaixo de 4,5:1", categoria: "Ferramenta pega" }
+      - { texto: "Ordem de foco sem lógica num formulário", categoria: "Precisa de teste manual" }
+      - { texto: "Campo sem rótulo associado", categoria: "Ferramenta pega" }
+    explicacao: A ferramenta vê a presença; a pessoa avalia o sentido.
+  - id: i12-l6-zero
+    tipo: verdadeiro-falso
+    topico: testes-automaticos-a11y
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Zero violações no axe significa que a página cumpre a WCAG 2.2 AA.
+    resposta: false
+    explicacao: A ferramenta cobre só uma parte dos critérios. Teste manual continua necessário.
+  - id: i12-l6-pipeline
+    tipo: multipla-escolha
+    topico: testes-automaticos-a11y
+    enunciado: Qual é o principal valor do teste automático de acessibilidade na pipeline?
+    opcoes:
+      - "Substituir todos os testes manuais"
+      - "Impedir que problemas detectáveis voltem a cada mudança, de forma rápida e barata"
+      - "Gerar o parecer jurídico"
+      - "Deixar o site mais bonito"
+    correta: 1
+    explicacao: É uma rede de segurança contra regressão.
+  - id: i12-l6-ache-bug
+    tipo: ache-o-bug
+    topico: testes-automaticos-a11y
+    enunciado: Qual linha deste teste esconde as violações em vez de verificá-las?
+    formato: codigo
+    linguagem: typescript
+    linhas:
+      - "test('cadastro acessível', async ({ page }) => {"
+      - "  await page.goto('/cadastro');"
+      - "  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();"
+      - "  console.log(r.violations.length);"
+      - "  expect(true).toBe(true);"
+      - "});"
+    linhaComBug: 4
+    explicacao: O teste sempre passa. Deveria exigir que r.violations esteja vazio, ou marcar as barreiras conhecidas como falha esperada.
+  - id: i12-l6-relatorio
+    tipo: ordene
+    topico: testes-automaticos-a11y
+    enunciado: Ordene as partes de um relatório de barreira.
+    itens:
+      - "Título curto com o problema e o local"
+      - "Critério WCAG (número e nome)"
+      - "Quem é afetado e como"
+      - "Passos, com navegador e tecnologia assistiva usados"
+      - "Evidência e sugestão de correção"
+    explicacao: Do resumo ao detalhe, sempre com impacto e evidência.
+  - id: i12-l6-impacto
+    tipo: multipla-escolha
+    topico: testes-automaticos-a11y
+    enunciado: Qual descrição de impacto é melhor?
+    opcoes:
+      - "Acessibilidade ruim."
+      - "Quem usa leitor de tela ouve apenas \"botão\" no ícone de remover, sem saber o que ele faz, e pode apagar o item errado."
+      - "Os cegos não conseguem usar."
+      - "Viola a lei."
+    correta: 1
+    explicacao: Concreta, focada na barreira e no efeito, com linguagem respeitosa.
+  - id: i12-l6-melhore
+    tipo: melhore-o-prompt
+    topico: testes-automaticos-a11y
+    enunciado: Melhore o prompt que pede à IA um relatório de barreira de acessibilidade.
+    promptOriginal: "Escreva um bug de acessibilidade para o botão."
+    criterios:
+      - id: criterio
+        descricao: Pede o critério WCAG com número e nome
+        palavrasChave: ["critério", "wcag", "2.2"]
+      - id: impacto
+        descricao: Pede quem é afetado e como
+        palavrasChave: ["afetad", "impacto", "quem"]
+      - id: evidencia
+        descricao: Informa o que foi observado e com qual tecnologia
+        palavrasChave: ["leitor", "nvda", "voiceover", "talkback", "anunci", "observ"]
+      - id: correcao
+        descricao: Pede uma sugestão de correção
+        palavrasChave: ["corre", "sugest", "solução"]
+    exemploMelhorado: >-
+      Escreva um relatório de barreira de acessibilidade em português. Fatos
+      observados: no NVDA com Firefox, o ícone de lixeira da lista de leitura
+      é anunciado só como "botão", sem nome. Inclua: título curto, critério
+      WCAG 2.2 com número e nome, quem é afetado e como, passos para
+      reproduzir com a tecnologia usada, evidência e sugestão de correção no
+      HTML. Use linguagem respeitosa e não invente fatos que não estão aqui.
+    explicacao: Fatos observados, critério, impacto e correção tornam o relatório útil e verificável.
+  - id: i12-l6-julgue
+    tipo: julgue-a-ia
+    topico: testes-automaticos-a11y
+    enunciado: Marque o que está ERRADO no relatório gerado pela IA.
+    contexto: Você deu à IA suas anotações de teste de um site de clínica fictício e pediu o relatório.
+    prompt: "Transforme minhas anotações num relatório de barreira."
+    saidaIA:
+      - texto: "Critério: 4.1.2 Nome, papel e valor."
+        temErro: false
+        porque: Critério adequado para controle sem nome.
+      - texto: "Impacto: quem usa leitor de tela não sabe que o botão agenda a consulta."
+        temErro: false
+        porque: Impacto concreto.
+      - texto: "Também foi verificado com JAWS, VoiceOver e TalkBack, com o mesmo resultado."
+        temErro: true
+        porque: As anotações não falam desses testes. A IA inventou evidência.
+      - texto: "Título: site inútil para deficientes."
+        temErro: true
+        porque: Linguagem pejorativa e vaga. Descreva a barreira e o local.
+    explicacao: Revise o relatório da IA. Nada de evidência inventada nem linguagem desrespeitosa.

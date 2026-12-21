@@ -1,0 +1,115 @@
+id: wcag-22
+ilha: 12
+numero: 1
+titulo: "WCAG 2.2: princípios e níveis"
+resumo: O padrão internacional de acessibilidade na web, organizado em quatro princípios.
+duracaoMin: 9
+teoria:
+  - titulo: O que é a WCAG
+    texto: >-
+      As Diretrizes de Acessibilidade para Conteúdo Web (WCAG) são publicadas
+      pelo W3C. A versão 2.2 é de 2023. Elas têm critérios de sucesso
+      testáveis, organizados em quatro princípios: Perceptível, Operável,
+      Compreensível e Robusto (POUR). Cada critério tem um nível: A (mínimo),
+      AA (o alvo usual de leis e contratos) e AAA (o mais exigente).
+  - titulo: Os quatro princípios
+    texto: >-
+      Perceptível: a informação chega por mais de um sentido (texto
+      alternativo, legendas, contraste). Operável: dá para usar com teclado,
+      sem pressa e sem armadilhas. Compreensível: textos claros, comportamento
+      previsível, ajuda com erros. Robusto: o código funciona com tecnologias
+      assistivas, com nome, papel e estado corretos.
+  - titulo: O que mudou na 2.2
+    texto: >-
+      A 2.2 manteve quase tudo da 2.1 e acrescentou critérios. No nível AA:
+      foco não encoberto (2.4.11), alternativa a movimentos de arrastar
+      (2.5.7), tamanho mínimo do alvo de 24 por 24 pixels CSS (2.5.8) e
+      autenticação acessível (3.3.8). No nível A: ajuda consistente (3.2.6) e
+      não pedir de novo o que já foi informado (3.3.7). O critério 4.1.1
+      (análise sintática) ficou obsoleto.
+exercicios:
+  - id: i12-l1-pour
+    tipo: classifique
+    topico: wcag-22
+    enunciado: A qual princípio cada barreira se liga mais?
+    categorias: ["Perceptível", "Operável", "Compreensível", "Robusto"]
+    itens:
+      - { texto: "Foto de livro sem texto alternativo", categoria: "Perceptível" }
+      - { texto: "Menu que só abre com o mouse", categoria: "Operável" }
+      - { texto: "Mensagem de erro que só diz 'inválido'", categoria: "Compreensível" }
+      - { texto: "Botão feito de div, sem papel nem nome para o leitor de tela", categoria: "Robusto" }
+    explicacao: Cada princípio cobre uma forma diferente de a pessoa ficar de fora.
+  - id: i12-l1-nivel
+    tipo: multipla-escolha
+    topico: wcag-22
+    enunciado: Qual nível da WCAG costuma ser exigido por leis e contratos?
+    opcoes: ["Nível A", "Nível AA", "Nível AAA", "Nenhum"]
+    correta: 1
+    explicacao: AA é o alvo usual. Ele inclui todos os critérios de nível A.
+  - id: i12-l1-novos
+    tipo: multipla-escolha
+    topico: wcag-22
+    enunciado: Qual destes critérios foi acrescentado no nível AA da WCAG 2.2?
+    opcoes:
+      - "Conteúdo não textual (1.1.1)"
+      - "Tamanho mínimo do alvo, 24 por 24 pixels CSS (2.5.8)"
+      - "Contraste mínimo (1.4.3)"
+      - "Teclado (2.1.1)"
+    correta: 1
+    explicacao: Os outros já existiam em versões anteriores.
+  - id: i12-l1-aa-inclui
+    tipo: verdadeiro-falso
+    topico: wcag-22
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um site que cumpre o nível AA precisa cumprir também todos os critérios de nível A.
+    resposta: true
+    explicacao: Os níveis se acumulam. AA é A mais os critérios AA.
+  - id: i12-l1-ache-bug
+    tipo: ache-o-bug
+    topico: wcag-22
+    enunciado: Qual afirmação deste resumo de um time fictício está errada?
+    formato: texto
+    linhas:
+      - "A WCAG é publicada pelo W3C."
+      - "Os princípios são Perceptível, Operável, Compreensível e Robusto."
+      - "O nível AAA é o mínimo exigido por quase todas as leis."
+      - "A versão 2.2 acrescentou critérios como o tamanho mínimo do alvo."
+    linhaComBug: 2
+    explicacao: AAA é o nível mais exigente e raramente é obrigatório. O alvo usual é AA.
+  - id: i12-l1-autenticacao
+    tipo: multipla-escolha
+    topico: wcag-22
+    enunciado: O critério 3.3.8 (autenticação acessível) da WCAG 2.2 trata de qual problema?
+    opcoes:
+      - "Senhas curtas demais"
+      - "Login que exige um teste cognitivo, como resolver um quebra-cabeça ou decorar e redigitar, sem alternativa"
+      - "Falta de HTTPS"
+      - "Cor do botão Entrar"
+    correta: 1
+    explicacao: A pessoa precisa conseguir entrar sem um teste cognitivo, por exemplo colando a senha ou usando um gerenciador.
+  - id: i12-l1-ordene
+    tipo: ordene
+    topico: wcag-22
+    enunciado: Ordene os níveis do menos ao mais exigente.
+    itens: ["Nível A", "Nível AA", "Nível AAA"]
+    explicacao: Cada nível inclui o anterior.
+  - id: i12-l1-julgue
+    tipo: julgue-a-ia
+    topico: wcag-22
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA um resumo da WCAG 2.2 para o time de uma biblioteca fictícia.
+    prompt: "Resuma a WCAG 2.2 para o meu time."
+    saidaIA:
+      - texto: "A WCAG 2.2 é do W3C e se organiza em quatro princípios."
+        temErro: false
+        porque: Correto.
+      - texto: "O nível AA é o alvo usual de leis e contratos."
+        temErro: false
+        porque: Correto.
+      - texto: "Acessibilidade só importa para pessoas cegas, então basta testar com leitor de tela."
+        temErro: true
+        porque: Inclui deficiências motoras, auditivas, cognitivas, baixa visão e mais.
+      - texto: "Se o axe não acusar nada, o site está em conformidade com a WCAG."
+        temErro: true
+        porque: Ferramentas automáticas verificam só uma parte dos critérios.
+    explicacao: A WCAG cobre muitas formas de deficiência e exige testes manuais.

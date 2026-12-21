@@ -1,0 +1,127 @@
+id: legislacao-acessibilidade
+ilha: 12
+numero: 3
+titulo: "LBI e legislação europeia"
+resumo: Acessibilidade digital também é obrigação legal, no Brasil e na Europa.
+duracaoMin: 8
+teoria:
+  - titulo: Brasil
+    texto: >-
+      A Lei Brasileira de Inclusão da Pessoa com Deficiência (Lei nº
+      13.146/2015, a LBI) diz, no artigo 63, que é obrigatória a
+      acessibilidade nos sítios da internet mantidos por empresas com sede
+      ou representação comercial no país ou por órgãos de governo, seguindo
+      as melhores práticas e diretrizes de acessibilidade adotadas
+      internacionalmente. Para sites do governo federal existe também o
+      eMAG, o Modelo de Acessibilidade em Governo Eletrônico.
+  - titulo: União Europeia
+    texto: >-
+      A Diretiva (UE) 2016/2102 trata dos sites e aplicativos do setor
+      público. O Ato Europeu de Acessibilidade (European Accessibility Act,
+      Diretiva (UE) 2019/882) alcança produtos e serviços do setor privado,
+      como comércio eletrônico, bancos, livros digitais e transporte, e
+      passou a ser aplicado em 28 de junho de 2025, com exceções para
+      microempresas que prestam serviços. A norma técnica de referência é a
+      EN 301 549, que incorpora os critérios da WCAG.
+  - titulo: O que isso muda para quem testa
+    texto: >-
+      Acessibilidade entra nos critérios de aceite, no planejamento e na
+      definição de pronto, não como "melhoria futura". Uma barreira grave
+      num fluxo de compra pode ser um problema legal, além de excluir
+      clientes. Quem testa traz o critério, a evidência e o impacto para a
+      decisão do time; a interpretação jurídica fica com quem é da área.
+exercicios:
+  - id: i12-l3-lbi
+    tipo: multipla-escolha
+    topico: legislacao-acessibilidade
+    enunciado: Qual lei brasileira torna obrigatória a acessibilidade nos sites de empresas com sede ou representação no país?
+    opcoes:
+      - "A LGPD (Lei nº 13.709/2018)"
+      - "A Lei Brasileira de Inclusão (Lei nº 13.146/2015), no artigo 63"
+      - "O Código Civil"
+      - "Nenhuma lei trata disso"
+    correta: 1
+    explicacao: A LBI trata da acessibilidade digital no artigo 63.
+  - id: i12-l3-europa
+    tipo: classifique
+    topico: legislacao-acessibilidade
+    enunciado: Qual norma europeia alcança cada caso?
+    categorias: ["Diretiva 2016/2102 (setor público)", "Ato Europeu de Acessibilidade (setor privado)"]
+    itens:
+      - { texto: "Site de uma prefeitura de um país da UE", categoria: "Diretiva 2016/2102 (setor público)" }
+      - { texto: "Loja on-line que vende para consumidores na UE", categoria: "Ato Europeu de Acessibilidade (setor privado)" }
+      - { texto: "Aplicativo de banco para clientes na UE", categoria: "Ato Europeu de Acessibilidade (setor privado)" }
+      - { texto: "Portal de um ministério de um país da UE", categoria: "Diretiva 2016/2102 (setor público)" }
+    explicacao: O setor público tem a diretiva de 2016; produtos e serviços privados, o Ato de 2019.
+  - id: i12-l3-data
+    tipo: multipla-escolha
+    topico: legislacao-acessibilidade
+    enunciado: Desde quando o Ato Europeu de Acessibilidade passou a ser aplicado?
+    opcoes:
+      - "Desde 2008"
+      - "Desde 28 de junho de 2025"
+      - "Só a partir de 2035"
+      - "Ainda não tem data"
+    correta: 1
+    explicacao: A diretiva é de 2019 e passou a ser aplicada em 28 de junho de 2025.
+  - id: i12-l3-en
+    tipo: verdadeiro-falso
+    topico: legislacao-acessibilidade
+    enunciado: Verdadeiro ou falso?
+    afirmacao: A norma europeia EN 301 549 incorpora os critérios da WCAG para conteúdo web.
+    resposta: true
+    explicacao: Por isso a WCAG continua sendo a base prática dos testes.
+  - id: i12-l3-papel
+    tipo: multipla-escolha
+    topico: legislacao-acessibilidade
+    enunciado: Você encontrou uma barreira grave no pagamento. Qual é o papel de quem testa?
+    opcoes:
+      - "Dar o parecer jurídico sobre multas"
+      - "Reportar a barreira com critério WCAG, evidência e impacto, e levar o risco ao time, deixando a análise jurídica para quem é da área"
+      - "Ignorar, porque é assunto jurídico"
+      - "Corrigir em produção sem avisar"
+    correta: 1
+    explicacao: Quem testa traz os fatos e o impacto; a interpretação legal é de especialistas.
+  - id: i12-l3-emag
+    tipo: multipla-escolha
+    topico: legislacao-acessibilidade
+    enunciado: O que é o eMAG?
+    opcoes:
+      - "Uma revista de tecnologia"
+      - "O Modelo de Acessibilidade em Governo Eletrônico, referência para sites do governo federal"
+      - "Um leitor de tela"
+      - "Uma lei europeia"
+    correta: 1
+    explicacao: É a referência de acessibilidade para o governo brasileiro.
+  - id: i12-l3-ache-bug
+    tipo: ache-o-bug
+    topico: legislacao-acessibilidade
+    enunciado: Qual linha deste plano de um time fictício contradiz o que você aprendeu?
+    formato: texto
+    linhas:
+      - "Critério de aceite: fluxos novos seguem a WCAG 2.2 nível AA."
+      - "Toda história passa por teclado e leitor de tela antes de ser dada como pronta."
+      - "Acessibilidade é opcional para empresas privadas no Brasil, então fica para depois."
+      - "Barreiras graves bloqueiam a entrega da versão."
+    linhaComBug: 2
+    explicacao: A LBI alcança sites de empresas com sede ou representação no país.
+  - id: i12-l3-julgue
+    tipo: julgue-a-ia
+    topico: legislacao-acessibilidade
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você perguntou à IA sobre obrigações de acessibilidade de uma livraria on-line fictícia que vai vender no Brasil e em Portugal.
+    prompt: "Quais leis de acessibilidade se aplicam à minha loja on-line?"
+    saidaIA:
+      - texto: "No Brasil, a LBI trata da acessibilidade de sites no artigo 63."
+        temErro: false
+        porque: Correto.
+      - texto: "Na União Europeia, o Ato Europeu de Acessibilidade alcança o comércio eletrônico."
+        temErro: false
+        porque: Correto.
+      - texto: "Nenhuma dessas leis se aplica a lojas pequenas, de forma alguma."
+        temErro: true
+        porque: Afirmação ampla demais. Há exceções específicas (como para microempresas de serviços na UE), que precisam ser verificadas caso a caso.
+      - texto: "Basta publicar uma declaração de acessibilidade, sem precisar corrigir nada."
+        temErro: true
+        porque: A declaração não substitui a acessibilidade de fato.
+    explicacao: Desconfie de respostas absolutas sobre lei. Confira nas fontes oficiais e com especialistas.

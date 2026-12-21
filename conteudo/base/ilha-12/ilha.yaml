@@ -1,0 +1,48 @@
+# Ilha 12, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 12
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 12
+  titulo: "Auditoria de acessibilidade da Loja Bugada"
+  contexto: >-
+    A RN20 da especificação diz que a Loja Bugada segue a WCAG 2.1 nível AA.
+    O time quer saber se isso é verdade antes de vender também para a
+    Europa. Você vai auditar a área "{{area}}" usando {{leitor}}.
+  requisitos:
+    - "No repositório das Ilhas 6 a 11, adicione testes automáticos com axe (por exemplo, @axe-core/playwright) para a área \"{{area}}\" e registre o que a ferramenta encontrou."
+    - "Faça o fluxo da área só com o teclado (Tab, Shift+Tab, Enter, Espaço, Esc) e anote: ordem do foco, foco visível, armadilhas de teclado e o que não dá para alcançar."
+    - "Percorra a mesma área com {{leitor}} e anote o que é anunciado em cada controle (nome, papel, estado) e o que fica confuso ou mudo."
+    - "Confira contraste de textos e controles, zoom de 200% e largura de 320 px."
+    - "Para cada barreira, escreva um relatório com: critério WCAG (número e nome), o que acontece, quem é afetado e como, passos para reproduzir, evidência e sugestão de correção."
+    - "Compare o resultado com a RN20 e liste também o que a WCAG 2.2 AA acrescentaria (por exemplo, tamanho mínimo de alvo e foco não encoberto)."
+  restricoes:
+    - "Não use só a ferramenta automática: pelo menos metade das barreiras relatadas precisa vir dos testes manuais."
+    - "Escreva os relatórios com respeito, focando na barreira e no impacto, sem rótulos pejorativos sobre pessoas com deficiência."
+  entregaveis:
+    - "Um arquivo entrega-ilha-12.md com: resultado do axe, roteiro do teclado, roteiro do leitor de tela, verificações de contraste e zoom, os relatórios de barreira e a comparação com a RN20 e a WCAG 2.2."
+    - "Os testes automáticos de acessibilidade rodando na pipeline (com falha esperada para as barreiras conhecidas)."
+  criteriosAceite:
+    - "Cada barreira cita o critério WCAG certo e descreve o impacto para pessoas reais."
+    - "Há barreiras encontradas pelo teclado e pelo leitor de tela, não só pela ferramenta."
+    - "As sugestões de correção são concretas (o que mudar no HTML, no CSS ou no texto)."
+    - "O relatório deixa claro o que a ferramenta automática não consegue verificar."
+  variaveis:
+    area:
+      - "vitrine, busca e filtros"
+      - "carrinho, cupom e frete"
+      - "cadastro de cliente"
+      - "conversa com a Bia"
+    leitor:
+      - "o NVDA no Windows"
+      - "o VoiceOver no Mac ou no iPhone"
+      - "o TalkBack no Android"
+  perguntasDecisao:
+    - "Qual barreira você corrigiria primeiro e por quê?"
+    - "O que o leitor de tela mostrou que o axe não mostrou?"
+    - "A loja estaria pronta para vender na Europa? O que faltaria?"
+  rubrica: padrao

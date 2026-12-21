@@ -1,0 +1,127 @@
+id: navegacao-teclado
+ilha: 12
+numero: 4
+titulo: "Navegação por teclado e foco"
+resumo: Muita gente não usa mouse. Tudo precisa funcionar com Tab, Enter, Espaço e Esc.
+duracaoMin: 9
+teoria:
+  - titulo: O teste do teclado
+    texto: >-
+      Guarde o mouse e percorra o fluxo. Tab avança, Shift+Tab volta, Enter
+      ativa links e botões, Espaço ativa botões e marca caixas, as setas
+      movem dentro de grupos (rádios, menus, abas) e Esc fecha diálogos.
+      Tudo o que se faz com o mouse precisa ser possível pelo teclado (2.1.1),
+      sem ficar preso em nenhum lugar (2.1.2).
+  - titulo: Foco visível e ordem
+    texto: >-
+      O foco precisa ser visível (2.4.7) e não pode ficar escondido atrás de
+      um cabeçalho fixo ou de um aviso de cookies (2.4.11, novo na 2.2). A
+      ordem do foco deve seguir a lógica da página (2.4.3). Evite tabindex
+      positivo, que cria uma ordem própria difícil de manter. Um link "Pular
+      para o conteúdo" no início ajuda quem navega por teclado (2.4.1).
+  - titulo: Diálogos e conteúdo dinâmico
+    texto: >-
+      Ao abrir um diálogo, o foco vai para dentro dele e fica preso ali até
+      fechar; ao fechar, volta para o elemento que o abriu. Quando um item é
+      removido ou a página muda sem recarregar, o foco precisa ir para um
+      lugar que faça sentido, e não sumir para o topo.
+    exemplo: >-
+      Ao fechar o diálogo de "Confirmar reserva" numa biblioteca fictícia, o
+      foco volta para o botão Reservar do livro, e não para o início da
+      página.
+exercicios:
+  - id: i12-l4-teclas
+    tipo: classifique
+    topico: navegacao-teclado
+    enunciado: Qual tecla se espera usar em cada ação?
+    categorias: ["Tab", "Enter", "Esc", "Setas"]
+    itens:
+      - { texto: "Ir para o próximo campo", categoria: "Tab" }
+      - { texto: "Seguir um link", categoria: "Enter" }
+      - { texto: "Fechar um diálogo", categoria: "Esc" }
+      - { texto: "Escolher outra opção num grupo de rádios", categoria: "Setas" }
+    explicacao: Seguir as convenções do teclado torna a interface previsível.
+  - id: i12-l4-armadilha
+    tipo: multipla-escolha
+    topico: navegacao-teclado
+    enunciado: Ao entrar num mapa incorporado com Tab, não dá mais para sair dele com o teclado. Qual critério é violado?
+    opcoes:
+      - "Contraste mínimo (1.4.3)"
+      - "Sem armadilha de teclado (2.1.2)"
+      - "Idioma da página (3.1.1)"
+      - "Legendas (1.2.2)"
+    correta: 1
+    explicacao: A pessoa fica presa e não consegue seguir.
+  - id: i12-l4-tabindex
+    tipo: verdadeiro-falso
+    topico: navegacao-teclado
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Usar tabindex com valores positivos (1, 2, 3...) é a melhor forma de organizar a ordem do foco.
+    resposta: false
+    explicacao: A ordem do código deve ser a ordem lógica. tabindex positivo cria uma sequência paralela frágil.
+  - id: i12-l4-ache-bug
+    tipo: ache-o-bug
+    topico: navegacao-teclado
+    enunciado: Qual linha deste CSS de uma agenda fictícia cria uma barreira para quem usa teclado?
+    formato: codigo
+    linguagem: css
+    linhas:
+      - ".botao { padding: 12px 16px; border-radius: 8px; }"
+      - ".botao:hover { background: #0b5394; color: #fff; }"
+      - "*:focus { outline: none; }"
+      - ".campo { border: 2px solid #555; }"
+    linhaComBug: 2
+    explicacao: Remove o indicador de foco de tudo, e ninguém sabe onde está. Se quiser mudar o estilo, use :focus-visible com um contorno visível.
+  - id: i12-l4-dialogo
+    tipo: ordene
+    topico: navegacao-teclado
+    enunciado: Ordene o comportamento esperado do foco num diálogo.
+    itens:
+      - "A pessoa ativa o botão que abre o diálogo"
+      - "O foco vai para dentro do diálogo"
+      - "Tab circula só entre os elementos do diálogo"
+      - "Esc fecha o diálogo"
+      - "O foco volta para o botão que o abriu"
+    explicacao: Entrar, ficar, sair e voltar para onde estava.
+  - id: i12-l4-obscurecido
+    tipo: multipla-escolha
+    topico: navegacao-teclado
+    enunciado: Ao navegar com Tab, o campo focado fica atrás do aviso de cookies fixo no rodapé. Qual critério da WCAG 2.2 trata disso?
+    opcoes:
+      - "Foco não encoberto (2.4.11)"
+      - "Texto alternativo (1.1.1)"
+      - "Legendas (1.2.2)"
+      - "Idioma das partes (3.1.2)"
+    correta: 0
+    explicacao: O elemento com foco não pode ficar totalmente escondido por outro conteúdo.
+  - id: i12-l4-pular
+    tipo: multipla-escolha
+    topico: navegacao-teclado
+    enunciado: Para que serve o link "Pular para o conteúdo" no início da página?
+    opcoes:
+      - "Para enfeitar"
+      - "Para quem usa teclado ou leitor de tela não precisar passar por todo o menu em cada página"
+      - "Para melhorar o SEO"
+      - "Para esconder o menu"
+    correta: 1
+    explicacao: Um mecanismo para pular blocos repetidos (2.4.1).
+  - id: i12-l4-julgue
+    tipo: julgue-a-ia
+    topico: navegacao-teclado
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: Você pediu à IA um roteiro de teste de teclado para o site de uma clínica fictícia.
+    prompt: "Monte um roteiro de teste de navegação por teclado."
+    saidaIA:
+      - texto: "Percorra o agendamento só com Tab, Shift+Tab, Enter, Espaço e Esc."
+        temErro: false
+        porque: Correto.
+      - texto: "Confira em cada passo se o foco está visível e na ordem lógica."
+        temErro: false
+        porque: Correto.
+      - texto: "Se funciona com o mouse, funciona com o teclado; pode pular os botões customizados."
+        temErro: true
+        porque: Componentes customizados são justamente os que mais falham no teclado.
+      - texto: "Remova o contorno de foco para o visual ficar mais limpo."
+        temErro: true
+        porque: Sem foco visível, quem usa teclado se perde.
+    explicacao: O teclado se testa com teclado, em todos os componentes.

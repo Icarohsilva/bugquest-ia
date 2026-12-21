@@ -1,0 +1,127 @@
+id: leitores-de-tela
+ilha: 12
+numero: 5
+titulo: "Leitores de tela"
+resumo: Ouça o seu site como muitas pessoas cegas ou com baixa visão o usam.
+duracaoMin: 9
+teoria:
+  - titulo: Quais existem
+    texto: >-
+      NVDA (gratuito, Windows), JAWS (pago, Windows), Narrador (Windows),
+      VoiceOver (já vem no Mac, no iPhone e no iPad) e TalkBack (Android). O
+      leitor lê o que a página expõe na árvore de acessibilidade: nome,
+      papel e estado de cada elemento, além de títulos, regiões e listas.
+  - titulo: Como as pessoas navegam
+    texto: >-
+      Quem usa leitor de tela raramente lê tudo em ordem. Pula de título em
+      título (no NVDA, a tecla H), de região em região, de link em link ou
+      de campo em campo, e usa listas de elementos (o rotor do VoiceOver).
+      Por isso títulos com hierarquia certa, regiões (header, nav, main) e
+      links com texto que faz sentido sozinho fazem tanta diferença.
+    exemplo: >-
+      Uma página com dez links "Saiba mais" vira, na lista de links, dez
+      itens iguais. "Saiba mais sobre o empréstimo de e-books" resolve.
+  - titulo: Mudanças dinâmicas
+    texto: >-
+      Mensagens que aparecem sem recarregar (item adicionado, erro no
+      formulário, resposta de um chat) precisam ser anunciadas. Regiões
+      vivas (aria-live="polite" ou role="status"; role="alert" para o que é
+      urgente) fazem o leitor falar a mudança sem mover o foco (4.1.3).
+exercicios:
+  - id: i12-l5-leitor
+    tipo: classifique
+    topico: leitores-de-tela
+    enunciado: Em que plataforma roda cada leitor de tela?
+    categorias: ["Windows", "Apple (Mac, iPhone, iPad)", "Android"]
+    itens:
+      - { texto: "NVDA", categoria: "Windows" }
+      - { texto: "VoiceOver", categoria: "Apple (Mac, iPhone, iPad)" }
+      - { texto: "TalkBack", categoria: "Android" }
+      - { texto: "JAWS", categoria: "Windows" }
+    explicacao: Teste no leitor que o seu público mais usa.
+  - id: i12-l5-anuncio
+    tipo: multipla-escolha
+    topico: leitores-de-tela
+    enunciado: O que um leitor de tela deveria anunciar ao focar uma caixa de seleção marcada com o rótulo "Aceito os termos"?
+    opcoes:
+      - "Só \"clique\""
+      - "O nome (Aceito os termos), o papel (caixa de seleção) e o estado (marcada)"
+      - "O nome do arquivo CSS"
+      - "Nada"
+    correta: 1
+    explicacao: Nome, papel e estado (4.1.2).
+  - id: i12-l5-links
+    tipo: verdadeiro-falso
+    topico: leitores-de-tela
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Vários links com o texto "Clique aqui" atrapalham quem navega pela lista de links do leitor de tela.
+    resposta: true
+    explicacao: Fora do contexto, todos ficam iguais. O texto do link deve dizer o destino.
+  - id: i12-l5-titulos
+    tipo: multipla-escolha
+    topico: leitores-de-tela
+    enunciado: Por que a hierarquia de títulos (h1, h2, h3) importa para quem usa leitor de tela?
+    opcoes:
+      - "Não importa, é só visual"
+      - "Porque muitas pessoas navegam pulando de título em título para entender a página"
+      - "Porque deixa o texto maior"
+      - "Porque é obrigatório usar h6"
+    correta: 1
+    explicacao: Títulos funcionam como um índice da página.
+  - id: i12-l5-ache-bug
+    tipo: ache-o-bug
+    topico: leitores-de-tela
+    enunciado: Qual linha impede que a mensagem de sucesso seja anunciada pelo leitor de tela?
+    formato: codigo
+    linguagem: html
+    linhas:
+      - "<form id=\"reserva\">"
+      - "  <label for=\"livro\">Código do livro</label>"
+      - "  <input id=\"livro\">"
+      - "  <button type=\"submit\">Reservar</button>"
+      - "</form>"
+      - "<div id=\"mensagem\"></div>"
+    linhaComBug: 5
+    explicacao: A mensagem inserida depois do envio aparece na tela, mas não é anunciada. Use role="status" (ou aria-live="polite") nessa div.
+  - id: i12-l5-roteiro
+    tipo: ordene
+    topico: leitores-de-tela
+    enunciado: Ordene um roteiro básico de teste com leitor de tela.
+    itens:
+      - "Ligar o leitor e abrir a página"
+      - "Navegar pelos títulos e regiões para entender a estrutura"
+      - "Percorrer o fluxo principal campo a campo"
+      - "Provocar erros e mudanças dinâmicas e ouvir se são anunciados"
+      - "Anotar o que foi anunciado, o que ficou mudo e o que confundiu"
+    explicacao: Estrutura, fluxo, dinâmica e registro.
+  - id: i12-l5-alert
+    tipo: multipla-escolha
+    topico: leitores-de-tela
+    enunciado: Quando usar role="alert" em vez de role="status"?
+    opcoes:
+      - "Em todas as mensagens, sempre"
+      - "Para mensagens urgentes, como um erro que impede continuar; status é para avisos que podem esperar"
+      - "Nunca"
+      - "Só em imagens"
+    correta: 1
+    explicacao: alert interrompe a leitura; use com moderação.
+  - id: i12-l5-julgue
+    tipo: julgue-a-ia
+    topico: leitores-de-tela
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você perguntou à IA como começar a testar com leitor de tela num site de biblioteca fictício.
+    prompt: "Como testo meu site com leitor de tela?"
+    saidaIA:
+      - texto: "No Windows, o NVDA é gratuito e uma boa forma de começar."
+        temErro: false
+        porque: Correto.
+      - texto: "Navegue pelos títulos e pelos campos, como quem usa leitor de tela faz."
+        temErro: false
+        porque: Correto.
+      - texto: "Se você não é usuário de leitor de tela, seus testes não valem nada, então nem tente."
+        temErro: true
+        porque: Seus testes acham muitas barreiras. Ouvir pessoas que usam leitor de tela no dia a dia complementa, não substitui.
+      - texto: "Coloque aria-label em todos os parágrafos para o leitor ler melhor."
+        temErro: true
+        porque: ARIA desnecessário pode esconder ou repetir conteúdo. Use HTML semântico.
+    explicacao: Teste você mesmo e, quando possível, com pessoas que usam leitor de tela.
