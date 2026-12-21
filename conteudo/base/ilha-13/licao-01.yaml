@@ -1,0 +1,127 @@
+id: protocolo-mcp
+ilha: 13
+numero: 1
+titulo: "O protocolo MCP por dentro"
+resumo: JSON-RPC, transportes, ciclo de vida e capacidades. O que você precisa saber para testar um servidor.
+duracaoMin: 9
+teoria:
+  - titulo: Mensagens e transportes
+    texto: >-
+      O MCP usa mensagens JSON-RPC 2.0: requisições (com id, que esperam
+      resposta), respostas (com result ou error) e notificações (sem id, sem
+      resposta). Os transportes padrão são stdio (o host roda o servidor como
+      processo local e conversa pela entrada e saída padrão) e Streamable
+      HTTP (o servidor roda na rede).
+    exemplo: >-
+      Uma requisição para listar tools tem jsonrpc 2.0, um id (por exemplo 2)
+      e method tools/list. A resposta traz o mesmo id e um result com a lista
+      de tools.
+  - titulo: Ciclo de vida
+    texto: >-
+      Tudo começa com a requisição initialize do cliente, que informa a
+      versão do protocolo, as capacidades do cliente e quem ele é. O servidor
+      responde com a versão que aceita, suas capacidades (tools, resources,
+      prompts) e seus dados. Depois o cliente manda a notificação
+      notifications/initialized, e só então começam as operações normais.
+  - titulo: O que o servidor oferece
+    texto: >-
+      Tools são ações que o modelo pode chamar (tools/list e tools/call).
+      Resources são dados para leitura (resources/list e resources/read).
+      Prompts são modelos de prompt prontos (prompts/list e prompts/get). Do
+      lado do cliente também há capacidades, como sampling (o servidor pede
+      ao host uma resposta do modelo) e roots (pastas que o servidor pode
+      usar).
+exercicios:
+  - id: i13-l1-ciclo
+    tipo: ordene
+    topico: protocolo-mcp
+    enunciado: Ordene o início de uma sessão MCP.
+    itens:
+      - "O cliente envia a requisição initialize"
+      - "O servidor responde com versão e capacidades"
+      - "O cliente envia a notificação notifications/initialized"
+      - "O cliente chama tools/list"
+    explicacao: Negociação primeiro, operações depois.
+  - id: i13-l1-mensagens
+    tipo: classifique
+    topico: protocolo-mcp
+    enunciado: Que tipo de mensagem JSON-RPC é cada uma?
+    categorias: ["Requisição", "Resposta", "Notificação"]
+    itens:
+      - { texto: "Tem id e method tools/call", categoria: "Requisição" }
+      - { texto: "Tem o mesmo id e um campo result", categoria: "Resposta" }
+      - { texto: "Tem method notifications/initialized e nenhum id", categoria: "Notificação" }
+      - { texto: "Tem id e um campo error com código e mensagem", categoria: "Resposta" }
+    explicacao: Notificações não têm id e não recebem resposta.
+  - id: i13-l1-transporte
+    tipo: multipla-escolha
+    topico: protocolo-mcp
+    enunciado: Um servidor MCP roda como processo local, iniciado pelo host. Qual transporte ele usa?
+    opcoes: ["stdio", "Streamable HTTP", "FTP", "Bluetooth"]
+    correta: 0
+    explicacao: No stdio, o host lê e escreve na entrada e saída padrão do processo.
+  - id: i13-l1-capacidades
+    tipo: classifique
+    topico: protocolo-mcp
+    enunciado: O que cada recurso do servidor representa?
+    categorias: ["Tool", "Resource", "Prompt"]
+    itens:
+      - { texto: "Reservar um livro no sistema da biblioteca", categoria: "Tool" }
+      - { texto: "O regulamento da biblioteca para leitura", categoria: "Resource" }
+      - { texto: "Um modelo pronto de pedido de resumo de livro", categoria: "Prompt" }
+      - { texto: "Cancelar uma consulta na agenda", categoria: "Tool" }
+    explicacao: Tools agem, resources informam, prompts são modelos de conversa.
+  - id: i13-l1-stdout
+    tipo: verdadeiro-falso
+    topico: protocolo-mcp
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Num servidor MCP com transporte stdio, escrever mensagens de log com console.log na saída padrão pode corromper a comunicação.
+    resposta: true
+    explicacao: A saída padrão é o canal do protocolo. Logs vão para a saída de erro (stderr).
+  - id: i13-l1-ache-bug
+    tipo: ache-o-bug
+    topico: protocolo-mcp
+    enunciado: Qual linha deste servidor fictício quebra a comunicação via stdio?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "const server = new McpServer({ name: 'biblioteca', version: '1.0.0' });"
+      - "server.tool('buscar_livro', { titulo: z.string() }, async ({ titulo }) => {"
+      - "  console.log('buscando', titulo);"
+      - "  const livros = await api.buscar(titulo);"
+      - "  return { content: [{ type: 'text', text: JSON.stringify(livros) }] };"
+      - "});"
+      - "await server.connect(new StdioServerTransport());"
+    linhaComBug: 2
+    explicacao: console.log escreve na saída padrão, que é o canal do JSON-RPC. Use console.error para logs.
+  - id: i13-l1-antes
+    tipo: multipla-escolha
+    topico: protocolo-mcp
+    enunciado: Um cliente chamou tools/call antes de concluir a inicialização. O que um teste de conformidade espera?
+    opcoes:
+      - "Que a tool rode normalmente"
+      - "Que o servidor não processe operações normais antes da inicialização e responda de forma previsível"
+      - "Que o servidor apague os dados"
+      - "Nada"
+    correta: 1
+    explicacao: O ciclo de vida faz parte do protocolo e também se testa.
+  - id: i13-l1-julgue
+    tipo: julgue-a-ia
+    topico: protocolo-mcp
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA um resumo técnico do MCP para o time.
+    prompt: "Explique como o MCP funciona por baixo."
+    saidaIA:
+      - texto: "As mensagens seguem o JSON-RPC 2.0."
+        temErro: false
+        porque: Correto.
+      - texto: "A sessão começa com initialize, onde cliente e servidor negociam versão e capacidades."
+        temErro: false
+        porque: Correto.
+      - texto: "O MCP só funciona com modelos da Anthropic."
+        temErro: true
+        porque: É um protocolo aberto, usado por hosts e modelos de vários fornecedores.
+      - texto: "Notificações sempre recebem uma resposta com o mesmo id."
+        temErro: true
+        porque: Notificações não têm id e não recebem resposta.
+    explicacao: Conhecer o protocolo é a base para testá-lo.

@@ -1,0 +1,136 @@
+id: conformidade-mcp
+ilha: 13
+numero: 2
+titulo: "Testando a conformidade de um servidor"
+resumo: Do teste manual no Inspector aos testes automáticos com um cliente MCP de verdade.
+duracaoMin: 9
+teoria:
+  - titulo: MCP Inspector
+    texto: >-
+      O MCP Inspector é a ferramenta oficial para testar servidores à mão.
+      Com npx @modelcontextprotocol/inspector seguido do comando do servidor,
+      ele abre uma interface que conecta, mostra as capacidades, lista as
+      tools, resources e prompts, deixa chamar cada uma com parâmetros e
+      exibe as mensagens trocadas. É ótimo para exploração e para reproduzir
+      defeitos.
+  - titulo: Testes automáticos com um cliente
+    texto: >-
+      Para a pipeline, use o SDK oficial como cliente: inicie o servidor com
+      o transporte stdio, conecte, liste as tools e chame cada uma. Assim
+      você testa o servidor do jeito que um host usaria, incluindo a
+      serialização das mensagens, e não só as funções internas.
+    exemplo: >-
+      const cliente = new Client({ name: 'testes', version: '1.0.0' }); await
+      cliente.connect(new StdioClientTransport({ command: 'node', args:
+      ['servidor.js'] })); const { tools } = await cliente.listTools();
+      expect(tools.map(t => t.name)).toContain('buscar_livro');
+  - titulo: Dois tipos de erro
+    texto: >-
+      Erros de protocolo (método inexistente, tool desconhecida, requisição
+      malformada) voltam como erro JSON-RPC, com código (por exemplo, -32601
+      para método não encontrado). Erros de execução da
+      tool (a API caiu, o livro não existe) voltam como resultado com
+      isError verdadeiro e uma mensagem no content, para que o modelo veja o
+      problema e possa reagir. Como cada tipo de erro deve voltar pode mudar
+      entre versões da especificação: confira a versão que o servidor
+      declara na inicialização.
+exercicios:
+  - id: i13-l2-inspector
+    tipo: multipla-escolha
+    topico: protocolo-mcp
+    enunciado: Para que serve o MCP Inspector?
+    opcoes:
+      - "Para publicar o servidor numa loja"
+      - "Para conectar num servidor, ver capacidades, chamar tools e inspecionar as mensagens trocadas"
+      - "Para treinar o modelo"
+      - "Para criptografar o servidor"
+    correta: 1
+    explicacao: É a ferramenta de exploração e depuração de servidores MCP.
+  - id: i13-l2-cliente
+    tipo: verdadeiro-falso
+    topico: protocolo-mcp
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Testar só as funções internas das tools garante que o servidor funciona quando um host se conecta por MCP.
+    resposta: false
+    explicacao: Registro das tools, esquemas e serialização só se testam com um cliente MCP de verdade.
+  - id: i13-l2-erros
+    tipo: classifique
+    topico: protocolo-mcp
+    enunciado: Erro de protocolo (JSON-RPC) ou erro de execução da tool (isError)?
+    categorias: ["Erro de protocolo", "Erro de execução (isError)"]
+    itens:
+      - { texto: "O cliente chamou um método que não existe", categoria: "Erro de protocolo" }
+      - { texto: "A API da biblioteca respondeu 500 durante a tool", categoria: "Erro de execução (isError)" }
+      - { texto: "O livro pedido não foi encontrado", categoria: "Erro de execução (isError)" }
+      - { texto: "O cliente chamou uma tool com um nome que não existe", categoria: "Erro de protocolo" }
+    explicacao: Erros de execução vão para o modelo como resultado; erros de protocolo, para o cliente.
+  - id: i13-l2-ordene
+    tipo: ordene
+    topico: protocolo-mcp
+    enunciado: Ordene um teste automático de conformidade.
+    itens:
+      - "Iniciar o servidor pelo transporte stdio"
+      - "Conectar o cliente (inicialização)"
+      - "Listar as tools e conferir nomes e esquemas"
+      - "Chamar uma tool com dados válidos e conferir o resultado"
+      - "Chamar com dados inválidos e conferir o erro"
+      - "Fechar a conexão"
+    explicacao: Como um host faria, do começo ao fim.
+  - id: i13-l2-iserror
+    tipo: multipla-escolha
+    topico: protocolo-mcp
+    enunciado: A tool reservar_livro não achou o livro. Qual resposta é a mais adequada?
+    opcoes:
+      - "Um resultado vazio, sem mensagem"
+      - "Um resultado com isError verdadeiro e o texto 'Livro 999 não encontrado'"
+      - "Derrubar o processo do servidor"
+      - "Um resultado de sucesso com 'ok'"
+    correta: 1
+    explicacao: O modelo vê o erro e pode reagir, por exemplo pedindo outro título.
+  - id: i13-l2-ache-bug
+    tipo: ache-o-bug
+    topico: protocolo-mcp
+    enunciado: Qual linha faz o modelo achar que a operação deu certo quando falhou?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "async ({ consultaId }) => {"
+      - "  const r = await fetch(`${API}/consultas/${consultaId}/cancelar`, { method: 'POST' });"
+      - "  if (!r.ok) {"
+      - "    return { content: [{ type: 'text', text: 'Consulta cancelada.' }] };"
+      - "  }"
+      - "  return { content: [{ type: 'text', text: 'Consulta cancelada.' }] };"
+      - "}"
+    linhaComBug: 3
+    explicacao: Na falha, a tool diz que cancelou. Deveria devolver isError verdadeiro com o motivo.
+  - id: i13-l2-processo
+    tipo: multipla-escolha
+    topico: protocolo-mcp
+    enunciado: Por que fechar o cliente (e o processo do servidor) no fim de cada teste?
+    opcoes:
+      - "Por estética"
+      - "Para não deixar processos pendurados que travam a pipeline e misturam estado entre testes"
+      - "Porque o MCP exige um teste por dia"
+      - "Não precisa"
+    correta: 1
+    explicacao: Isolamento e limpeza, como em qualquer teste de integração.
+  - id: i13-l2-julgue
+    tipo: julgue-a-ia
+    topico: protocolo-mcp
+    enunciado: Marque o que está ERRADO no plano de testes gerado pela IA.
+    contexto: Você pediu à IA um plano de testes para um servidor MCP de agenda fictício.
+    prompt: "Monte um plano de testes de conformidade para meu servidor MCP."
+    saidaIA:
+      - texto: "Explorar o servidor no MCP Inspector e anotar as tools e os esquemas."
+        temErro: false
+        porque: Bom começo.
+      - texto: "Automatizar com um cliente MCP: inicialização, listagem e chamadas."
+        temErro: false
+        porque: Correto.
+      - texto: "Testar só o caminho feliz, porque erros são raros."
+        temErro: true
+        porque: Parâmetros inválidos e falhas da API são justamente onde servidores quebram.
+      - texto: "Rodar os testes contra a agenda de produção, com pacientes reais."
+        temErro: true
+        porque: Use um ambiente de teste com dados fictícios.
+    explicacao: Conformidade inclui os caminhos de erro, em ambiente seguro.

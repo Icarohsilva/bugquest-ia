@@ -1,0 +1,126 @@
+id: evals-selecao-tools
+ilha: 13
+numero: 4
+titulo: "Evals de seleção de tools"
+resumo: A tool funciona, mas o modelo escolhe a certa? Meça com um conjunto de pedidos e respostas esperadas.
+duracaoMin: 9
+teoria:
+  - titulo: O que medir
+    texto: >-
+      Um eval de seleção de tools tem pedidos de usuário e, para cada um, a
+      tool esperada (ou nenhuma) e, às vezes, os argumentos esperados. Você
+      roda o modelo com as tools disponíveis e mede: acertou a tool? Montou os
+      argumentos certos? Evitou chamar tools quando não precisava?
+    exemplo: >-
+      "Tem algum livro do Saramago disponível?" espera buscar_livros com
+      autor Saramago. "Qual o horário da biblioteca?" espera nenhuma tool (ou
+      a resource do regulamento). "Cancela minha reserva 55" espera
+      cancelar_reserva com reservaId 55, e confirmação.
+  - titulo: Um bom conjunto de casos
+    texto: >-
+      Inclua pedidos diretos, paráfrases, pedidos ambíguos, pedidos que
+      parecem pedir uma tool mas pedem outra, pedidos que não precisam de
+      tool e pedidos em que a tool certa é recusar. Separe alguns casos que
+      você não usa para ajustar as descrições, para não "decorar" o eval.
+  - titulo: Rodar e comparar
+    texto: >-
+      Modelos são probabilísticos: rode cada caso mais de uma vez e olhe a
+      taxa de acerto, não um resultado isolado. Registre modelo, versão,
+      data e custo. Mudou a descrição de uma tool? Rode o eval de novo e
+      compare. Modelos locais (como no Ollama) dão um jeito grátis de rodar
+      evals, sabendo que o resultado pode ser diferente do modelo usado em
+      produção.
+exercicios:
+  - id: i13-l4-caso
+    tipo: classifique
+    topico: evals-selecao-tools
+    enunciado: Qual tool cada pedido deveria acionar num app fictício de biblioteca?
+    categorias: ["buscar_livros", "reservar_livro", "Nenhuma tool"]
+    itens:
+      - { texto: "Tem Dom Casmurro na biblioteca?", categoria: "buscar_livros" }
+      - { texto: "Reserva o livro 42 pra mim", categoria: "reservar_livro" }
+      - { texto: "O que é um romance epistolar?", categoria: "Nenhuma tool" }
+      - { texto: "Quero ler algo da Clarice Lispector", categoria: "buscar_livros" }
+    explicacao: O eval inclui pedidos que não precisam de tool nenhuma.
+  - id: i13-l4-repetir
+    tipo: verdadeiro-falso
+    topico: evals-selecao-tools
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Como o modelo pode variar, rodar cada caso do eval uma única vez é suficiente para concluir que a seleção está correta.
+    resposta: false
+    explicacao: Rode várias vezes e olhe a taxa de acerto.
+  - id: i13-l4-separar
+    tipo: multipla-escolha
+    topico: evals-selecao-tools
+    enunciado: Por que separar alguns casos que você não usa para ajustar as descrições?
+    opcoes:
+      - "Para o eval ficar menor"
+      - "Para verificar se a melhora vale para pedidos novos, e não só para os casos que você já conhecia"
+      - "Para economizar papel"
+      - "Não há motivo"
+    correta: 1
+    explicacao: Sem casos guardados, você pode ajustar as descrições para o eval e não para o mundo real.
+  - id: i13-l4-metrica
+    tipo: classifique
+    topico: evals-selecao-tools
+    enunciado: O que cada resultado do eval mostra?
+    categorias: ["Acerto", "Erro de seleção", "Erro de argumento"]
+    itens:
+      - { texto: "Pedido de busca chamou buscar_livros com o autor certo", categoria: "Acerto" }
+      - { texto: "Pedido de busca chamou reservar_livro", categoria: "Erro de seleção" }
+      - { texto: "Pedido de reserva do livro 42 chamou reservar_livro com livroId 24", categoria: "Erro de argumento" }
+      - { texto: "Pergunta de conhecimento geral chamou buscar_livros sem necessidade", categoria: "Erro de seleção" }
+    explicacao: Separar os tipos de erro mostra onde agir (descrição, esquema ou instrução).
+  - id: i13-l4-ache-bug
+    tipo: ache-o-bug
+    topico: evals-selecao-tools
+    enunciado: Qual caso deste eval de uma agenda fictícia tem a resposta esperada errada?
+    formato: texto
+    linhas:
+      - "\"Quais horários a Dra. Lima tem amanhã?\" → esperado: listar_horarios"
+      - "\"Marca comigo às 10h com a Dra. Lima\" → esperado: agendar_consulta"
+      - "\"Quanto custa uma consulta particular?\" → esperado: cancelar_consulta"
+      - "\"Desmarca a consulta 77\" → esperado: cancelar_consulta"
+    linhaComBug: 2
+    explicacao: Pergunta de preço não pede cancelamento. O esperado seria nenhuma tool (ou uma tool de preços, se existir).
+  - id: i13-l4-registro
+    tipo: multipla-escolha
+    topico: evals-selecao-tools
+    enunciado: O que registrar junto com o resultado do eval?
+    opcoes:
+      - "Só a porcentagem de acerto"
+      - "Modelo e versão, data, número de execuções por caso, taxa de acerto e custo"
+      - "Nada, o eval é só para ver na hora"
+      - "O nome de quem rodou, e só"
+    correta: 1
+    explicacao: Sem contexto, o número não é comparável com o próximo.
+  - id: i13-l4-ordene
+    tipo: ordene
+    topico: evals-selecao-tools
+    enunciado: Ordene o ciclo de melhoria de uma tool com eval.
+    itens:
+      - "Montar os casos com a tool esperada"
+      - "Rodar várias vezes e medir a linha de base"
+      - "Ajustar nome, descrição ou esquema da tool"
+      - "Rodar de novo e comparar, incluindo os casos guardados"
+    explicacao: Medir, mudar e medir de novo.
+  - id: i13-l4-julgue
+    tipo: julgue-a-ia
+    topico: evals-selecao-tools
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA ajuda para montar um eval de seleção de tools para uma clínica fictícia.
+    prompt: "Monte um eval para ver se o modelo escolhe a tool certa."
+    saidaIA:
+      - texto: "Inclua pedidos que não precisam de tool nenhuma."
+        temErro: false
+        porque: Mede chamadas desnecessárias.
+      - texto: "Inclua paráfrases e pedidos ambíguos."
+        temErro: false
+        porque: Aproxima do uso real.
+      - texto: "Use os pedidos reais dos pacientes, com nomes e sintomas, para ficar realista."
+        temErro: true
+        porque: Dados de saúde. Crie pedidos fictícios ou anonimize de verdade.
+      - texto: "Se o modelo acertou 10 de 10 uma vez, publique dizendo que a seleção é perfeita."
+        temErro: true
+        porque: Amostra pequena e uma execução. Rode mais e com casos guardados.
+    explicacao: Eval bom é variado, repetido e sem dados pessoais.

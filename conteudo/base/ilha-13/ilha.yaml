@@ -1,0 +1,49 @@
+# Ilha 13, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 13
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 13
+  titulo: "Um servidor MCP para a Loja Bugada"
+  contexto: >-
+    O time quer que assistentes de IA consultem a Loja Bugada por MCP. Você
+    vai criar um servidor MCP pequeno, que chama a API da loja, e testá-lo
+    como faria com qualquer servidor de terceiros. A tool principal é a de
+    {{tool}}, e o risco que mais preocupa é {{risco}}.
+  requisitos:
+    - "No repositório das Ilhas 6 a 12, crie um servidor MCP (SDK oficial em TypeScript ou Python, transporte stdio) com 3 tools que chamam a API da loja, incluindo a de {{tool}}. Escreva nome, descrição clara e inputSchema para cada uma."
+    - "Verifique a conformidade com o MCP Inspector (npx @modelcontextprotocol/inspector) e com testes automáticos que usam um cliente MCP: inicialização, tools/list, tools/call válido, parâmetros inválidos e erro da API da loja."
+    - "Teste o contrato de cada tool: entradas válidas e inválidas, formato do resultado, e uso de isError quando a operação falha."
+    - "Escreva um eval de seleção de tools com pelo menos 12 pedidos de usuário (incluindo pedidos ambíguos e pedidos que não devem usar nenhuma tool) e a tool esperada para cada um. Rode com um modelo local no Ollama (grátis) ou com o provedor que você já usa, e registre o acerto."
+    - "Faça uma análise de segurança focada em {{risco}}: como o problema poderia acontecer com o seu servidor, um teste que tenta provocá-lo e a defesa que você aplicou."
+  restricoes:
+    - "Nada de chave de API no repositório: use .env.local ou variáveis de ambiente."
+    - "O servidor não pode finalizar pedidos nem mexer em dados de clientes sem confirmação explícita da pessoa no host."
+  entregaveis:
+    - "Um arquivo entrega-ilha-13.md com: a descrição das tools, o resultado da conformidade (capturas do Inspector e testes), os testes de contrato, o eval (pedidos, tool esperada, resultado e custo) e a análise de segurança."
+    - "Link do PR com os testes do servidor rodando na pipeline (o eval com modelo pode ficar fora da pipeline)."
+  criteriosAceite:
+    - "Os testes usam um cliente MCP de verdade, não só chamam as funções internas."
+    - "Erros de protocolo e erros de execução da tool são tratados de forma diferente e testados."
+    - "O eval tem pedidos variados, critério de acerto claro e resultado registrado com o modelo usado."
+    - "A análise de segurança tem um teste concreto e uma defesa verificada."
+  variaveis:
+    tool:
+      - "busca de produtos"
+      - "simulação de frete"
+      - "consulta ao carrinho"
+      - "aplicação de cupom"
+    risco:
+      - "injeção de prompt vinda dos dados da loja"
+      - "uma tool fazendo mais do que deveria (permissão demais)"
+      - "entrada maliciosa nos parâmetros da tool"
+      - "vazamento de dados internos nas respostas"
+  perguntasDecisao:
+    - "Qual pedido do eval mais confundiu o modelo, e o que você mudou na descrição da tool?"
+    - "Que tool você decidiu NÃO expor, e por quê?"
+    - "Que defesa de segurança ficou no servidor e qual precisa ficar no host?"
+  rubrica: padrao

@@ -1,0 +1,132 @@
+id: contratos-de-tools
+ilha: 13
+numero: 3
+titulo: "Contratos de tools"
+resumo: Nome, descrição e esquemas são o contrato entre a tool e o modelo. Teste o contrato.
+duracaoMin: 9
+teoria:
+  - titulo: O que compõe uma tool
+    texto: >-
+      Cada tool tem um nome único, uma descrição em linguagem natural e um
+      inputSchema (JSON Schema) com os parâmetros. Pode ter também um
+      outputSchema, para resultados estruturados, e anotações que dão dicas
+      ao host, como readOnlyHint (só lê), destructiveHint (pode apagar ou
+      alterar), idempotentHint e openWorldHint (fala com o mundo externo).
+  - titulo: A descrição é para o modelo
+    texto: >-
+      O modelo decide quando e como usar a tool lendo o nome, a descrição e o
+      esquema. Uma descrição vaga gera chamadas erradas; uma boa descrição
+      diz o que a tool faz, quando usar, quando NÃO usar, o formato dos
+      parâmetros e o que volta. Parâmetros com tipos, enums, mínimos e
+      descrições próprias também guiam o modelo.
+    exemplo: >-
+      Ruim, a tool "buscar" com descrição "Busca coisas". Melhor,
+      buscar_livros com a descrição "Busca livros do acervo por título ou
+      autor. Use para perguntas sobre disponibilidade. Não use para
+      reservas. Retorna até 10 livros com id, título e exemplares livres."
+  - titulo: Testando o contrato
+    texto: >-
+      Para cada tool, teste entradas válidas, inválidas e de borda (vazio,
+      enorme, caracteres especiais), confira que o resultado segue o
+      outputSchema ou o formato prometido, que os erros vêm com isError e
+      mensagem útil, e que as anotações batem com o comportamento real: uma
+      tool marcada como só leitura não pode alterar nada.
+exercicios:
+  - id: i13-l3-descricao
+    tipo: multipla-escolha
+    topico: contratos-de-tools
+    enunciado: Qual descrição ajuda mais o modelo a usar a tool certa?
+    opcoes:
+      - "\"Faz coisas na agenda.\""
+      - "\"Lista horários livres de um médico numa data (AAAA-MM-DD). Use antes de agendar. Não agenda nada. Retorna até 20 horários.\""
+      - "\"Tool 1.\""
+      - "\"Agenda.\""
+    correta: 1
+    explicacao: Diz o que faz, quando usar, o que não faz, o formato e o retorno.
+  - id: i13-l3-anotacoes
+    tipo: classifique
+    topico: contratos-de-tools
+    enunciado: Qual anotação combina com cada tool?
+    categorias: ["readOnlyHint", "destructiveHint"]
+    itens:
+      - { texto: "listar_livros_disponiveis", categoria: "readOnlyHint" }
+      - { texto: "cancelar_reserva", categoria: "destructiveHint" }
+      - { texto: "consultar_multas", categoria: "readOnlyHint" }
+      - { texto: "apagar_conta_leitora", categoria: "destructiveHint" }
+    explicacao: As anotações ajudam o host a pedir confirmação nas ações perigosas.
+  - id: i13-l3-hint
+    tipo: verdadeiro-falso
+    topico: contratos-de-tools
+    enunciado: Verdadeiro ou falso?
+    afirmacao: As anotações de uma tool são garantias de segurança; se ela diz readOnlyHint, o host pode confiar cegamente.
+    resposta: false
+    explicacao: São dicas. Um servidor não confiável pode mentir, e por isso o teste confere se o comportamento bate.
+  - id: i13-l3-ache-bug
+    tipo: ache-o-bug
+    topico: contratos-de-tools
+    enunciado: Qual linha deste inputSchema de uma tool fictícia deixa o modelo sem orientação sobre o formato?
+    formato: codigo
+    linguagem: json
+    linhas:
+      - '{'
+      - '  "type": "object",'
+      - '  "properties": {'
+      - '    "medicoId": { "type": "integer", "description": "Id do médico" },'
+      - '    "data": { "type": "string" }'
+      - '  },'
+      - '  "required": ["medicoId", "data"]'
+      - '}'
+    linhaComBug: 4
+    explicacao: A data não tem formato nem descrição. O modelo pode mandar "amanhã" ou "03/05". Acrescente format date e uma descrição com o padrão AAAA-MM-DD.
+  - id: i13-l3-borda
+    tipo: classifique
+    topico: contratos-de-tools
+    enunciado: Entrada válida ou caso de borda a testar na tool buscar_livros (termo de busca)?
+    categorias: ["Entrada comum", "Caso de borda"]
+    itens:
+      - { texto: "Machado de Assis", categoria: "Entrada comum" }
+      - { texto: "Texto vazio", categoria: "Caso de borda" }
+      - { texto: "Texto com 5.000 caracteres", categoria: "Caso de borda" }
+      - { texto: "Texto com aspas, ponto e vírgula e emojis", categoria: "Caso de borda" }
+    explicacao: O modelo pode mandar qualquer coisa; a tool precisa aguentar.
+  - id: i13-l3-saida
+    tipo: multipla-escolha
+    topico: contratos-de-tools
+    enunciado: A tool declara um outputSchema com os campos id, titulo e livres. O que o teste deve verificar?
+    opcoes:
+      - "Só que a tool não deu erro"
+      - "Que o resultado estruturado segue o esquema, com os campos e tipos prometidos"
+      - "Que o texto é bonito"
+      - "Nada, o esquema basta"
+    correta: 1
+    explicacao: O contrato de saída também é testado, como na Ilha 9.
+  - id: i13-l3-ordene
+    tipo: ordene
+    topico: contratos-de-tools
+    enunciado: Ordene a revisão do contrato de uma tool.
+    itens:
+      - "Ler nome, descrição e esquemas como o modelo leria"
+      - "Testar entradas válidas e conferir a saída"
+      - "Testar entradas inválidas e de borda e conferir os erros"
+      - "Conferir que as anotações batem com o comportamento"
+    explicacao: Do contrato escrito ao comportamento real.
+  - id: i13-l3-julgue
+    tipo: julgue-a-ia
+    topico: contratos-de-tools
+    enunciado: Marque o que está ERRADO na tool que a IA definiu.
+    contexto: Você pediu à IA a definição de uma tool para reservar livros numa biblioteca fictícia.
+    prompt: "Defina a tool de reserva para o meu servidor MCP."
+    saidaIA:
+      - texto: "Nome reservar_livro, com livroId inteiro obrigatório."
+        temErro: false
+        porque: Claro e tipado.
+      - texto: "Descrição que explica que a reserva vale por 48 horas e retorna o código da reserva."
+        temErro: false
+        porque: Informação útil para o modelo.
+      - texto: "Anotação readOnlyHint verdadeira, porque reservar é só uma consulta."
+        temErro: true
+        porque: Reservar altera dados. A anotação mentiria para o host.
+      - texto: "A descrição inclui a senha do banco de dados, para o modelo poder conferir a reserva."
+        temErro: true
+        porque: Descrições vão para o modelo e para o host. Segredo nunca entra ali.
+    explicacao: O contrato precisa ser fiel ao comportamento e livre de segredos.
