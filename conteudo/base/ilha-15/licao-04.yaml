@@ -1,0 +1,126 @@
+id: slos
+ilha: 15
+numero: 4
+titulo: "SLIs, SLOs e orçamento de erro"
+resumo: Metas de confiabilidade combinadas com o negócio transformam números em decisões.
+duracaoMin: 9
+teoria:
+  - titulo: SLI, SLO e SLA
+    texto: >-
+      SLI (indicador) é o que se mede: por exemplo, a proporção de
+      requisições de busca respondidas com sucesso em menos de 500 ms. SLO
+      (objetivo) é a meta para esse indicador num período: 99% num período de
+      28 dias. SLA (acordo) é um compromisso com o cliente, com consequências
+      se não for cumprido, e costuma ser menos exigente que o SLO interno.
+    exemplo: >-
+      SLO da busca da biblioteca fictícia - 99% das buscas com sucesso e em
+      até 500 ms, medido em janelas de 28 dias.
+  - titulo: Orçamento de erro
+    texto: >-
+      Se o SLO é 99%, o orçamento de erro é 1%: a quantidade de falhas que o
+      time pode "gastar" no período. Com orçamento sobrando, dá para arriscar
+      mais (mais entregas, experimentos). Com o orçamento acabando, o time
+      prioriza confiabilidade. Isso transforma a discussão "rápido ou
+      estável" num número combinado.
+  - titulo: SLO bom e testes
+    texto: >-
+      Um bom SLO vem da experiência do usuário e do negócio, não do que o
+      sistema já entrega por acaso. Ele é medido do ponto de vista de quem
+      usa e tem poucos indicadores, os que importam. Nos testes de
+      performance, os SLOs viram thresholds: o teste passa ou falha pelo
+      mesmo critério que o time usa em produção.
+exercicios:
+  - id: i15-l4-conceitos
+    tipo: classifique
+    topico: slos
+    enunciado: SLI, SLO ou SLA?
+    categorias: ["SLI", "SLO", "SLA"]
+    itens:
+      - { texto: "Proporção de reservas concluídas em menos de 1 segundo", categoria: "SLI" }
+      - { texto: "99,5% das reservas em menos de 1 segundo, em 28 dias", categoria: "SLO" }
+      - { texto: "Contrato que dá desconto ao cliente se a disponibilidade mensal ficar abaixo de 99%", categoria: "SLA" }
+      - { texto: "Taxa de erros das requisições de login", categoria: "SLI" }
+    explicacao: Indicador mede, objetivo é a meta, acordo é o compromisso com consequência.
+  - id: i15-l4-orcamento
+    tipo: multipla-escolha
+    topico: slos
+    enunciado: O SLO de disponibilidade é 99,9% num mês com 1 milhão de requisições. Qual é o orçamento de erro?
+    opcoes:
+      - "10 requisições com falha"
+      - "1.000 requisições com falha"
+      - "100.000 requisições com falha"
+      - "Nenhuma"
+    correta: 1
+    explicacao: 0,1% de 1 milhão são 1.000.
+  - id: i15-l4-acabou
+    tipo: multipla-escolha
+    topico: slos
+    enunciado: O orçamento de erro do mês acabou na segunda semana. Qual é a decisão mais coerente?
+    opcoes:
+      - "Acelerar as entregas de funcionalidades"
+      - "Priorizar confiabilidade e reduzir mudanças arriscadas até o orçamento se recuperar"
+      - "Mudar o SLO para 50%"
+      - "Ignorar"
+    correta: 1
+    explicacao: O orçamento esgotado é o sinal combinado para frear.
+  - id: i15-l4-origem
+    tipo: verdadeiro-falso
+    topico: slos
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um bom SLO é definido copiando o que o sistema já entrega hoje, sem considerar a experiência do usuário.
+    resposta: false
+    explicacao: O SLO vem do que o usuário e o negócio precisam.
+  - id: i15-l4-threshold
+    tipo: multipla-escolha
+    topico: slos
+    enunciado: O SLO diz que 95% das buscas devem levar até 400 ms e no máximo 1% pode falhar. Quais thresholds o k6 deve ter?
+    opcoes:
+      - "http_req_duration p(50)<4000"
+      - "http_req_duration p(95)<400 e http_req_failed rate<0.01"
+      - "Nenhum, basta olhar o gráfico"
+      - "vus<400"
+    correta: 1
+    explicacao: O teste usa o mesmo critério do SLO.
+  - id: i15-l4-ache-bug
+    tipo: ache-o-bug
+    topico: slos
+    enunciado: Qual linha desta proposta de SLOs de uma clínica fictícia está mal formulada?
+    formato: texto
+    linhas:
+      - "Agendamento - 99% concluídos com sucesso em até 2 s, em 28 dias."
+      - "Busca de horários - 95% em até 800 ms, em 28 dias."
+      - "Login - o sistema deve ser rápido."
+      - "Lembretes - 99,5% enviados até 5 minutos após o horário programado, em 28 dias."
+    linhaComBug: 2
+    explicacao: '"Rápido" não é mensurável. Falta o indicador, a meta numérica e o período.'
+  - id: i15-l4-ordene
+    tipo: ordene
+    topico: slos
+    enunciado: Ordene a definição de um SLO.
+    itens:
+      - "Escolher a jornada importante para o usuário"
+      - "Definir o indicador medido do ponto de vista de quem usa"
+      - "Combinar a meta e o período com o negócio"
+      - "Calcular o orçamento de erro e combinar o que fazer quando acabar"
+      - "Levar a meta para os thresholds dos testes e para os alertas"
+    explicacao: Do usuário para a meta, da meta para a prática.
+  - id: i15-l4-julgue
+    tipo: julgue-a-ia
+    topico: slos
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA SLOs para a API de uma biblioteca fictícia.
+    prompt: "Sugira SLOs para a minha API."
+    saidaIA:
+      - texto: "Defina poucos SLOs, para as jornadas que mais importam."
+        temErro: false
+        porque: Correto.
+      - texto: "Meça do ponto de vista do usuário, por exemplo no ponto de entrada da API."
+        temErro: false
+        porque: Correto.
+      - texto: "Use 100% de disponibilidade como SLO, para mostrar ambição."
+        temErro: true
+        porque: 100% não deixa orçamento de erro e é inalcançável na prática.
+      - texto: "O SLA com o cliente deve ser mais exigente que o SLO interno."
+        temErro: true
+        porque: Costuma ser o contrário, para dar margem antes de violar o contrato.
+    explicacao: Metas realistas, com margem e ligadas ao usuário.

@@ -1,0 +1,121 @@
+id: percentis
+ilha: 15
+numero: 3
+titulo: "Percentis e distribuição"
+resumo: A média esconde quem esperou demais. Os percentis mostram.
+duracaoMin: 9
+teoria:
+  - titulo: O problema da média
+    texto: >-
+      Tempos de resposta não se distribuem de forma simétrica: a maioria é
+      rápida e uma cauda é bem lenta. A média mistura tudo e esconde a cauda.
+      Uma média de 300 ms pode vir de 95% das respostas em 200 ms e 5% em 2
+      segundos, e esses 5% são pessoas reais esperando.
+  - titulo: Percentis
+    texto: >-
+      O p50 (mediana) é o tempo abaixo do qual estão metade das requisições.
+      O p95 é o tempo abaixo do qual estão 95% delas; ou seja, 1 em cada 20
+      foi mais lenta. O p99 mostra a cauda: 1 em cada 100. Num fluxo com
+      várias requisições, a chance de a pessoa pegar pelo menos uma lenta
+      cresce rápido, por isso a cauda importa.
+    exemplo: >-
+      Se uma página da biblioteca fictícia faz 20 requisições, cada uma com
+      5% de chance de cair na cauda do p95, a chance de a página ter pelo
+      menos uma requisição lenta passa de 60%.
+  - titulo: Cuidados ao ler
+    texto: >-
+      Percentis precisam de amostras suficientes (um p99 com 50 requisições
+      não diz muito). Não se tira a média de percentis de várias máquinas ou
+      janelas: para combinar, use os dados brutos ou histogramas. E olhe
+      percentis junto com a taxa de erros: resposta rápida de erro não é
+      resposta boa.
+exercicios:
+  - id: i15-l3-media
+    tipo: multipla-escolha
+    topico: percentis
+    enunciado: Por que relatar só a média do tempo de resposta é arriscado?
+    opcoes:
+      - "Porque a média é difícil de calcular"
+      - "Porque ela esconde a cauda de requisições lentas que pessoas reais sentem"
+      - "Porque a média é sempre maior que o p99"
+      - "Não é arriscado"
+    correta: 1
+    explicacao: Os percentis mostram a distribuição; a média a esconde.
+  - id: i15-l3-p95
+    tipo: multipla-escolha
+    topico: percentis
+    enunciado: O p95 do login é 800 ms. O que isso significa?
+    opcoes:
+      - "Todas as requisições levaram 800 ms"
+      - "95% das requisições levaram até 800 ms; 5% levaram mais"
+      - "A média foi 800 ms"
+      - "95% das requisições falharam"
+    correta: 1
+    explicacao: 1 em cada 20 logins foi mais lento que 800 ms.
+  - id: i15-l3-ordem
+    tipo: ordene
+    topico: percentis
+    enunciado: Ordene os valores de uma mesma medição do menor para o maior (num caso típico).
+    itens: ["p50", "p90", "p95", "p99", "Máximo"]
+    explicacao: Percentis mais altos olham mais para a cauda.
+  - id: i15-l3-amostra
+    tipo: verdadeiro-falso
+    topico: percentis
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um p99 calculado com apenas 30 requisições é uma medida confiável da cauda.
+    resposta: false
+    explicacao: Com 30 amostras, o p99 é praticamente o máximo. Precisa de muito mais dados.
+  - id: i15-l3-ache-bug
+    tipo: ache-o-bug
+    topico: percentis
+    enunciado: Qual linha deste relatório de um teste de uma agenda fictícia combina percentis de forma errada?
+    formato: texto
+    linhas:
+      - "Servidor A - p95 de 420 ms, 12 mil requisições."
+      - "Servidor B - p95 de 980 ms, 3 mil requisições."
+      - "p95 geral = média dos dois p95 = 700 ms."
+      - "Taxa de erros geral - 0,4%."
+    linhaComBug: 2
+    explicacao: Não se tira média de percentis. Calcule o p95 geral a partir de todas as medições (ou de histogramas somados).
+  - id: i15-l3-erros
+    tipo: multipla-escolha
+    topico: percentis
+    enunciado: Depois de uma mudança, o p95 caiu de 600 ms para 50 ms, mas a taxa de erros subiu de 0,1% para 30%. O que provavelmente aconteceu?
+    opcoes:
+      - "O sistema ficou muito mais rápido"
+      - "Muitas requisições estão falhando rápido, puxando o tempo para baixo; o sistema piorou"
+      - "O teste está perfeito"
+      - "Nada mudou"
+    correta: 1
+    explicacao: Olhe sempre tempo e erros juntos.
+  - id: i15-l3-cauda
+    tipo: multipla-escolha
+    topico: percentis
+    enunciado: Por que a cauda importa mais em páginas que fazem muitas requisições?
+    opcoes:
+      - "Não importa"
+      - "Porque a chance de pelo menos uma requisição cair na cauda cresce com o número de requisições, e a página espera pela mais lenta"
+      - "Porque páginas grandes são mais bonitas"
+      - "Porque o p50 fica maior"
+    correta: 1
+    explicacao: A experiência da pessoa é limitada pela requisição mais lenta de que a página depende.
+  - id: i15-l3-julgue
+    tipo: julgue-a-ia
+    topico: percentis
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA para interpretar o resultado de um teste de carga de uma livraria fictícia.
+    prompt: "Interprete: média 250 ms, p50 180 ms, p95 1,9 s, p99 4,2 s, erros 0,2%."
+    saidaIA:
+      - texto: "A maioria das requisições é rápida, mas há uma cauda lenta relevante."
+        temErro: false
+        porque: Leitura correta.
+      - texto: "1 em cada 20 requisições levou mais de 1,9 segundo."
+        temErro: false
+        porque: Correto, é o significado do p95.
+      - texto: "Como a média é 250 ms, o desempenho está ótimo para todos."
+        temErro: true
+        porque: A média esconde a cauda de 1,9 a 4,2 segundos.
+      - texto: "O p99 de 4,2 s é a média das 1% mais lentas."
+        temErro: true
+        porque: É o tempo abaixo do qual estão 99% das requisições, não uma média.
+    explicacao: Percentis contam a história que a média esconde.

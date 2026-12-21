@@ -1,0 +1,143 @@
+id: analise-resultados
+ilha: 15
+numero: 6
+titulo: "Analisar, comparar e reportar"
+resumo: Um resultado de performance só vale se for comparável, honesto sobre o ambiente e útil para decidir.
+duracaoMin: 8
+teoria:
+  - titulo: Linha de base e comparação
+    texto: >-
+      Guarde uma linha de base: os resultados de uma versão conhecida, no
+      mesmo ambiente, com o mesmo script e os mesmos dados. Compare cada
+      mudança com ela. Mudou o ambiente (máquina, banco, rede)? Meça a linha
+      de base de novo, senão a comparação não vale.
+  - titulo: Performance na pipeline
+    texto: >-
+      Um teste curto com thresholds na pipeline pega regressões grandes cedo
+      (uma consulta sem índice, um N+1 novo). Ele não substitui os testes
+      grandes num ambiente parecido com produção: as máquinas da pipeline
+      variam e o volume é pequeno. Use limites com folga para não gerar
+      falsos alarmes.
+  - titulo: O relatório
+    texto: >-
+      Um bom relatório diz: a pergunta, o ambiente e suas diferenças em
+      relação a produção, o modelo de carga, os resultados (percentis, erros,
+      vazão) comparados com os SLOs e a linha de base, os gargalos com
+      evidência, os riscos e uma recomendação. Quem decide precisa entender o
+      que o número significa e o quanto confiar nele.
+    exemplo: >-
+      "Com 300 reservas por minuto, o p95 ficou em 1,1 s (SLO 800 ms). O trace
+      aponta o N+1 na listagem. Ambiente com metade da memória de produção.
+      Recomendação - corrigir o N+1 e repetir o teste antes da abertura das
+      inscrições."
+exercicios:
+  - id: i15-l6-base
+    tipo: multipla-escolha
+    topico: gargalos
+    enunciado: O p95 piorou 30% em relação à semana passada, mas o teste agora roda numa máquina diferente. O que fazer?
+    opcoes:
+      - "Concluir que o código piorou"
+      - "Medir de novo a linha de base na máquina nova antes de comparar"
+      - "Ignorar a diferença"
+      - "Apagar o resultado antigo"
+    correta: 1
+    explicacao: Comparação só vale com o mesmo ambiente.
+  - id: i15-l6-pipeline
+    tipo: verdadeiro-falso
+    topico: gargalos
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um teste de performance curto na pipeline substitui os testes de carga num ambiente parecido com produção.
+    resposta: false
+    explicacao: Ele pega regressões grandes cedo, mas o volume e o ambiente são diferentes.
+  - id: i15-l6-relatorio
+    tipo: ordene
+    topico: gargalos
+    enunciado: Ordene as partes de um relatório de performance.
+    itens:
+      - "A pergunta que o teste responde"
+      - "Ambiente e diferenças em relação a produção"
+      - "Modelo de carga"
+      - "Resultados comparados com SLOs e linha de base"
+      - "Gargalos, riscos e recomendação"
+    explicacao: Contexto, método, resultado e decisão.
+  - id: i15-l6-ambiente
+    tipo: multipla-escolha
+    topico: gargalos
+    enunciado: O teste rodou numa máquina de desenvolvimento com banco em memória. Como reportar?
+    opcoes:
+      - "Dizer que a produção aguenta o mesmo volume"
+      - "Reportar os números como indicativos, explicar as diferenças do ambiente e o que precisa ser confirmado num ambiente parecido com produção"
+      - "Não reportar"
+      - "Multiplicar os números por 10"
+    correta: 1
+    explicacao: Honestidade sobre o ambiente evita decisões erradas.
+  - id: i15-l6-ache-bug
+    tipo: ache-o-bug
+    topico: gargalos
+    enunciado: Qual linha deste resumo de teste de uma livraria fictícia omite algo essencial?
+    formato: texto
+    linhas:
+      - "Pergunta - aguentamos 400 pedidos por minuto na promoção?"
+      - "Ambiente - homologação, com metade das máquinas de produção."
+      - "Resultado - média de 350 ms. Aprovado."
+      - "Recomendação - liberar a promoção."
+    linhaComBug: 2
+    explicacao: Só a média, sem percentis, sem taxa de erros e sem comparação com o SLO. Não dá para confiar no "aprovado".
+  - id: i15-l6-folga
+    tipo: multipla-escolha
+    topico: gargalos
+    enunciado: O teste de performance da pipeline falha uma vez por semana sem nenhuma mudança no código. O que ajustar?
+    opcoes:
+      - "Desligar o teste"
+      - "Dar folga aos limites, usar mais amostras e focar em regressões grandes; investigar a variação das máquinas"
+      - "Rodar de novo até passar, sempre"
+      - "Mudar o SLO de produção"
+    correta: 1
+    explicacao: O teste da pipeline precisa ser estável para ser levado a sério.
+  - id: i15-l6-melhore
+    tipo: melhore-o-prompt
+    topico: gargalos
+    enunciado: Melhore o prompt que pede à IA a análise de um resultado de teste de carga.
+    promptOriginal: "Meu teste de carga está bom?"
+    criterios:
+      - id: dados
+        descricao: Traz os números (percentis, erros, vazão)
+        palavrasChave: ["p95", "p99", "erro", "vazão", "requisições"]
+      - id: slo
+        descricao: Informa o SLO ou a meta
+        palavrasChave: ["slo", "meta", "objetivo"]
+      - id: ambiente
+        descricao: Descreve o ambiente e o modelo de carga
+        palavrasChave: ["ambiente", "máquina", "usuários", "carga"]
+      - id: pedido
+        descricao: Pede uma análise específica (gargalos, riscos, próximos passos)
+        palavrasChave: ["gargalo", "risco", "próximos passos", "recomend"]
+    exemploMelhorado: >-
+      Analise este teste de carga da API de uma biblioteca fictícia. Ambiente
+      - homologação com metade da memória de produção. Carga - 300 reservas
+      por minuto por 10 minutos, modelo aberto. Resultados - p50 220 ms, p95
+      1,1 s, p99 2,8 s, erros 0,3%, 4.950 requisições por minuto. SLO - p95
+      até 800 ms e erros abaixo de 1%. Diga se o SLO foi cumprido, quais
+      gargalos investigar primeiro, os riscos de usar esses números e os
+      próximos passos.
+    explicacao: Números, meta, ambiente e um pedido claro geram uma análise útil.
+  - id: i15-l6-julgue
+    tipo: julgue-a-ia
+    topico: gargalos
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA para revisar seu relatório de performance de uma agenda fictícia.
+    prompt: "Revise meu relatório de teste de carga."
+    saidaIA:
+      - texto: "Inclua a comparação com a linha de base da versão anterior."
+        temErro: false
+        porque: Correto.
+      - texto: "Explique as diferenças entre o ambiente do teste e produção."
+        temErro: false
+        porque: Correto.
+      - texto: "Remova a taxa de erros para o relatório ficar mais positivo."
+        temErro: true
+        porque: Esconder dados compromete a decisão e a confiança no time.
+      - texto: "Arredonde o p99 para baixo, ninguém vai notar."
+        temErro: true
+        porque: Relatório honesto mostra os números como foram medidos.
+    explicacao: O relatório existe para decidir bem, não para agradar.

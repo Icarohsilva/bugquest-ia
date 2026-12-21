@@ -1,0 +1,128 @@
+id: gargalos
+ilha: 15
+numero: 5
+titulo: "Gargalos e observabilidade"
+resumo: O teste mostra que ficou lento. A observabilidade mostra onde e por quê.
+duracaoMin: 9
+teoria:
+  - titulo: Métricas, logs e traces
+    texto: >-
+      Métricas são números ao longo do tempo (uso de CPU, requisições por
+      segundo, p95). Logs são registros de eventos. Traces seguem uma
+      requisição por todos os serviços e mostram quanto tempo ela passou em
+      cada parte. Juntos, formam a observabilidade. O OpenTelemetry é um
+      padrão aberto para coletar os três.
+  - titulo: RED e USE
+    texto: >-
+      Para serviços, o método RED olha taxa (Rate), erros (Errors) e
+      duração (Duration). Para recursos (CPU, memória, disco, rede,
+      conexões), o método USE olha utilização, saturação (fila esperando) e
+      erros. Começar por eles evita sair olhando gráficos ao acaso.
+  - titulo: Gargalos comuns
+    texto: >-
+      Consultas sem índice, o problema N+1 (uma consulta por item da lista),
+      pool de conexões pequeno, bloqueios no banco, chamadas externas lentas
+      sem tempo limite, falta de cache, processamento pesado na mesma thread
+      que atende requisições e vazamento de memória. Mude uma coisa por vez e
+      meça de novo para confirmar a causa.
+    exemplo: >-
+      O trace da listagem de reservas da biblioteca fictícia mostra 51
+      consultas ao banco para 50 reservas: uma para a lista e uma por livro.
+      É o N+1; uma consulta com junção resolve.
+exercicios:
+  - id: i15-l5-pilares
+    tipo: classifique
+    topico: gargalos
+    enunciado: Métrica, log ou trace?
+    categorias: ["Métrica", "Log", "Trace"]
+    itens:
+      - { texto: "Uso de CPU a cada 10 segundos", categoria: "Métrica" }
+      - { texto: "Registro: reserva 55 falhou por livro indisponível", categoria: "Log" }
+      - { texto: "Caminho de uma requisição pela API, banco e serviço de e-mail, com o tempo de cada etapa", categoria: "Trace" }
+      - { texto: "Requisições por segundo no endpoint de busca", categoria: "Métrica" }
+    explicacao: Cada pilar responde a um tipo de pergunta.
+  - id: i15-l5-red
+    tipo: multipla-escolha
+    topico: gargalos
+    enunciado: O que o método RED acompanha num serviço?
+    opcoes:
+      - "Rede, Energia e Disco"
+      - "Taxa de requisições, erros e duração"
+      - "Rotas, Endpoints e Domínios"
+      - "Releases, Eventos e Deploys"
+    correta: 1
+    explicacao: Rate, Errors e Duration.
+  - id: i15-l5-n1
+    tipo: multipla-escolha
+    topico: gargalos
+    enunciado: A listagem com 100 itens faz 101 consultas ao banco. Que problema é esse?
+    opcoes:
+      - "Falta de memória"
+      - "O problema N+1: uma consulta para a lista e uma para cada item"
+      - "Excesso de cache"
+      - "Problema de rede"
+    correta: 1
+    explicacao: Uma consulta com junção ou em lote resolve.
+  - id: i15-l5-saturacao
+    tipo: verdadeiro-falso
+    topico: gargalos
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um recurso pode estar com utilização moderada e mesmo assim saturado, com uma fila de trabalho esperando, como um pool de conexões cheio.
+    resposta: true
+    explicacao: Por isso o USE olha utilização e saturação separadamente.
+  - id: i15-l5-ache-bug
+    tipo: ache-o-bug
+    topico: gargalos
+    enunciado: Qual linha deste código de uma API fictícia é o gargalo provável numa listagem?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "const reservas = await db.all('SELECT * FROM reservas WHERE leitora_id = ?', leitora);"
+      - "for (const r of reservas) {"
+      - "  r.livro = await db.get('SELECT * FROM livros WHERE id = ?', r.livro_id);"
+      - "}"
+      - "return reservas;"
+    linhaComBug: 2
+    explicacao: Uma consulta por reserva (N+1). Busque os livros numa única consulta com junção ou com IN.
+  - id: i15-l5-timeout
+    tipo: multipla-escolha
+    topico: gargalos
+    enunciado: Durante o teste, todas as requisições ficaram lentas quando o serviço externo de e-mail demorou. O que provavelmente faltou?
+    opcoes:
+      - "Mais cores no painel"
+      - "Tempo limite (timeout) e processamento assíncrono para a chamada externa"
+      - "Mais logs"
+      - "Um SLA mais curto"
+    correta: 1
+    explicacao: Dependência lenta sem timeout segura as requisições e esgota recursos.
+  - id: i15-l5-ordene
+    tipo: ordene
+    topico: gargalos
+    enunciado: Ordene a investigação de um gargalo.
+    itens:
+      - "Ver no teste onde o tempo ou os erros pioraram"
+      - "Olhar RED do serviço e USE dos recursos no mesmo período"
+      - "Abrir traces das requisições lentas"
+      - "Formular uma hipótese e mudar uma coisa"
+      - "Rodar o teste de novo e comparar"
+    explicacao: Do sintoma à causa, com uma mudança por vez.
+  - id: i15-l5-julgue
+    tipo: julgue-a-ia
+    topico: gargalos
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA ajuda para achar o gargalo da API de uma livraria fictícia.
+    prompt: "O p95 da API subiu muito sob carga. O que faço?"
+    saidaIA:
+      - texto: "Veja os traces das requisições lentas para saber onde o tempo foi gasto."
+        temErro: false
+        porque: Correto.
+      - texto: "Confira utilização e saturação de CPU, memória e conexões do banco."
+        temErro: false
+        porque: Correto, é o USE.
+      - texto: "Aplique dez otimizações de uma vez para ganhar tempo."
+        temErro: true
+        porque: Sem mudar uma coisa por vez, você não sabe o que resolveu.
+      - texto: "Dobre o número de servidores; isso sempre resolve qualquer lentidão."
+        temErro: true
+        porque: Se o gargalo é o banco ou uma dependência externa, mais servidores podem piorar.
+    explicacao: Evidência, hipótese, uma mudança, nova medição.

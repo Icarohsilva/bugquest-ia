@@ -1,0 +1,140 @@
+id: planejamento-performance
+ilha: 15
+numero: 2
+titulo: "Modelo de carga e k6"
+resumo: Simular o movimento real é metade do teste. A outra metade é um script confiável.
+duracaoMin: 9
+teoria:
+  - titulo: Modelo de carga
+    texto: >-
+      O modelo descreve o que os usuários fazem: quais fluxos, em que
+      proporção, com que frequência, com quanto tempo de pausa entre ações e
+      com quais dados. Ele vem de dados reais (analytics, logs) ou de
+      hipóteses declaradas. Um teste que só martela uma página com o mesmo
+      dado mede o cache, não o sistema.
+    exemplo: >-
+      Na biblioteca fictícia, 70% das visitas só buscam livros, 20% reservam
+      e 10% renovam. O script reproduz essa mistura, com termos de busca
+      variados.
+  - titulo: Modelo aberto e fechado
+    texto: >-
+      No modelo fechado, um número fixo de usuários virtuais repete o fluxo;
+      se o sistema fica lento, eles mandam menos requisições, e a lentidão
+      parece menor do que é. No modelo aberto, as chegadas acontecem num
+      ritmo definido (por exemplo, 50 por segundo), como na vida real, e a
+      fila aparece. Para medir tempo de resposta sob demanda real, prefira o
+      modelo aberto.
+  - titulo: k6 em poucas linhas
+    texto: >-
+      O k6 é uma ferramenta gratuita e de código aberto em que o teste é um
+      script em JavaScript. As options definem usuários virtuais, duração,
+      estágios (stages) ou cenários com ritmo de chegada; check verifica as
+      respostas; thresholds definem os critérios de aprovação, como
+      http_req_duration com p(95) abaixo de 500. Rode com k6 run script.js.
+    exemplo: >-
+      export const options = { stages: [ { duration: '1m', target: 20 }, {
+      duration: '3m', target: 20 }, { duration: '1m', target: 0 } ],
+      thresholds: { http_req_duration: ['p(95)<500'], http_req_failed:
+      ['rate<0.01'] } };
+exercicios:
+  - id: i15-l2-modelo
+    tipo: multipla-escolha
+    topico: tipos-teste-performance
+    enunciado: Qual script representa melhor o movimento real de uma livraria on-line?
+    opcoes:
+      - "Todos os usuários abrem a mesma página de produto sem parar, sem pausa"
+      - "Mistura de buscas, visualizações e compras na proporção do analytics, com pausas e dados variados"
+      - "Só o login, mil vezes por segundo"
+      - "Só a página Sobre nós"
+    correta: 1
+    explicacao: Mistura, pausas e dados variados aproximam o teste da realidade.
+  - id: i15-l2-cache
+    tipo: verdadeiro-falso
+    topico: tipos-teste-performance
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Buscar sempre o mesmo termo no teste pode deixar os resultados otimistas demais por causa de cache.
+    resposta: true
+    explicacao: Varie os dados para o teste não medir só o cache.
+  - id: i15-l2-aberto
+    tipo: multipla-escolha
+    topico: tipos-teste-performance
+    enunciado: Por que o modelo fechado pode esconder a lentidão?
+    opcoes:
+      - "Porque ele não mede tempo"
+      - "Porque, com o sistema lento, os usuários virtuais demoram mais e mandam menos requisições, aliviando a carga justo quando ela deveria se acumular"
+      - "Porque ele só funciona à noite"
+      - "Não esconde"
+    correta: 1
+    explicacao: No modelo aberto as chegadas continuam no mesmo ritmo, como na vida real.
+  - id: i15-l2-k6
+    tipo: classifique
+    topico: tipos-teste-performance
+    enunciado: O que cada parte do script k6 faz?
+    categorias: ["Define a carga", "Verifica respostas", "Define aprovação"]
+    itens:
+      - { texto: "stages com duração e alvo de usuários", categoria: "Define a carga" }
+      - { texto: "check(r, { 'status 200': (r) => r.status === 200 })", categoria: "Verifica respostas" }
+      - { texto: "thresholds com http_req_duration p(95)<500", categoria: "Define aprovação" }
+      - { texto: "cenário com ritmo de chegada constante", categoria: "Define a carga" }
+    explicacao: Carga, verificação e critério são peças diferentes.
+  - id: i15-l2-ache-bug
+    tipo: ache-o-bug
+    topico: tipos-teste-performance
+    enunciado: Qual linha deste script k6 deixa o teste sem critério de aprovação real?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "export const options = {"
+      - "  vus: 30,"
+      - "  duration: '5m',"
+      - "  thresholds: { http_req_duration: ['p(95)<60000'] },"
+      - "};"
+      - "export default function () {"
+      - "  const r = http.get('http://localhost:3000/api/livros?busca=machado');"
+      - "  check(r, { 'status 200': (r) => r.status === 200 });"
+      - "  sleep(1);"
+      - "}"
+    linhaComBug: 3
+    explicacao: Um p95 abaixo de 60 segundos aprova quase qualquer coisa. O limite deve vir do SLO, e convém um threshold de taxa de erro.
+  - id: i15-l2-pausa
+    tipo: multipla-escolha
+    topico: tipos-teste-performance
+    enunciado: Para que serve o sleep entre as ações do usuário virtual?
+    opcoes:
+      - "Para o teste demorar mais à toa"
+      - "Para simular o tempo que uma pessoa leva lendo ou pensando entre uma ação e outra"
+      - "Para economizar energia"
+      - "Para esconder erros"
+    correta: 1
+    explicacao: Sem pausa, cada usuário virtual vira uma metralhadora de requisições irreal.
+  - id: i15-l2-ordene
+    tipo: ordene
+    topico: tipos-teste-performance
+    enunciado: Ordene o planejamento de um teste de carga.
+    itens:
+      - "Levantar fluxos e proporções a partir de dados"
+      - "Definir dados de teste variados"
+      - "Escolher o modelo (aberto ou fechado) e o ritmo"
+      - "Escrever o script com checks e thresholds"
+      - "Rodar a fumaça e ajustar"
+    explicacao: Modelo primeiro, script depois.
+  - id: i15-l2-julgue
+    tipo: julgue-a-ia
+    topico: tipos-teste-performance
+    enunciado: Marque o que está ERRADO no script que a IA sugeriu.
+    contexto: Você pediu à IA um script k6 para a API de uma biblioteca fictícia rodando na sua máquina.
+    prompt: "Escreva um script k6 de carga para a minha API."
+    saidaIA:
+      - texto: "Usa stages para subir, manter e descer a carga."
+        temErro: false
+        porque: Estrutura comum.
+      - texto: "Tem checks de status e thresholds de p95 e taxa de erro."
+        temErro: false
+        porque: Critérios claros.
+      - texto: "Aponta para a API de produção de um parceiro para ter números reais."
+        temErro: true
+        porque: Sem autorização, isso é carga contra terceiros.
+      - texto: "Coloca o token de administrador real direto no script."
+        temErro: true
+        porque: Segredo no repositório. Use variáveis de ambiente e usuários de teste.
+    explicacao: Ambiente autorizado e nada de segredo no script.

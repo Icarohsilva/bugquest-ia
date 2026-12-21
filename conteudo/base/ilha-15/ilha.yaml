@@ -1,0 +1,50 @@
+# Ilha 15, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 15
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 15
+  titulo: "A Loja Bugada aguenta a Black Friday?"
+  contexto: >-
+    O time espera muito movimento numa promoção e quer saber se a Loja
+    Bugada aguenta. Você vai planejar e rodar testes de performance na sua
+    máquina, começando pelo fluxo "{{fluxo}}", com um teste do tipo
+    {{tipo}}.
+  requisitos:
+    - "Rode a loja localmente (npm run loja, em http://localhost:3000) e teste só ela. Nunca rode carga contra sites de terceiros nem contra a API de um provedor de IA."
+    - "Proponha SLOs para \"{{fluxo}}\" (por exemplo, 95% das requisições abaixo de um tempo e taxa de erro máxima), explicando de onde veio cada número."
+    - "Escreva um script k6 (grátis e de código aberto) para \"{{fluxo}}\", com checks de status, thresholds ligados aos seus SLOs e um modelo de carga para o teste do tipo {{tipo}}."
+    - "Rode primeiro um teste leve de fumaça, depois o teste do tipo {{tipo}}. Registre p50, p95, p99, taxa de erros e vazão, e explique por que você não usa só a média."
+    - "Observe a máquina durante o teste (CPU, memória do processo da loja) e aponte o provável gargalo, com a evidência."
+    - "Coloque um teste curto de performance na pipeline com thresholds, para pegar regressões grandes."
+  restricoes:
+    - "A Bia deve rodar no modo sem chave durante os testes de carga: carga no modo com IA gera custo e pode violar os termos do provedor."
+    - "Lembre que a loja usa banco em memória na sua máquina: os números não valem para produção. Diga o que mudaria num ambiente real."
+  entregaveis:
+    - "Um arquivo entrega-ilha-15.md com: os SLOs e a origem dos números, o script k6, o modelo de carga, os resultados (tabela com percentis, erros e vazão), o gargalo encontrado e as limitações do ambiente."
+    - "Link do PR com o teste curto de performance na pipeline."
+  criteriosAceite:
+    - "O modelo de carga combina com o tipo de teste pedido e está justificado."
+    - "Os resultados usam percentis e taxa de erro, não só média."
+    - "Os thresholds do k6 refletem os SLOs propostos."
+    - "O gargalo apontado tem evidência e as limitações do ambiente estão claras."
+  variaveis:
+    fluxo:
+      - "busca e listagem de produtos"
+      - "carrinho com itens e cupom"
+      - "simulação de frete"
+      - "cadastro e login"
+    tipo:
+      - "carga (movimento esperado)"
+      - "estresse (até quebrar)"
+      - "pico (subida repentina)"
+      - "resistência (longa duração)"
+  perguntasDecisao:
+    - "Qual SLO você mais teve dúvida ao definir, e como decidiria com dados reais?"
+    - "Onde a loja começou a degradar e qual foi o primeiro sinal?"
+    - "Que teste você rodaria antes da promoção num ambiente parecido com produção?"
+  rubrica: padrao

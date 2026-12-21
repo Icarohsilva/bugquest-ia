@@ -1,0 +1,126 @@
+id: tipos-teste-performance
+ilha: 15
+numero: 1
+titulo: "Carga, estresse, pico e resistência"
+resumo: Cada tipo de teste de performance responde a uma pergunta diferente.
+duracaoMin: 8
+teoria:
+  - titulo: Os tipos
+    texto: >-
+      Teste de carga verifica o comportamento com o movimento esperado (um
+      dia normal ou o pico previsto). Estresse aumenta a carga além do
+      esperado até degradar ou quebrar, para achar o limite e ver como o
+      sistema falha e se recupera. Pico (spike) aplica uma subida repentina.
+      Resistência (soak) mantém carga por horas, para achar vazamentos de
+      memória e degradação lenta.
+  - titulo: A pergunta certa
+    texto: >-
+      Antes de escolher o tipo, escreva a pergunta: "aguentamos 500
+      pedidos por minuto com p95 abaixo de 800 ms?" é carga. "Onde
+      quebramos e o que acontece?" é estresse. "E se uma campanha mandar
+      milhares de pessoas no mesmo minuto?" é pico. "Depois de 8 horas o
+      sistema continua igual?" é resistência.
+    exemplo: >-
+      A biblioteca fictícia abre as inscrições do clube de leitura às 9h, e
+      todo mundo entra na mesma hora. A pergunta pede um teste de pico.
+  - titulo: Comece pequeno
+    texto: >-
+      Um teste de fumaça de performance (poucos usuários, pouco tempo)
+      confirma que o script funciona e dá uma linha de base. Só depois rode
+      os testes maiores. E sempre em ambiente autorizado: carga contra
+      sistemas de terceiros pode derrubar serviços e violar termos de uso.
+exercicios:
+  - id: i15-l1-tipo
+    tipo: classifique
+    topico: tipos-teste-performance
+    enunciado: Qual tipo de teste responde a cada pergunta?
+    categorias: ["Carga", "Estresse", "Pico", "Resistência"]
+    itens:
+      - { texto: "Aguentamos o movimento normal de uma segunda-feira?", categoria: "Carga" }
+      - { texto: "Até quantos usuários o sistema vai antes de cair?", categoria: "Estresse" }
+      - { texto: "E se 5 mil pessoas abrirem o link da campanha no mesmo minuto?", categoria: "Pico" }
+      - { texto: "Depois de 10 horas de uso contínuo a memória continua estável?", categoria: "Resistência" }
+    explicacao: A pergunta define o tipo.
+  - id: i15-l1-soak
+    tipo: multipla-escolha
+    topico: tipos-teste-performance
+    enunciado: Qual problema o teste de resistência costuma revelar?
+    opcoes:
+      - "Erro de digitação na tela"
+      - "Vazamento de memória e degradação lenta ao longo de horas"
+      - "Falta de texto alternativo"
+      - "Cupom aplicado duas vezes"
+    correta: 1
+    explicacao: Problemas que só aparecem com o tempo.
+  - id: i15-l1-estresse
+    tipo: verdadeiro-falso
+    topico: tipos-teste-performance
+    enunciado: Verdadeiro ou falso?
+    afirmacao: No teste de estresse, além de achar o limite, interessa saber como o sistema falha e se ele se recupera quando a carga cai.
+    resposta: true
+    explicacao: Falhar com elegância e se recuperar é tão importante quanto o limite.
+  - id: i15-l1-terceiros
+    tipo: multipla-escolha
+    topico: tipos-teste-performance
+    enunciado: Um colega quer rodar um teste de carga contra o site de um concorrente para comparar. O que dizer?
+    opcoes:
+      - "Boa ideia, é só um teste"
+      - "Não. Carga sem autorização pode derrubar o serviço e violar a lei e os termos de uso. Teste só sistemas autorizados"
+      - "Só se for à noite"
+      - "Só com poucos usuários"
+    correta: 1
+    explicacao: Teste de carga sem autorização se parece com um ataque.
+  - id: i15-l1-ordene
+    tipo: ordene
+    topico: tipos-teste-performance
+    enunciado: Ordene uma campanha de testes de performance.
+    itens:
+      - "Escrever as perguntas que o teste precisa responder"
+      - "Rodar um teste de fumaça para validar o script"
+      - "Rodar o teste de carga com o movimento esperado"
+      - "Rodar estresse e pico para achar limites"
+      - "Rodar resistência para ver a estabilidade no tempo"
+    explicacao: Do pequeno ao grande, cada um com sua pergunta.
+  - id: i15-l1-ache-bug
+    tipo: ache-o-bug
+    topico: tipos-teste-performance
+    enunciado: Qual linha deste plano de testes de uma agenda fictícia está com o tipo de teste errado para a pergunta?
+    formato: texto
+    linhas:
+      - "Pergunta 1 - aguentamos 200 agendamentos por minuto? → teste de carga com 200 por minuto"
+      - "Pergunta 2 - onde o sistema quebra? → teste de estresse subindo a carga aos poucos"
+      - "Pergunta 3 - a memória vaza ao longo do dia? → teste de pico de 2 minutos"
+      - "Pergunta 4 - e se todo mundo entrar às 7h? → teste de pico com subida repentina"
+    linhaComBug: 2
+    explicacao: Vazamento ao longo do dia pede um teste de resistência de várias horas, não um pico curto.
+  - id: i15-l1-fumaca
+    tipo: multipla-escolha
+    topico: tipos-teste-performance
+    enunciado: Para que serve um teste de fumaça de performance?
+    opcoes:
+      - "Para medir o limite do sistema"
+      - "Para confirmar que o script e o ambiente funcionam e ter uma linha de base, antes dos testes grandes"
+      - "Para testar o alarme de incêndio"
+      - "Para gerar relatórios bonitos"
+    correta: 1
+    explicacao: Evita gastar horas num teste grande com script quebrado.
+  - id: i15-l1-julgue
+    tipo: julgue-a-ia
+    topico: tipos-teste-performance
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA um plano de performance para uma livraria on-line fictícia antes de uma promoção.
+    prompt: "Que testes de performance faço antes da promoção?"
+    saidaIA:
+      - texto: "Comece com um teste de fumaça e depois um teste de carga com o movimento previsto."
+        temErro: false
+        porque: Bom começo.
+      - texto: "Faça um teste de pico simulando a abertura da promoção."
+        temErro: false
+        porque: Combina com o risco.
+      - texto: "Rode o estresse direto em produção no horário de maior movimento."
+        temErro: true
+        porque: Pode derrubar o serviço para clientes reais.
+      - texto: "Um teste de 5 minutos é suficiente para descartar vazamentos de memória."
+        temErro: true
+        porque: Vazamentos aparecem ao longo de horas. Isso pede resistência.
+    explicacao: Tipo certo, ambiente certo, duração certa.
