@@ -4,8 +4,10 @@
  */
 import { z } from 'zod';
 import { checarCoberturaTopicos } from '../conteudo/parse';
+import { checarReforco } from '../conteudo/reforco';
 import {
   ConteudoIlhaSchema,
+  ReforcoIlhaSchema,
   CorrecaoIASchema,
   FonteSchema,
   type ConteudoIlha,
@@ -14,6 +16,7 @@ import {
   type Fonte,
   type Grade,
   type Licao,
+  type ReforcoIlha,
   type Rubrica,
 } from '../schemas';
 import { gerarJSON, preencherTemplate } from './json';
@@ -22,6 +25,7 @@ import type { ProvedorIA, RespostaIA } from './provedores/tipos';
 export interface Templates {
   curador: string;
   geradorIlha: string;
+  reforco: string;
   avaliador: string;
   notaPrompt: string;
 }
@@ -160,6 +164,69 @@ export async function gerarIlha(args: {
   );
   // As fontes oficiais são as do Curador: a IA não pode trocá-las.
   return { conteudo: { ...dados, origem: 'gerado-ia', fontes: args.fontes, modelo: args.provedor.modelo }, respostas };
+}
+
+type TopicoReforco = { id: string; titulo: string; pct: number | null };
+
+export function promptReforco(args: {
+  templates: Templates;
+  ilhaGrade: Grade['ilhas'][number];
+  topicos: TopicoReforco[];
+  licoesOficiais: { titulo: string; resumo: string }[];
+  perfil: { nivel: string; objetivo: string };
+  hoje: string;
+  exemploLicao: Licao;
+}) {
+  return preencherTemplate(args.templates.reforco, {
+    ilha_json: JSON.stringify(args.ilhaGrade, null, 2),
+    topicos_json: JSON.stringify(args.topicos, null, 2),
+    licoes_oficiais: args.licoesOficiais.map((l) => `- ${l.titulo}: ${l.resumo}`).join('\n'),
+    perfil: `Nível: ${args.perfil.nivel}. Objetivo de carreira: ${args.perfil.objetivo || 'não informado'}.`,
+    data_hoje: args.hoje,
+    exemplo_licao: JSON.stringify(args.exemploLicao, null, 2),
+  });
+}
+
+export async function gerarReforco(args: {
+  provedor: ProvedorIA;
+  templates: Templates;
+  grade: Grade;
+  oficial: ConteudoIlha;
+  topicos: TopicoReforco[];
+  perfil: { nivel: string; objetivo: string };
+  hoje: string;
+  exemploLicao: Licao;
+  sinal?: AbortSignal;
+  aoTentar?: (n: number) => void;
+}): Promise<{ reforco: ReforcoIlha; respostas: RespostaIA[] }> {
+  const ilhaGrade = args.grade.ilhas.find((i) => i.numero === args.oficial.ilha);
+  if (!ilhaGrade) throw new Error(`Ilha ${args.oficial.ilha} não existe na grade`);
+  const mensagem = promptReforco({
+    templates: args.templates,
+    ilhaGrade,
+    topicos: args.topicos,
+    licoesOficiais: args.oficial.licoes.map((l) => ({ titulo: l.titulo, resumo: l.resumo })),
+    perfil: args.perfil,
+    hoje: args.hoje,
+    exemploLicao: args.exemploLicao,
+  });
+  const pedidos = args.topicos.map((t) => t.id);
+  const { dados, respostas } = await gerarJSON(
+    args.provedor,
+    { sistema: 'Você escreve conteúdo educacional original em português do Brasil e responde sempre em JSON válido.', mensagem, pesquisarWeb: false, maxTokens: 16000, sinal: args.sinal },
+    ReforcoIlhaSchema,
+    {
+      aoTentar: args.aoTentar,
+      validarExtra: (r) => [
+        ...(r.topicos.length !== pedidos.length || pedidos.some((t) => !r.topicos.includes(t))
+          ? [`"topicos" deveria ser exatamente: ${pedidos.join(', ')}`]
+          : []),
+        ...checarReforco(r, args.oficial, args.grade),
+      ],
+    },
+  );
+  // A data vem do código e o modelo, do provedor: a IA não decide nenhum dos dois.
+  return { reforco: { ...dados, geradoEm: new Date().toISOString(), modelo: args.provedor.modelo }, respostas };
 }
 
 export function promptAvaliador(t: Templates, rubrica: Rubrica, enunciado: EnunciadoAvaliacao, entrega: string, respostasDecisao: { pergunta: string; resposta: string }[]) {

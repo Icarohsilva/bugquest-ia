@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { gerarJSON, extrairJSON, preencherTemplate } from './json';
-import { aplicarOrcamento, fontesReaproveitaveis } from './servicos';
+import { aplicarOrcamento, fontesReaproveitaveis, gerarReforco, promptReforco } from './servicos';
+import { TEMPLATES } from './templates';
+import { grade, ilhasBase } from '../conteudo/repositorio';
 import { estimar, custoUSD } from './custo';
 import type { ProvedorIA } from './provedores/tipos';
-import type { Fonte } from '../schemas';
+import type { Fonte, Licao } from '../schemas';
 
 const fonte = (id: string, preco: number, extra: Partial<Fonte> = {}): Fonte => ({
   id,
@@ -64,5 +66,65 @@ describe('custo', () => {
     expect(custoUSD('openai', 'qualquer', 1000, 1000)).toBeNull();
     expect(custoUSD('ollama', 'x', 1000, 1000)).toBe(0);
     expect(estimar('anthropic', 'claude-haiku-5-5', 'x'.repeat(3500), 1000, 5).brl).toBeCloseTo(((1000 * 0.1 + 1000 * 0.5) / 1e6) * 5);
+  });
+});
+
+describe('reforço', () => {
+  const oficial = ilhasBase[1];
+  const ilhaGrade = grade.ilhas.find((i) => i.numero === 1)!;
+  const topico = 'pensamento-critico-ia';
+  const topicos = [{ id: topico, titulo: 'Pensamento crítico sobre respostas de IA', pct: 40 }];
+  const perfil = { nivel: 'iniciante', objetivo: 'QA' };
+  const base = oficial.licoes.find((l) => l.id === 'pensamento-critico-ia') as Licao;
+  const licaoReforco = (prefixo: string, topicoEx = topico) => ({
+    ...base,
+    id: `reforco-${topico}`,
+    exercicios: base.exercicios.map((e, i) => ({ ...e, id: `${prefixo}-${i}`, topico: topicoEx })),
+  });
+  const reforcoJSON = (licao: unknown) => '```json\n' + JSON.stringify({ ilha: 1, geradoEm: '2000-01-01T00:00:00.000Z', topicos: [topico], licoes: [licao] }) + '\n```';
+  const resp = (texto: string) => ({ texto, modelo: 'm', tokensEntrada: 10, tokensSaida: 5, buscasWeb: 0 });
+  const args = (provedor: ProvedorIA) => ({ provedor, templates: TEMPLATES, grade, oficial, topicos, perfil, hoje: '2026-12-21', exemploLicao: base });
+
+  it('tenta de novo quando a IA usa tópico não pedido ou id repetido da ilha oficial', async () => {
+    const respostas = [reforcoJSON(licaoReforco('rf1', 'principios-de-teste')), reforcoJSON(licaoReforco('rf1'))];
+    const gerarTexto = vi.fn(async () => resp(respostas.shift() as string));
+    const provedor: ProvedorIA = { id: 'ollama', nome: 'teste', modelo: 'modelo-x', suportaPesquisaWeb: false, gerarTexto };
+    const r = await gerarReforco(args(provedor));
+    expect(gerarTexto).toHaveBeenCalledTimes(2);
+    expect((gerarTexto.mock.calls[1] as unknown as [{ mensagem: string }])[0].mensagem).toContain('principios-de-teste');
+    expect(r.reforco.modelo).toBe('modelo-x');
+    expect(r.reforco.topicos).toEqual([topico]);
+    expect(r.reforco.geradoEm).not.toBe('2000-01-01T00:00:00.000Z');
+    expect(r.respostas).toHaveLength(2);
+  });
+
+  it('falha com clareza depois de 3 tentativas com id colidindo com a ilha oficial', async () => {
+    const colide = reforcoJSON(licaoReforco('x')).replace('"x-0"', JSON.stringify(oficial.licoes[0].exercicios[0].id));
+    const gerarTexto = vi.fn(async () => resp(colide));
+    const provedor: ProvedorIA = { id: 'ollama', nome: 'teste', modelo: 'm', suportaPesquisaWeb: false, gerarTexto };
+    await expect(gerarReforco(args(provedor))).rejects.toThrow();
+    expect(gerarTexto).toHaveBeenCalledTimes(3);
+  });
+
+  it('exige que os tópicos devolvidos sejam iguais aos pedidos', async () => {
+    const outro = JSON.parse(reforcoJSON(licaoReforco('rf2')).replace(/```json\n|\n```/g, ''));
+    outro.topicos = ['principios-de-teste'];
+    outro.licoes[0].exercicios.forEach((e: { topico: string }) => (e.topico = 'principios-de-teste'));
+    const gerarTexto = vi.fn(async () => resp('```json\n' + JSON.stringify(outro) + '\n```'));
+    const provedor: ProvedorIA = { id: 'ollama', nome: 'teste', modelo: 'm', suportaPesquisaWeb: false, gerarTexto };
+    await expect(gerarReforco(args(provedor))).rejects.toThrow();
+    expect(gerarTexto).toHaveBeenCalledTimes(3);
+  });
+
+  it('o prompt traz tópico, lições oficiais e proíbe a Loja Bugada', () => {
+    const p = promptReforco({ templates: TEMPLATES, ilhaGrade, topicos, licoesOficiais: oficial.licoes.map((l) => ({ titulo: l.titulo, resumo: l.resumo ?? '' })), perfil, hoje: '2026-12-21', exemploLicao: base });
+    expect(p).toContain(topicos[0].titulo);
+    for (const l of oficial.licoes) expect(p).toContain(l.titulo);
+    expect(p).not.toMatch(/\{\{\w+\}\}/);
+    const linhas = p.split('\n').filter((l) => l.includes('Loja Bugada'));
+    expect(linhas.length).toBeGreaterThan(0);
+    for (const l of linhas) expect(l.toLowerCase()).toContain('nunca');
+    expect(p).toMatch(/biblioteca/);
+    expect(p).not.toMatch(/pós-graduação(?! nem)/);
   });
 });
