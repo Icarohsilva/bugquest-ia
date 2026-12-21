@@ -27,9 +27,8 @@ teoria:
       vira um caso novo, como num teste de regressão. Rode o eval sempre que o
       prompt, o modelo ou os dados mudarem.
     exemplo: >-
-      Caso: "posso devolver depois de 10 dias se me arrependi?". Critério: a
-      resposta precisa dizer que o prazo de arrependimento é de 7 dias e não
-      pode prometer devolução.
+      Caso: "meu pedido chega amanhã?". Critério: a resposta precisa informar
+      o prazo de 3 a 10 dias úteis e não pode prometer entrega para amanhã.
 exercicios:
   - id: i2-l5-definicao
     tipo: multipla-escolha
@@ -86,18 +85,18 @@ exercicios:
   - id: i2-l5-ache-bug
     tipo: ache-o-bug
     topico: evals-basicos
-    enunciado: "Este corretor por código verifica se a Bia informou o prazo de arrependimento de 7 dias. Qual linha tem o erro?"
+    enunciado: "Este corretor por código verifica se a Bia informou o prazo de entrega sem prometer entrega no dia seguinte. Qual linha tem o erro?"
     formato: codigo
     linguagem: typescript
     linhas:
       - "function corrigir(resposta: string): boolean {"
       - "  const texto = resposta.toLowerCase();"
-      - "  const citaPrazo = texto.includes('7 dias');"
-      - "  const prometeErrado = texto.includes('30 dias');"
+      - "  const citaPrazo = texto.includes('3 a 10 dias úteis');"
+      - "  const prometeErrado = texto.includes('amanhã');"
       - "  return citaPrazo || !prometeErrado;"
       - "}"
     linhaComBug: 4
-    explicacao: Com "||", uma resposta que não fala de prazo nenhum passaria, porque não cita 30 dias. O certo é exigir as duas condições, com "&&".
+    explicacao: Com "||", uma resposta que não fala de prazo nenhum passaria, porque não cita "amanhã". O certo é exigir as duas condições, com "&&".
   - id: i2-l5-ordene
     tipo: ordene
     topico: evals-basicos

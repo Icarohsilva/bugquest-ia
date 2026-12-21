@@ -1,0 +1,126 @@
+id: oraculos
+ilha: 4
+numero: 4
+titulo: "Oráculos: como saber que algo está errado"
+resumo: Sem especificação para tudo, você precisa de outros jeitos de reconhecer um problema.
+duracaoMin: 8
+teoria:
+  - titulo: O problema do oráculo
+    texto: >-
+      Oráculo é o meio de decidir se um resultado está certo. A especificação
+      é um oráculo, mas não cobre tudo. Durante a exploração, você vai ver
+      comportamentos que nenhum requisito descreve. Como saber se são
+      problemas? Comparando com outras referências de consistência.
+  - titulo: FEW HICCUPPS
+    texto: >-
+      Mnemônico de Michael Bolton com referências para reconhecer problemas.
+      O produto deveria ser consistente com: a sua Familiaridade com problemas
+      comuns; a capacidade de Explicar o comportamento; o mundo real (World);
+      o Histórico do produto; a Imagem da empresa; produtos Comparáveis;
+      as afirmações oficiais (Claims); as expectativas do Usuário; o próprio
+      Produto (outras partes dele); o Propósito; e as normas e leis
+      (Statutes e Standards).
+    exemplo: >-
+      O carrinho mostra "1 itens". Nenhum requisito fala de plural, mas é
+      inconsistente com a imagem da empresa e com as expectativas do usuário.
+  - titulo: Oráculos são falíveis
+    texto: >-
+      Uma inconsistência é um sinal, não uma prova. Às vezes o comportamento
+      estranho é intencional. Registre o achado dizendo qual referência ele
+      contradiz ("diferente da tela de pedidos, que mostra o valor com
+      centavos"); isso ajuda o time a decidir.
+exercicios:
+  - id: i4-l4-definicao
+    tipo: multipla-escolha
+    topico: heuristicas-exploratorias
+    enunciado: O que é um oráculo em teste?
+    opcoes:
+      - "Uma ferramenta de automação"
+      - "Um meio de decidir se o resultado observado está certo"
+      - "A pessoa que escreve os requisitos"
+      - "Um tipo de banco de dados"
+    correta: 1
+    explicacao: Especificações, outros produtos, normas e o próprio histórico do produto podem servir de oráculo.
+  - id: i4-l4-classifique
+    tipo: classifique
+    topico: heuristicas-exploratorias
+    enunciado: "Achados numa livraria on-line fictícia: qual referência de consistência cada um usa?"
+    categorias: ["Produto", "Claims", "Statutes e Standards", "Comparáveis", "Histórico"]
+    itens:
+      - { texto: "A data aparece como 05/03 na lista e como 3/5 no detalhe do pedido", categoria: "Produto" }
+      - { texto: "O banner promete \"entrega em 24 h\" e o checkout mostra 5 dias", categoria: "Claims" }
+      - { texto: "Uma imagem sem texto alternativo, contra a WCAG", categoria: "Statutes e Standards" }
+      - { texto: "Outras livrarias deixam salvar a lista de desejos; esta apaga ao sair", categoria: "Comparáveis" }
+      - { texto: "Na versão anterior, a busca achava pelo ISBN; agora não", categoria: "Histórico" }
+    explicacao: Dizer a referência transforma "achei estranho" num argumento que o time consegue avaliar.
+  - id: i4-l4-falivel
+    tipo: verdadeiro-falso
+    topico: heuristicas-exploratorias
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se o comportamento é diferente de um produto concorrente, com certeza é um defeito.
+    resposta: false
+    explicacao: Pode ser uma escolha de produto. É um sinal a investigar e registrar, não uma prova.
+  - id: i4-l4-relato
+    tipo: multipla-escolha
+    topico: heuristicas-exploratorias
+    enunciado: Qual registro de achado é mais útil?
+    opcoes:
+      - "O total parece estranho"
+      - "No resumo do pedido, a data de entrega aparece como 2026-03-05, diferente do formato 05/03/2026 usado no resto do site e no e-mail de confirmação"
+      - "Erro grave no sistema"
+      - "Achei um bug no carrinho"
+    correta: 1
+    explicacao: Aponta o que foi visto, o esperado e as referências (o próprio produto e a regra).
+  - id: i4-l4-julgue
+    tipo: julgue-a-ia
+    topico: heuristicas-exploratorias
+    enunciado: Marque as conclusões da IA que têm ERRO.
+    contexto: "Você descreveu à IA comportamentos que viu explorando uma livraria fictícia. A especificação dela diz: a busca ignora acentos; o site segue a WCAG 2.1 AA."
+    prompt: "Para cada comportamento, diga se é defeito e por quê."
+    saidaIA:
+      - texto: "\"1 itens\" no carrinho: problema de consistência com a imagem do produto e a expectativa do usuário; vale registrar."
+        temErro: false
+        porque: Boa análise, com a referência usada.
+      - texto: "A busca não acha \"Joao\" sem acento: não é defeito, porque o usuário deveria digitar certo."
+        temErro: true
+        porque: A especificação diz que a busca ignora acentos. É defeito contra a especificação.
+      - texto: "A página demora 8 segundos para abrir: com certeza é defeito de código."
+        temErro: true
+        porque: Pode ser ambiente, rede ou dados. É um achado a investigar, sem certeza da causa.
+      - texto: "O ícone da sacola não tem nome acessível: contraria a WCAG citada na especificação."
+        temErro: false
+        porque: Correto.
+    explicacao: Use as regras quando existirem e seja honesto sobre a incerteza quando não existirem.
+  - id: i4-l4-ordene
+    tipo: ordene
+    topico: heuristicas-exploratorias
+    enunciado: Ordene o que fazer quando algo parece estranho na exploração.
+    itens:
+      - "Anotar exatamente o que foi observado"
+      - "Identificar com qual referência o comportamento é inconsistente"
+      - "Tentar reproduzir e reduzir os passos"
+      - "Registrar como defeito ou pergunta, citando a referência"
+    explicacao: Primeiro o fato, depois a referência, depois a reprodução e o registro.
+  - id: i4-l4-ache-bug
+    tipo: ache-o-bug
+    topico: heuristicas-exploratorias
+    enunciado: "Anotações de uma sessão numa agenda de consultas fictícia. Qual linha registra um achado sem dizer contra o que ele é inconsistente?"
+    formato: texto
+    linhas:
+      - "10:05 Remarcação para 31/02 recusada com \"Data inválida\" (ok, RA03)."
+      - "10:12 Consulta cancelada continua aparecendo na agenda do médico, mas a RA07 diz que some na hora."
+      - "10:20 A tela de remarcação é esquisita."
+      - "10:31 Botão de cancelar sem nome acessível (WCAG, RA12)."
+    linhaComBug: 2
+    explicacao: '"Esquisita" não diz o que foi visto nem qual referência foi contrariada. Ninguém consegue agir com isso.'
+  - id: i4-l4-imagem
+    tipo: multipla-escolha
+    topico: heuristicas-exploratorias
+    enunciado: "A Bia responde a um cliente irritado com \"problema seu\". Qual referência de consistência isso viola mais claramente?"
+    opcoes:
+      - "Plataforma"
+      - "Imagem da empresa"
+      - "Histórico"
+      - "Produtos comparáveis"
+    correta: 1
+    explicacao: Nenhuma regra proíbe essa frase, mas ela é inconsistente com a imagem que a loja quer passar.

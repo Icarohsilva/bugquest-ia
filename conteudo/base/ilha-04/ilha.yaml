@@ -1,0 +1,55 @@
+# Ilha 4, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 4
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 4
+  titulo: "Sessão exploratória na Loja Bugada"
+  contexto: >-
+    A Loja Bugada vai lançar uma campanha e o time teme problemas em
+    "{{area}}". Em vez de um roteiro fechado, pediram a você uma sessão
+    exploratória com método: uma carta de teste focada em risco, tempo
+    marcado, anotações e um debriefing, pensando em {{persona}}. Você pode
+    usar IA como copiloto, desde que registre o que ela sugeriu e o que você
+    descartou.
+  requisitos:
+    - "Escreva uma carta de teste no formato \"Explorar... com... para descobrir...\" focada em um risco de \"{{area}}\"."
+    - "Faça uma sessão de 60 a 90 minutos na Loja Bugada (npm run loja), com cronômetro, anotando o que testou, as perguntas e as surpresas."
+    - "Use pelo menos 2 heurísticas (ex.: SFDIPOT, CRUD, zero-um-muitos, FEW HICCUPPS) e diga onde cada uma levou você."
+    - "Use uma IA para sugerir ideias de exploração e registre quais você aproveitou, quais descartou e por quê."
+    - "Registre pelo menos 2 achados (defeitos, riscos ou perguntas), cada um com evidência."
+    - "Preencha uma folha de sessão com a divisão aproximada do tempo (preparação, testes, investigação de defeitos) e escreva o debriefing."
+  restricoes:
+    - "Não olhe o código-fonte da loja durante a sessão."
+    - "Se usar um agente com navegador, rode só contra a loja local e acompanhe cada passo."
+    - "Não use dados pessoais reais."
+  entregaveis:
+    - "Um arquivo entrega-ilha-04.md com: carta, folha de sessão, anotações, achados com evidência, ideias da IA (aproveitadas e descartadas) e debriefing."
+    - "Prints ou trechos de log dos achados (recomendado)."
+  criteriosAceite:
+    - "A carta é focada em risco, cabe na sessão e deixa claro o que se quer descobrir."
+    - "As anotações mostram raciocínio: o que foi tentado, o que se esperava e o que aconteceu."
+    - "As heurísticas foram de fato usadas e geraram testes diferentes."
+    - "Os achados têm evidência e passos para reproduzir."
+    - "O uso da IA é crítico: há ideias descartadas com justificativa."
+  variaveis:
+    area:
+      - "carrinho e cupons"
+      - "cadastro e login"
+      - "busca e vitrine"
+      - "assistente virtual (Bia)"
+      - "acessibilidade da vitrine"
+    persona:
+      - "uma cliente que abre várias abas ao mesmo tempo"
+      - "um cliente que usa só o teclado"
+      - "uma cliente que tenta burlar o limite de cupons"
+      - "um cliente com internet que cai toda hora"
+  perguntasDecisao:
+    - "Qual heurística rendeu mais descobertas e por quê?"
+    - "Que ideia da IA você descartou e por quê?"
+    - "O que você exploraria na próxima sessão, e qual seria a nova carta?"
+  rubrica: padrao

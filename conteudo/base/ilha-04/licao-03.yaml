@@ -1,0 +1,137 @@
+id: heuristicas
+ilha: 4
+numero: 3
+titulo: "Heurísticas de exploração"
+resumo: Atalhos de raciocínio que ajudam a ter ideias de teste quando a mente trava.
+duracaoMin: 9
+teoria:
+  - titulo: O que é uma heurística
+    texto: >-
+      Uma heurística é um método falível para resolver um problema: ajuda
+      muito, mas não garante nada. Em teste, heurísticas são listas e
+      lembretes que trazem ideias de onde e como testar. Elas não substituem
+      o raciocínio; elas o provocam.
+  - titulo: SFDIPOT
+    texto: >-
+      Um mnemônico de James Bach para lembrar dimensões do produto. Estrutura
+      (do que ele é feito), Função (o que ele faz), Dados (o que ele
+      processa), Interfaces (como se conecta e é usado), Plataforma (do que
+      depende), Operações (como é usado de verdade) e Tempo (datas, prazos,
+      concorrência, ordem dos eventos).
+    exemplo: >-
+      Tempo no carrinho: o que acontece se o cupom vence enquanto o carrinho
+      está aberto? E se eu adicionar o mesmo item em duas abas?
+  - titulo: Heurísticas rápidas
+    texto: >-
+      Zero, um, muitos (nenhum item, um item, muitos itens). CRUD (criar,
+      ler, atualizar e apagar cada coisa). Cachinhos Dourados (muito pequeno,
+      muito grande, na medida). Interromper (voltar, recarregar, fechar a aba
+      no meio). Repetir (clicar duas vezes, enviar de novo). Trocar a ordem
+      dos passos. Cada uma vira dezenas de testes concretos.
+exercicios:
+  - id: i4-l3-sfdipot
+    tipo: classifique
+    topico: heuristicas-exploratorias
+    enunciado: Que dimensão do SFDIPOT cada ideia de teste explora?
+    categorias: ["Função", "Dados", "Plataforma", "Tempo", "Operações"]
+    itens:
+      - { texto: "O cupom é recusado quando já foi usado no carrinho?", categoria: "Função" }
+      - { texto: "Nomes com acento, apóstrofo e emoji são aceitos?", categoria: "Dados" }
+      - { texto: "A loja funciona no navegador do celular?", categoria: "Plataforma" }
+      - { texto: "O cupom vence com o carrinho aberto. E agora?", categoria: "Tempo" }
+      - { texto: "Clientes reais adicionam e removem itens várias vezes antes de pagar", categoria: "Operações" }
+    explicacao: Passear pelas dimensões evita que a exploração fique só na função principal.
+  - id: i4-l3-zero-um-muitos
+    tipo: multipla-escolha
+    topico: heuristicas-exploratorias
+    enunciado: "Aplicando \"zero, um, muitos\" ao carrinho, qual conjunto de testes faz sentido?"
+    opcoes:
+      - "Carrinho vazio, com 1 item, com muitos itens"
+      - "Três carrinhos com 1 item"
+      - "Só o carrinho com muitos itens"
+      - "Carrinho com 0, 1 e muitos cupons de uma vez só"
+    correta: 0
+    explicacao: Cada quantidade costuma exercitar caminhos diferentes, como mensagem de vazio, plural e desempenho.
+  - id: i4-l3-crud
+    tipo: ordene
+    topico: heuristicas-exploratorias
+    enunciado: "Ordene os testes CRUD de um endereço de entrega, seguindo a sigla."
+    itens:
+      - "Criar um endereço novo"
+      - "Ver o endereço na lista"
+      - "Editar o CEP do endereço"
+      - "Apagar o endereço"
+    explicacao: CRUD lembra de testar o ciclo de vida inteiro dos dados, inclusive a edição e a exclusão, que costumam ser esquecidas.
+  - id: i4-l3-interromper
+    tipo: multipla-escolha
+    topico: heuristicas-exploratorias
+    enunciado: Qual teste aplica a heurística "interromper"?
+    opcoes:
+      - "Finalizar a compra normalmente"
+      - "Recarregar a página bem no meio do pagamento"
+      - "Comprar o produto mais barato"
+      - "Ler a página de ajuda"
+    correta: 1
+    explicacao: Interrupções revelam estados intermediários mal tratados, como pedidos duplicados ou pagamentos sem pedido.
+  - id: i4-l3-falivel
+    tipo: verdadeiro-falso
+    topico: heuristicas-exploratorias
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se você aplicou todas as letras do SFDIPOT, a área está completamente testada.
+    resposta: false
+    explicacao: Heurísticas são falíveis. Elas ajudam a ter ideias, mas não garantem cobertura.
+  - id: i4-l3-cachinhos
+    tipo: classifique
+    topico: heuristicas-exploratorias
+    enunciado: "Heurística Cachinhos Dourados no campo de busca: classifique cada entrada."
+    categorias: ["Muito pequeno", "Na medida", "Muito grande"]
+    itens:
+      - { texto: "busca vazia", categoria: "Muito pequeno" }
+      - { texto: "\"café\"", categoria: "Na medida" }
+      - { texto: "um texto de 5.000 caracteres", categoria: "Muito grande" }
+      - { texto: "uma única letra", categoria: "Muito pequeno" }
+    explicacao: Os extremos são onde costumam aparecer erros, lentidão e telas quebradas.
+  - id: i4-l3-julgue
+    tipo: julgue-a-ia
+    topico: heuristicas-exploratorias
+    enunciado: Marque as ideias da IA que estão na dimensão ERRADA do SFDIPOT.
+    contexto: A IA classificou ideias de teste do cadastro.
+    prompt: "Gere ideias de teste do cadastro, organizadas por SFDIPOT."
+    saidaIA:
+      - texto: "Dados: CPF começando com zero."
+        temErro: false
+        porque: Correto, é sobre os dados processados.
+      - texto: "Tempo: o cadastro funciona no Firefox."
+        temErro: true
+        porque: Navegador é Plataforma, não Tempo.
+      - texto: "Interfaces: o formulário funciona só com teclado e com leitor de tela."
+        temErro: false
+        porque: Correto, é sobre a interface de uso.
+      - texto: "Estrutura: o e-mail precisa ter @."
+        temErro: true
+        porque: Validação de e-mail é Função ou Dados, não a estrutura do produto.
+    explicacao: A classificação em si importa menos do que as ideias, mas classificar errado pode esconder dimensões que ninguém explorou.
+  - id: i4-l3-melhore
+    tipo: melhore-o-prompt
+    topico: heuristicas-exploratorias
+    enunciado: Melhore o prompt para a IA gerar ideias de exploração com heurísticas.
+    promptOriginal: "ideias de teste pro carrinho"
+    criterios:
+      - id: heuristica
+        descricao: Pede uma heurística específica (SFDIPOT, CRUD, zero-um-muitos…)
+        palavrasChave: ["sfdipot", "crud", "zero", "heurística", "heuristica", "cachinhos"]
+      - id: regras
+        descricao: Inclui as regras do carrinho
+        palavrasChave: ["1 a 99", "quantidade", "regra", "rn0"]
+      - id: concreto
+        descricao: Pede ideias concretas e executáveis
+        palavrasChave: ["concret", "executáv", "executav", "específic", "especific"]
+      - id: risco
+        descricao: Pede o risco por trás de cada ideia
+        palavrasChave: ["risco", "por quê", "por que", "motivo"]
+    exemploMelhorado: >-
+      Você é QA exploratório. Área: carrinho da Loja Bugada (quantidade de 1
+      a 99; 0 remove; total = subtotal - desconto + frete). Use a heurística
+      SFDIPOT e gere 2 ideias concretas e executáveis por dimensão, cada uma
+      com o risco que ela investiga. Não invente regras.
+    explicacao: Nomear a heurística e dar as regras faz a IA sair do óbvio e ficar no que importa.

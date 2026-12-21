@@ -1,0 +1,133 @@
+id: exploracao-com-ia
+ilha: 4
+numero: 5
+titulo: "Sessões exploratórias com IA como copiloto"
+resumo: A IA dá ideias, faz perguntas e organiza anotações. Quem explora e decide continua sendo você.
+duracaoMin: 9
+teoria:
+  - titulo: Onde a IA ajuda
+    texto: >-
+      Antes da sessão: sugerir cartas e riscos, aplicar heurísticas a uma
+      área e gerar dados de teste fictícios. Durante: propor "e se...?" quando
+      você trava. Depois: organizar anotações em relatório, rascunhar
+      defeitos e sugerir próximas cartas. Ela acelera as partes de escrita e
+      de geração de ideias.
+  - titulo: Onde ela atrapalha
+    texto: >-
+      A IA não vê o produto (a menos que você mostre), então inventa
+      comportamentos e telas. Ela tende ao óbvio e ao caminho feliz, sugere
+      ideias que não se aplicam e pode "confirmar" um defeito que não existe
+      só porque você descreveu de forma tendenciosa. Achados precisam de
+      evidência real do produto.
+  - titulo: Um jeito de trabalhar
+    texto: >-
+      1) Dê contexto: área, regras, carta e o que você já cobriu. 2) Peça
+      ideias concretas ligadas a riscos. 3) Escolha as que fazem sentido e
+      descarte as outras, anotando por quê. 4) Teste você mesmo e registre a
+      evidência. 5) Use a IA para organizar o relatório, revisando cada
+      frase. Nunca cole dados reais de clientes nem segredos.
+exercicios:
+  - id: i4-l5-onde-ajuda
+    tipo: classifique
+    topico: exploracao-com-ia
+    enunciado: A IA ajuda bem ou é arriscado confiar nela para cada tarefa?
+    categorias: ["Ajuda bem", "Arriscado sem verificar"]
+    itens:
+      - { texto: "Sugerir ideias de teste com SFDIPOT", categoria: "Ajuda bem" }
+      - { texto: "Dizer se o botão da loja está alinhado, sem ver a tela", categoria: "Arriscado sem verificar" }
+      - { texto: "Organizar anotações num relatório", categoria: "Ajuda bem" }
+      - { texto: "Confirmar que um defeito existe pela sua descrição", categoria: "Arriscado sem verificar" }
+      - { texto: "Gerar CPFs fictícios para os testes", categoria: "Ajuda bem" }
+    explicacao: Ideias e escrita, sim. Afirmações sobre o produto, só com evidência do produto.
+  - id: i4-l5-descartar
+    tipo: verdadeiro-falso
+    topico: exploracao-com-ia
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Registrar as ideias da IA que você descartou e o motivo é perda de tempo.
+    resposta: false
+    explicacao: Isso mostra julgamento, ajuda a melhorar os próximos prompts e é parte da avaliação desta ilha.
+  - id: i4-l5-tendencioso
+    tipo: multipla-escolha
+    topico: exploracao-com-ia
+    enunciado: "Você pergunta: \"O cupom deveria aceitar espaços no fim, certo? Então é bug, né?\". Qual o problema?"
+    opcoes:
+      - "Nenhum, a pergunta é clara"
+      - "A pergunta induz a resposta, e a IA tende a concordar"
+      - "A pergunta é longa demais"
+      - "A IA não entende cupons"
+    correta: 1
+    explicacao: Pergunte de forma neutra ("o que a regra diz sobre espaços?") e decida com base na especificação e no PO.
+  - id: i4-l5-ordene
+    tipo: ordene
+    topico: exploracao-com-ia
+    enunciado: Ordene um uso saudável da IA numa sessão exploratória.
+    itens:
+      - "Dar contexto: área, regras e carta"
+      - "Pedir ideias concretas ligadas a riscos"
+      - "Escolher e descartar ideias, anotando o motivo"
+      - "Testar no produto e guardar evidências"
+      - "Usar a IA para organizar o relatório e revisar cada frase"
+    explicacao: A IA entra no começo e no fim. O meio, a exploração no produto, é com você.
+  - id: i4-l5-julgue
+    tipo: julgue-a-ia
+    topico: exploracao-com-ia
+    enunciado: Marque as ideias da IA que você deveria DESCARTAR.
+    contexto: "Carta: explorar os cupons da Loja Bugada com códigos variados para descobrir validações inconsistentes."
+    prompt: "Sugira ideias de exploração para esta carta."
+    saidaIA:
+      - texto: "Aplicar o mesmo cupom duas vezes seguidas."
+        temErro: false
+        porque: Ótima ideia, ligada à RN07.
+      - texto: "Testar o cupom PROMO2024VIP, que a loja usa no Natal."
+        temErro: true
+        porque: A IA inventou um cupom que não existe na especificação.
+      - texto: "Testar o cupom VERAO2025, que já venceu."
+        temErro: false
+        porque: Boa ideia, ligada à RN08 e RN09.
+      - texto: "Verificar a integração com o sistema de pagamento por boleto."
+        temErro: true
+        porque: Fora da carta. Pode virar outra carta, mas não entra nesta sessão.
+    explicacao: Descartar ideias inventadas ou fora do foco é parte do trabalho.
+  - id: i4-l5-melhore
+    tipo: melhore-o-prompt
+    topico: exploracao-com-ia
+    enunciado: Melhore o pedido para a IA organizar suas anotações de sessão.
+    promptOriginal: "transforma isso num relatório"
+    criterios:
+      - id: estrutura
+        descricao: Define as seções do relatório
+        palavrasChave: ["carta", "achados", "perguntas", "seções", "secoes", "debriefing"]
+      - id: fiel
+        descricao: Proíbe acrescentar fatos que não estão nas anotações
+        palavrasChave: ["não acrescente", "nao acrescente", "não invente", "nao invente", "apenas", "somente", "só o que"]
+      - id: evidencia
+        descricao: Pede para manter as evidências e as regras citadas
+        palavrasChave: ["evidência", "evidencia", "print", "rn", "regra"]
+      - id: lacunas
+        descricao: Pede para apontar o que ficou confuso ou faltando
+        palavrasChave: ["lacuna", "confus", "faltando", "dúvida", "duvida"]
+    exemploMelhorado: >-
+      Organize as anotações abaixo num relatório de sessão com as seções:
+      carta, o que foi coberto, achados (com evidência e regra citada),
+      perguntas para o PO e próxima carta. Use apenas o que está nas
+      anotações: não acrescente fatos. Se algo estiver confuso, marque como
+      DÚVIDA em vez de completar.
+    explicacao: Para resumir, o maior risco é a IA "preencher" com coisas que não aconteceram.
+  - id: i4-l5-privacidade
+    tipo: multipla-escolha
+    topico: exploracao-com-ia
+    enunciado: Suas anotações têm o e-mail real de um colega que testou junto. O que fazer antes de mandar para a IA?
+    opcoes:
+      - "Mandar assim mesmo, é só um e-mail"
+      - "Trocar por um dado fictício ou remover"
+      - "Mandar e pedir à IA para não guardar"
+      - "Publicar as anotações no repositório"
+    correta: 1
+    explicacao: Dado pessoal não é necessário para organizar o relatório. Princípio da necessidade da LGPD, visto na Ilha 2.
+  - id: i4-l5-evidencia
+    tipo: verdadeiro-falso
+    topico: exploracao-com-ia
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se a IA concordou que um comportamento é defeito, isso já serve como evidência no relatório.
+    resposta: false
+    explicacao: Evidência vem do produto (passos, prints, logs). A opinião da IA não prova nada.

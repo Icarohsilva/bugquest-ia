@@ -16,35 +16,36 @@ teoria:
       1) Cobertura: mostra requisitos sem nenhum teste. 2) Impacto: quando
       uma regra muda, mostra quais casos precisam ser revistos. 3)
       Priorização: requisitos críticos com muitos defeitos pedem mais
-      atenção. 4) Comunicação: o relatório "RN10 tem 3 casos, 1 falhou, o
+      atenção. 4) Comunicação: o relatório "RB05 tem 3 casos, 1 falhou, o
       defeito BUG-12 está aberto" é claro para qualquer pessoa.
     exemplo: >-
-      RN10 (frete grátis) → CT-14 (R$ 99,99), CT-15 (R$ 100,00) → CT-15
-      falhou → BUG-12 "Frete cobrado em carrinho de R$ 100,00" → RN10.
+      Num sistema de biblioteca: RB05 (multa a partir do 8º dia de atraso)
+      → CT-14 (7 dias), CT-15 (8 dias) → CT-15 falhou → BUG-12 "Multa não
+      cobrada no 8º dia de atraso" → RB05.
   - titulo: Sem burocracia
     texto: >-
       Não precisa de ferramenta cara. Uma planilha ou uma tabela no Markdown
       com IDs consistentes já resolve. O que importa é usar sempre os mesmos
-      IDs (RN10, CT-15, BUG-12) e atualizar a matriz quando algo muda.
+      IDs (RB05, CT-15, BUG-12) e atualizar a matriz quando algo muda.
 exercicios:
   - id: i3-l7-para-que
     tipo: multipla-escolha
     topico: rastreabilidade
-    enunciado: A matriz mostra que a RN12 não tem nenhum caso de teste. O que isso indica?
+    enunciado: A matriz mostra que a regra RB12 não tem nenhum caso de teste. O que isso indica?
     opcoes:
-      - "A RN12 está funcionando"
+      - "A RB12 está funcionando"
       - "Há uma lacuna de cobertura"
-      - "A RN12 pode ser removida"
+      - "A RB12 pode ser removida"
       - "A matriz está errada, sempre"
     correta: 1
     explicacao: Regra sem caso é regra sem verificação. É o primeiro uso da matriz.
   - id: i3-l7-impacto
     tipo: multipla-escolha
     topico: rastreabilidade
-    enunciado: O PO mudou o frete grátis de R$ 100 para R$ 150. Como a rastreabilidade ajuda?
+    enunciado: A biblioteca mudou a multa para começar no 5º dia de atraso. Como a rastreabilidade ajuda?
     opcoes:
       - "Não ajuda, é preciso refazer todos os testes"
-      - "Mostra exatamente quais casos estão ligados à regra de frete e precisam mudar"
+      - "Mostra exatamente quais casos estão ligados à regra da multa e precisam mudar"
       - "Apaga os casos antigos automaticamente"
       - "Garante que não há defeitos"
     correta: 1
@@ -54,20 +55,20 @@ exercicios:
     topico: rastreabilidade
     enunciado: Ordene a cadeia de rastreabilidade.
     itens:
-      - "Requisito (RN10)"
+      - "Requisito (RB05)"
       - "Caso de teste (CT-15)"
       - "Execução (CT-15 falhou em 21/12)"
       - "Defeito (BUG-12)"
-    explicacao: E o defeito aponta de volta para a RN10, fechando o ciclo.
+    explicacao: E o defeito aponta de volta para a RB05, fechando o ciclo.
   - id: i3-l7-defeito
     tipo: multipla-escolha
     topico: rastreabilidade
     enunciado: Qual título de defeito está mais rastreável?
     opcoes:
-      - "Frete com problema"
-      - "BUG-12 [RN10] Frete cobrado em carrinho de exatamente R$ 100,00 (CT-15)"
+      - "Multa com problema"
+      - "BUG-12 [RB05] Multa não cobrada no 8º dia de atraso (CT-15)"
       - "Não funciona"
-      - "Erro no sistema da loja"
+      - "Erro no sistema da biblioteca"
     correta: 1
     explicacao: Ele liga o defeito à regra e ao caso e descreve a falha de forma específica.
   - id: i3-l7-classifique
@@ -76,10 +77,10 @@ exercicios:
     enunciado: Para que serve cada informação da matriz?
     categorias: ["Cobertura", "Impacto", "Priorização"]
     itens:
-      - { texto: "RN04 não tem casos ligados", categoria: "Cobertura" }
-      - { texto: "A regra de cupons mudou: 9 casos ligados a revisar", categoria: "Impacto" }
-      - { texto: "RN10 é crítica e já teve 3 defeitos", categoria: "Priorização" }
-      - { texto: "Todas as regras de cadastro têm ao menos 2 casos", categoria: "Cobertura" }
+      - { texto: "RB04 não tem casos ligados", categoria: "Cobertura" }
+      - { texto: "A regra de renovação mudou: 9 casos ligados a revisar", categoria: "Impacto" }
+      - { texto: "RB05 é crítica e já teve 3 defeitos", categoria: "Priorização" }
+      - { texto: "Todas as regras de empréstimo têm ao menos 2 casos", categoria: "Cobertura" }
     explicacao: A mesma matriz responde a perguntas diferentes, conforme quem pergunta.
   - id: i3-l7-cobertura-qualidade
     tipo: verdadeiro-falso
@@ -94,13 +95,13 @@ exercicios:
     enunciado: Qual linha desta matriz tem um problema de rastreabilidade?
     formato: texto
     linhas:
-      - "RN09 → CT-20, CT-21 → passou"
-      - "RN10 → CT-14, CT-15 → CT-15 falhou → BUG-12"
-      - "RN11 → CT-16, CT-17 → passou"
-      - "RN12 → CT-18 → falhou → defeito registrado"
-      - "RN13 → CT-22 → passou"
+      - "RB04 → CT-20, CT-21 → passou"
+      - "RB05 → CT-14, CT-15 → CT-15 falhou → BUG-12"
+      - "RB06 → CT-16, CT-17 → passou"
+      - "RB07 → CT-18 → falhou → defeito registrado"
+      - "RB08 → CT-22 → passou"
     linhaComBug: 3
-    explicacao: O defeito da RN12 não tem ID. Sem ele, não dá para acompanhar a correção nem achar o registro depois.
+    explicacao: O defeito da RB07 não tem ID. Sem ele, não dá para acompanhar a correção nem achar o registro depois.
   - id: i3-l7-julgue
     tipo: julgue-a-ia
     topico: rastreabilidade

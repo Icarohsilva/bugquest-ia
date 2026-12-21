@@ -1,0 +1,130 @@
+id: sbtm
+ilha: 4
+numero: 2
+titulo: "Session-Based Test Management (SBTM)"
+resumo: Sessões com tempo marcado, folha de registro e conversa no final. Exploração que dá para gerenciar.
+duracaoMin: 9
+teoria:
+  - titulo: A ideia
+    texto: >-
+      O SBTM, proposto por Jonathan Bach e James Bach, organiza o teste
+      exploratório em sessões: blocos de tempo ininterrupto (muitas vezes
+      entre 60 e 120 minutos), cada um com uma carta. No fim, a pessoa
+      preenche uma folha de sessão e faz um debriefing com alguém do time.
+      Assim a exploração fica visível, mensurável e comparável.
+  - titulo: A folha de sessão
+    texto: >-
+      Costuma registrar: a carta; quem testou, quando e por quanto tempo;
+      anotações do que foi testado; defeitos e "issues" (perguntas, riscos,
+      bloqueios); dados e ferramentas usados; e a divisão aproximada do tempo
+      entre preparação da sessão, projeto e execução de testes e investigação
+      e registro de defeitos. Também anota quanto da sessão seguiu a carta e
+      quanto foi "oportunidade" (desvios que valeram a pena).
+  - titulo: O debriefing
+    texto: >-
+      Uma conversa curta depois da sessão: o que foi feito, o que foi
+      encontrado, o que ficou de fora, o que atrapalhou e qual é a próxima
+      carta. É onde o líder entende a cobertura e onde quem testou recebe
+      ajuda e aprende.
+    exemplo: >-
+      Numa agenda de consultas fictícia: "Cobri remarcação e cancelamento
+      no mesmo dia. Achei 1 defeito e 2 perguntas. Gastei metade do tempo
+      investigando o defeito, então não cheguei aos feriados. Proponho uma
+      nova sessão só para eles."
+exercicios:
+  - id: i4-l2-sessao
+    tipo: multipla-escolha
+    topico: sbtm
+    enunciado: O que caracteriza uma sessão no SBTM?
+    opcoes:
+      - "Um dia inteiro de testes sem pausa"
+      - "Um bloco de tempo ininterrupto, com uma carta, seguido de registro e debriefing"
+      - "Uma reunião para escrever casos de teste"
+      - "Uma execução automática de testes"
+    correta: 1
+    explicacao: Carta, tempo marcado, folha de sessão e debriefing são as peças principais.
+  - id: i4-l2-tempo
+    tipo: classifique
+    topico: sbtm
+    enunciado: Em que parte do tempo da sessão entra cada atividade?
+    categorias: ["Preparação", "Projeto e execução de testes", "Investigação e registro de defeitos"]
+    itens:
+      - { texto: "Subir a loja e criar usuários de teste", categoria: "Preparação" }
+      - { texto: "Testar cupons com códigos incomuns", categoria: "Projeto e execução de testes" }
+      - { texto: "Isolar os passos mínimos que reproduzem uma falha", categoria: "Investigação e registro de defeitos" }
+      - { texto: "Escrever o relatório do defeito", categoria: "Investigação e registro de defeitos" }
+      - { texto: "Explorar a reaplicação do cupom em outra aba", categoria: "Projeto e execução de testes" }
+    explicacao: Essa divisão mostra se o tempo foi para testar de fato ou para outras coisas.
+  - id: i4-l2-sinal
+    tipo: multipla-escolha
+    topico: sbtm
+    enunciado: "Numa sessão de 90 minutos, 60 foram gastos preparando o ambiente. O que isso sinaliza?"
+    opcoes:
+      - "Que a sessão foi ótima"
+      - "Um problema de ambiente ou de dados que está roubando tempo de teste"
+      - "Que a carta estava errada"
+      - "Nada, preparação não conta"
+    correta: 1
+    explicacao: As métricas da folha servem para achar gargalos, como ambiente instável ou falta de dados de teste.
+  - id: i4-l2-debriefing
+    tipo: ordene
+    topico: sbtm
+    enunciado: Ordene um debriefing objetivo.
+    itens:
+      - "O que a carta pedia e o que foi coberto"
+      - "Defeitos e perguntas encontrados"
+      - "O que ficou de fora e por quê"
+      - "O que atrapalhou"
+      - "Próxima carta sugerida"
+    explicacao: Em poucos minutos, o time entende a cobertura e decide os próximos passos.
+  - id: i4-l2-oportunidade
+    tipo: verdadeiro-falso
+    topico: sbtm
+    enunciado: Verdadeiro ou falso?
+    afirmacao: No SBTM, todo tempo gasto fora da carta é desperdício e deve ser evitado a qualquer custo.
+    resposta: false
+    explicacao: Desvios úteis são registrados como "oportunidade". O importante é que fiquem visíveis, não que nunca aconteçam.
+  - id: i4-l2-anotacao
+    tipo: multipla-escolha
+    topico: sbtm
+    enunciado: Qual anotação de sessão é mais útil?
+    opcoes:
+      - "Testei a agenda. Ok."
+      - "Remarcar consulta para 31/02: recusado com \"Data inválida\" (ok). Remarcar para hoje às 23h59: aceito. Pergunta: há horário mínimo de antecedência?"
+      - "Tudo funcionando"
+      - "Achei bugs"
+    correta: 1
+    explicacao: Mostra o que foi tentado, o resultado, a ligação com a regra e uma pergunta. Outra pessoa conseguiria repetir.
+  - id: i4-l2-gherkin
+    tipo: complete-gherkin
+    topico: sbtm
+    enunciado: Um achado da sessão virou cenário de regressão. Monte-o. Há um distrator.
+    funcionalidade: Agenda de consultas
+    cenario: Data inexistente é recusada na remarcação
+    passos:
+      - { palavra: Dado, texto: "que tenho uma consulta marcada para 10/03" }
+      - { palavra: Quando, texto: "tento remarcar para 31/02" }
+      - { palavra: Então, texto: "vejo a mensagem \"Data inválida\" e a consulta continua em 10/03" }
+    distratores:
+      - { palavra: Então, texto: "fiz uma sessão de 90 minutos" }
+    explicacao: A sessão é o meio. O cenário de regressão registra só o comportamento que deve continuar valendo.
+  - id: i4-l2-julgue
+    tipo: julgue-a-ia
+    topico: sbtm
+    enunciado: Marque as afirmações com ERRO.
+    contexto: Uma IA resumiu o SBTM para um time novo.
+    prompt: "Explique Session-Based Test Management em tópicos."
+    saidaIA:
+      - texto: "Cada sessão tem uma carta e um tempo definido."
+        temErro: false
+        porque: Correto.
+      - texto: "O debriefing é opcional e pode ser pulado quando o time está ocupado."
+        temErro: true
+        porque: O debriefing é parte central do método. É ele que transforma a sessão em informação para o time.
+      - texto: "A folha de sessão registra notas, defeitos, perguntas e a divisão do tempo."
+        temErro: false
+        porque: Correto.
+      - texto: "Como é exploratório, não se anota nada durante a sessão para não perder o ritmo."
+        temErro: true
+        porque: Anotar é essencial. Sem anotações, não há como relatar nem repetir.
+    explicacao: Exploração com método é registrada e conversada.

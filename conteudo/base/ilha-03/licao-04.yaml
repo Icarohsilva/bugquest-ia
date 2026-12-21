@@ -84,18 +84,18 @@ exercicios:
   - id: i3-l4-ache-bug
     tipo: ache-o-bug
     topico: valor-limite
-    enunciado: "Regra: frete grátis a partir de R$ 100,00. Qual linha tem o defeito que o caso de R$ 100,00 revelaria?"
+    enunciado: "Livraria fictícia. Regra: 5% de desconto a partir de 3 livros. Qual linha tem o defeito que o caso de 3 livros revelaria?"
     formato: codigo
     linguagem: javascript
     linhas:
-      - "function calcularFrete(subtotal, valorRegiao) {"
-      - "  if (subtotal > 100) {"
-      - "    return 0;"
+      - "function percentualDesconto(quantidadeLivros) {"
+      - "  if (quantidadeLivros > 3) {"
+      - "    return 5;"
       - "  }"
-      - "  return valorRegiao;"
+      - "  return 0;"
       - "}"
     linhaComBug: 1
-    explicacao: '"A partir de" pede ">=". Com ">", o carrinho de R$ 100,00 paga frete.'
+    explicacao: '"A partir de" pede ">=". Com ">", quem compra exatamente 3 livros fica sem desconto. Só um caso no limite revela isso.'
   - id: i3-l4-data
     tipo: multipla-escolha
     topico: valor-limite

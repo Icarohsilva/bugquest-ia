@@ -1,0 +1,137 @@
+id: exploratorio-e-cartas
+ilha: 4
+numero: 1
+titulo: "Teste exploratório e cartas de teste"
+resumo: Explorar não é sair clicando. É aprender, projetar e executar ao mesmo tempo, com um objetivo.
+duracaoMin: 8
+teoria:
+  - titulo: Exploratório x roteirizado
+    texto: >-
+      No teste roteirizado, os casos são escritos antes e executados depois.
+      No exploratório, a pessoa aprende sobre o produto, projeta o próximo
+      teste e executa, tudo junto, usando o que acabou de ver para decidir o
+      próximo passo. Os dois se completam: roteiros garantem o que já se
+      sabe; a exploração encontra o que ninguém pensou em escrever.
+  - titulo: Carta de teste
+    texto: >-
+      Uma carta de teste (charter) dá foco à exploração. Um formato popular
+      é: "Explorar <alvo> com <recursos> para descobrir <informação>". O alvo
+      é uma área ou funcionalidade; os recursos são dados, ferramentas,
+      personas ou heurísticas; a informação é o risco ou a pergunta que se
+      quer responder.
+    exemplo: >-
+      Explorar o carrinho com quantidades extremas e várias abas abertas para
+      descobrir se o total e o estoque ficam inconsistentes.
+  - titulo: Uma boa carta
+    texto: >-
+      É focada em risco, cabe numa sessão (uma ou duas horas), não é um
+      roteiro passo a passo e não é vaga demais ("testar a loja"). Se a
+      sessão revelar uma área nova e interessante, anote e crie outra carta,
+      em vez de abandonar o foco.
+exercicios:
+  - id: i4-l1-definicao
+    tipo: multipla-escolha
+    topico: cartas-de-teste
+    enunciado: O que melhor descreve o teste exploratório?
+    opcoes:
+      - "Clicar aleatoriamente até algo quebrar"
+      - "Aprender, projetar e executar testes ao mesmo tempo, guiado por um objetivo"
+      - "Executar um roteiro escrito por outra pessoa"
+      - "Testar sem anotar nada"
+    correta: 1
+    explicacao: A exploração tem método e foco. O que a diferencia é que o próximo teste nasce do que você acabou de aprender.
+  - id: i4-l1-formato
+    tipo: classifique
+    topico: cartas-de-teste
+    enunciado: "Na carta \"Explorar o cupom com códigos em maiúsculas, minúsculas e espaços para descobrir se a validação é consistente\", classifique as partes."
+    categorias: ["Alvo", "Recursos", "Informação"]
+    itens:
+      - { texto: "o cupom", categoria: "Alvo" }
+      - { texto: "códigos em maiúsculas, minúsculas e espaços", categoria: "Recursos" }
+      - { texto: "se a validação é consistente", categoria: "Informação" }
+    explicacao: Alvo, recursos e informação dão foco sem engessar os passos.
+  - id: i4-l1-boa-carta
+    tipo: multipla-escolha
+    topico: cartas-de-teste
+    enunciado: Qual é a melhor carta para uma sessão de 90 minutos?
+    opcoes:
+      - "Testar a loja toda"
+      - "Explorar o cadastro com CPFs, e-mails e nomes incomuns para descobrir dados aceitos indevidamente ou recusados sem motivo"
+      - "Passo 1: abrir o cadastro. Passo 2: digitar o nome. Passo 3: clicar em salvar"
+      - "Ver se está tudo certo"
+    correta: 1
+    explicacao: Tem alvo, recursos e um risco claro, e cabe no tempo. As outras são vagas demais ou um roteiro disfarçado.
+  - id: i4-l1-complementa
+    tipo: verdadeiro-falso
+    topico: cartas-de-teste
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Teste exploratório e teste roteirizado são concorrentes, e um time maduro escolhe só um deles.
+    resposta: false
+    explicacao: Eles se complementam. Muitos times usam roteiros (e automação) para regressão e exploração para riscos novos.
+  - id: i4-l1-desvio
+    tipo: multipla-escolha
+    topico: cartas-de-teste
+    enunciado: Durante a sessão do cadastro, você nota algo estranho no login. O que fazer?
+    opcoes:
+      - "Abandonar a carta e ir investigar o login"
+      - "Ignorar, porque não está na carta"
+      - "Anotar o que viu e propor uma nova carta para o login"
+      - "Reiniciar a sessão"
+    correta: 2
+    explicacao: Manter o foco não significa ignorar. Registre e transforme em outra carta.
+  - id: i4-l1-melhore
+    tipo: melhore-o-prompt
+    topico: cartas-de-teste
+    enunciado: Melhore o pedido para a IA sugerir cartas de teste.
+    promptOriginal: "me dá umas ideias de teste exploratório"
+    criterios:
+      - id: produto
+        descricao: Diz qual produto e área serão explorados
+        palavrasChave: ["loja", "carrinho", "cadastro", "cupom", "área", "area", "funcionalidade"]
+      - id: riscos
+        descricao: Pede cartas focadas em risco
+        palavrasChave: ["risco", "falha", "problema"]
+      - id: formato
+        descricao: Pede o formato explorar, com, para descobrir
+        palavrasChave: ["explorar", "para descobrir", "com"]
+      - id: tempo
+        descricao: Limita o tamanho (cabe numa sessão)
+        palavrasChave: ["sessão", "sessao", "minutos", "90", "60", "hora"]
+    exemploMelhorado: >-
+      Você é QA experiente em testes exploratórios. Produto: Loja Bugada, área
+      de carrinho e cupons. Sugira 5 cartas de teste focadas em riscos
+      diferentes, no formato "Explorar <alvo> com <recursos> para descobrir
+      <informação>", cada uma para uma sessão de 60 a 90 minutos. Diga o risco
+      que cada carta ataca.
+    explicacao: Contexto, foco em risco, formato e tamanho tornam as cartas úteis de verdade.
+  - id: i4-l1-julgue
+    tipo: julgue-a-ia
+    topico: cartas-de-teste
+    enunciado: Marque as cartas geradas pela IA que têm ERRO de formato ou de foco.
+    contexto: O pedido era de cartas para uma sessão de 60 minutos sobre o frete.
+    prompt: "Sugira cartas de teste para explorar o frete da Loja Bugada."
+    saidaIA:
+      - texto: "Explorar o cálculo de frete com CEPs de todas as regiões para descobrir valores incoerentes entre regiões."
+        temErro: false
+        porque: Boa carta, focada e do tamanho certo.
+      - texto: "Explorar a loja inteira, todas as funcionalidades, para descobrir todos os bugs."
+        temErro: true
+        porque: Vaga e grande demais para uma sessão.
+      - texto: "Explorar o campo de CEP com formatos diferentes (com hífen, sem hífen, letras, espaços) para descobrir entradas mal validadas."
+        temErro: false
+        porque: Boa carta.
+      - texto: "1) Digite 01310-100. 2) Clique em calcular. 3) Verifique R$ 15,00."
+        temErro: true
+        porque: Isso é um caso roteirizado, não uma carta.
+    explicacao: Uma carta orienta a exploração. Ela não pode ser vaga demais nem virar um passo a passo.
+  - id: i4-l1-ordene
+    tipo: ordene
+    topico: cartas-de-teste
+    enunciado: Ordene o ciclo de uma exploração guiada por carta.
+    itens:
+      - "Escolher um risco importante"
+      - "Escrever a carta: alvo, recursos e informação"
+      - "Explorar dentro do tempo, anotando tudo"
+      - "Registrar achados e novas ideias de carta"
+      - "Conversar sobre o resultado com o time"
+    explicacao: O ciclo começa pelo risco e termina compartilhando o que se aprendeu.
