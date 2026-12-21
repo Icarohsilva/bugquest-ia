@@ -265,6 +265,15 @@ export const ConteudoIlhaSchema = z.object({
   fontes: z.array(FonteSchema).default([]),
 });
 
+/** Lições de reforço geradas por IA sobre tópicos fracos; nunca substituem o conteúdo oficial. */
+export const ReforcoIlhaSchema = z.object({
+  ilha: z.number().int().min(1).max(18),
+  geradoEm: dataHoraISO,
+  modelo: z.string().optional(),
+  topicos: z.array(idSlug).min(1).max(2),
+  licoes: z.array(LicaoSchema).min(1).max(2),
+});
+
 export const ResultadoAvaliacaoSchema = z.object({
   ilha: z.number().int().min(1).max(18),
   data: dataHoraISO,
@@ -373,6 +382,7 @@ export type Licao = z.infer<typeof LicaoSchema>;
 export type EnunciadoAvaliacao = z.infer<typeof EnunciadoAvaliacaoSchema>;
 export type Rubrica = z.infer<typeof RubricaSchema>;
 export type ConteudoIlha = z.infer<typeof ConteudoIlhaSchema>;
+export type ReforcoIlha = z.infer<typeof ReforcoIlhaSchema>;
 export type ResultadoAvaliacao = z.infer<typeof ResultadoAvaliacaoSchema>;
 export type CorrecaoIA = z.infer<typeof CorrecaoIASchema>;
 export type Certificado = z.infer<typeof CertificadoSchema>;

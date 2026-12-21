@@ -2,6 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { stringify } from 'yaml';
 import { validarTudo } from './validar-conteudo';
+import { validarArquivo } from './validar-arquivo';
+import { montarConteudoIlha, parseFontes } from '../app/src/conteudo/parse';
+import { ler, listar } from './repo';
 import { procurarSegredos, validarPR, comentario } from './validar-pr-aluno';
 import { alertasAntifraude, montarCertificados, montarPlacar, type Aluno } from './gerar-placar';
 import { classificar } from './verificar-links';
@@ -105,5 +108,22 @@ describe('verificar-links e consolidar-fontes', () => {
     const lista = consolidar([p('ana'), p('bia')], new Set());
     expect(lista[0].indicacoes).toBe(2);
     expect(promover(lista[0])).toBe(true);
+  });
+});
+
+describe('validar-arquivo reforco', () => {
+  it('aceita reforço válido e rejeita vazio', () => {
+    const licoes = listar('conteudo/base/ilha-01', (n) => /^licao-\d{2}\.yaml$/.test(n)).map((arquivo) => ({ arquivo, yaml: ler(arquivo) }));
+    const oficial = montarConteudoIlha(ler('conteudo/base/ilha-01/ilha.yaml'), licoes, parseFontes(ler('curadoria/fontes-verificadas.yaml')));
+    const licao = structuredClone(oficial.licoes[0]);
+    const topico = licao.exercicios[0].topico;
+    licao.id = 'reforco-x';
+    licao.exercicios.forEach((e, i) => {
+      e.id = `rf1-${i + 1}`;
+      e.topico = topico;
+    });
+    const valido = { ilha: 1, geradoEm: '2026-12-21T10:00:00Z', topicos: [topico], licoes: [licao] };
+    expect(validarArquivo('reforco', valido)).toEqual([]);
+    expect(validarArquivo('reforco', {}).length).toBeGreaterThan(0);
   });
 });

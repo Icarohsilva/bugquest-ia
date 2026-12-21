@@ -7,7 +7,10 @@ import { nivelPorXP } from './niveis';
 import { registrarEstudo, verificarOfensiva } from './ofensiva';
 import { agendarErro, pendentes, responderRevisao } from './revisao';
 import { atualizarVidas, MAX_VIDAS, RECARGA_MS } from './vidas';
-import type { Exercicio } from '../schemas';
+import type { Exercicio, ReforcoIlha } from '../schemas';
+import { ReforcoIlhaSchema } from '../schemas';
+import { checarReforco } from '../conteudo/reforco';
+import { grade, ilhasBase } from '../conteudo/repositorio';
 
 describe('datas', () => {
   it('soma dias e calcula diferença', () => {
@@ -153,5 +156,48 @@ describe('domínio e níveis', () => {
     expect(nivelPorXP(0).titulo).toContain('Estagiário');
     expect(nivelPorXP(900).titulo).toBe('QA Jr');
     expect(nivelPorXP(99999).proximo).toBeUndefined();
+  });
+});
+
+describe('reforço', () => {
+  const oficial = ilhasBase[1];
+  const topico = oficial.licoes[0].exercicios[0].topico;
+  const valido = (): ReforcoIlha => {
+    const base = structuredClone(oficial.licoes[0]);
+    base.id = 'reforco-x';
+    base.exercicios.forEach((e, i) => {
+      e.id = `rf1-${i + 1}`;
+      e.topico = topico;
+    });
+    return { ilha: 1, geradoEm: '2026-12-21T10:00:00Z', topicos: [topico], licoes: [base] };
+  };
+
+  it('aceita um reforço válido', () => {
+    const r = valido();
+    expect(ReforcoIlhaSchema.safeParse(r).success).toBe(true);
+    expect(checarReforco(r, oficial, grade)).toEqual([]);
+  });
+  it('exige o prefixo reforco- no id da lição', () => {
+    const r = valido();
+    r.licoes[0].id = 'extra-x';
+    expect(checarReforco(r, oficial, grade).join('\n')).toContain('reforco-');
+  });
+  it('rejeita exercício com tópico fora de r.topicos', () => {
+    const r = valido();
+    r.licoes[0].exercicios[0].topico = 'outro-topico';
+    expect(checarReforco(r, oficial, grade).join('\n')).toContain('rf1-1');
+  });
+  it('rejeita id de exercício que repete o da ilha oficial', () => {
+    const r = valido();
+    r.licoes[0].exercicios[0].id = oficial.licoes[0].exercicios[0].id;
+    expect(checarReforco(r, oficial, grade).join('\n')).toContain('repete');
+  });
+  it('rejeita ilha diferente da oficial', () => {
+    const r = valido();
+    r.ilha = 2;
+    expect(checarReforco(r, oficial, grade).length).toBeGreaterThan(0);
+    const r2 = valido();
+    r2.licoes[0].ilha = 2;
+    expect(checarReforco(r2, oficial, grade).length).toBeGreaterThan(0);
   });
 });

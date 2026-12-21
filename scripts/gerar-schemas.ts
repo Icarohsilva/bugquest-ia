@@ -16,6 +16,7 @@ export const SCHEMAS_EXPORTADOS: Record<string, z.ZodType> = {
   fonte: S.FonteSchema,
   'fontes-verificadas': S.FontesVerificadasSchema,
   'conteudo-ilha': S.ConteudoIlhaSchema,
+  'reforco-ilha': S.ReforcoIlhaSchema,
   'enunciado-avaliacao': S.EnunciadoAvaliacaoSchema,
   rubrica: S.RubricaSchema,
   'resultado-avaliacao': S.ResultadoAvaliacaoSchema,
