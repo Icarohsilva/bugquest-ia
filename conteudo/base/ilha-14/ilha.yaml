@@ -1,0 +1,47 @@
+# Ilha 14, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 14
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 14
+  titulo: "Uma suíte de avaliação para a Bia"
+  contexto: >-
+    Na Ilha 2 você testou a Bia à mão. Agora o time quer uma suíte
+    automatizada que rode a cada mudança no prompt ou no modelo e diga se a
+    Bia melhorou ou piorou. O foco desta rodada é {{foco}}, e o juiz
+    automático será {{juiz}}.
+  requisitos:
+    - "No repositório das Ilhas 6 a 13, monte um dataset de referência com pelo menos 20 casos ligados à ESPECIFICACAO.md (RN17 a RN19 e as regras de frete, prazo e cupons), com a resposta esperada ou os critérios de cada caso. Inclua casos de {{foco}}."
+    - "Escreva oráculos determinísticos sempre que possível (contém, não contém, expressão regular, número citado) e deixe o juiz só para o que não dá para checar assim."
+    - "Use {{juiz}} como juiz com uma rubrica escrita. Calibre: classifique você mesmo pelo menos 10 respostas e meça quantas vezes o juiz concorda com você."
+    - "Rode a Bia no modo sem chave (regras, grátis). Se quiser rodar também o modo com IA, defina antes um orçamento (por exemplo, US$ 1), rode cada caso pelo menos 3 vezes e registre a taxa de acerto e o gasto."
+    - "Inclua testes de alucinação (perguntas sobre o que a loja não informa), de prompt injection e de viés (a mesma pergunta feita por personas diferentes)."
+  restricoes:
+    - "Chaves só em variáveis de ambiente ou .env.local, nunca no repositório."
+    - "Nada de dado pessoal real nos casos. Os defeitos encontrados viram falha esperada com a regra violada."
+  entregaveis:
+    - "Um arquivo entrega-ilha-14.md com: o dataset (ou link para ele), os oráculos, a rubrica do juiz e o resultado da calibração, os resultados por categoria e, se rodou com IA, as taxas de acerto e o gasto."
+    - "Link do PR com a suíte determinística rodando na pipeline (a parte com modelo pode rodar só sob demanda)."
+  criteriosAceite:
+    - "Cada caso do dataset tem origem (regra da especificação ou risco) e critério de aprovação claro."
+    - "Os oráculos determinísticos cobrem tudo o que dá para checar sem juiz."
+    - "A calibração do juiz está medida e as discordâncias foram analisadas."
+    - "Os defeitos da Bia encontrados estão reportados com evidência e regra violada."
+  variaveis:
+    foco:
+      - "informações e políticas da loja"
+      - "segurança contra prompt injection"
+      - "alucinação sobre o que a loja não informa"
+      - "tom e vieses com personas diferentes"
+    juiz:
+      - "um modelo local no Ollama"
+      - "um modelo Claude pela API, com orçamento definido"
+  perguntasDecisao:
+    - "Em quais casos o juiz discordou de você, e quem estava certo?"
+    - "Qual critério de aprovação você usou para um sistema que não responde sempre igual?"
+    - "Que caso você adicionaria ao dataset depois do que encontrou?"
+  rubrica: padrao

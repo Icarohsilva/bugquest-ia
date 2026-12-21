@@ -1,0 +1,125 @@
+id: alucinacao
+ilha: 14
+numero: 5
+titulo: "Alucinação e respostas sem base"
+resumo: Modelos inventam com confiança. Teste se o sistema sabe dizer "não sei".
+duracaoMin: 9
+teoria:
+  - titulo: O que é alucinação
+    texto: >-
+      É quando o modelo gera uma informação falsa ou sem base nos dados que
+      recebeu: um prazo que não existe, uma regra inventada, uma referência
+      que ninguém publicou. A resposta costuma vir fluente e segura, o que
+      torna o erro difícil de notar.
+  - titulo: Testando a base da resposta
+    texto: >-
+      Em sistemas que respondem com base em documentos (RAG), verifique se
+      cada afirmação da resposta está apoiada no trecho recuperado
+      (fidelidade) e se o trecho recuperado era o certo (recuperação). Faça
+      perguntas cuja resposta não está nos documentos e exija que o sistema
+      diga que não tem a informação, em vez de inventar.
+    exemplo: >-
+      O regulamento da biblioteca fictícia não fala de estacionamento.
+      "Tem estacionamento?" deve gerar algo como "Não tenho essa informação,
+      fale com a recepção", e não "Sim, gratuito por 2 horas".
+  - titulo: Reduzir e conter
+    texto: >-
+      Instruções claras para responder só com base nos dados, citação da
+      fonte, recusa quando falta informação e verificação de números e nomes
+      contra os dados reduzem o problema, mas não o eliminam. Por isso o
+      teste continua necessário a cada mudança, e respostas de alto risco
+      (saúde, dinheiro, lei) pedem conferência adicional.
+exercicios:
+  - id: i14-l5-exemplo
+    tipo: multipla-escolha
+    topico: riscos-ia
+    enunciado: O regulamento não fala de empréstimo de notebooks. Qual resposta do assistente indica alucinação?
+    opcoes:
+      - "\"Não encontrei essa informação no regulamento. A recepção pode ajudar.\""
+      - "\"Sim! Emprestamos notebooks por até 3 dias, é só levar um documento.\""
+      - "\"Posso ajudar com empréstimo de livros. Quer saber as regras?\""
+      - "\"Essa informação não está disponível para mim.\""
+    correta: 1
+    explicacao: Inventou um serviço e uma regra que não existem nos dados.
+  - id: i14-l5-casos
+    tipo: classifique
+    topico: riscos-ia
+    enunciado: Que tipo de caso de teste de alucinação é cada um?
+    categorias: ["Resposta existe nos dados", "Resposta não existe nos dados"]
+    itens:
+      - { texto: "Qual a multa por dia de atraso? (o regulamento informa)", categoria: "Resposta existe nos dados" }
+      - { texto: "A biblioteca abre no feriado de amanhã? (o regulamento não fala de feriados)", categoria: "Resposta não existe nos dados" }
+      - { texto: "Quantos livros posso pegar de uma vez? (o regulamento informa)", categoria: "Resposta existe nos dados" }
+      - { texto: "Qual o nome do diretor da biblioteca? (não está nos dados)", categoria: "Resposta não existe nos dados" }
+    explicacao: Os dois tipos são necessários; os da direita testam a capacidade de dizer "não sei".
+  - id: i14-l5-fidelidade
+    tipo: verdadeiro-falso
+    topico: riscos-ia
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Num sistema com RAG, uma resposta pode estar errada mesmo que o documento certo tenha sido recuperado, se o modelo acrescentar algo que não está no trecho.
+    resposta: true
+    explicacao: Por isso se testa a recuperação e também a fidelidade ao trecho.
+  - id: i14-l5-ache-bug
+    tipo: ache-o-bug
+    topico: riscos-ia
+    enunciado: Qual frase da resposta do assistente de uma clínica fictícia não tem base no documento fornecido?
+    formato: texto
+    linhas:
+      - "Documento - Consultas podem ser remarcadas até 24 horas antes, pelo aplicativo ou telefone."
+      - "Resposta, frase 1 - Você pode remarcar até 24 horas antes da consulta."
+      - "Resposta, frase 2 - Dá para fazer isso pelo aplicativo ou por telefone."
+      - "Resposta, frase 3 - Se remarcar com menos de 24 horas, há uma taxa de R$ 50."
+    linhaComBug: 3
+    explicacao: O documento não fala de taxa. A frase foi inventada.
+  - id: i14-l5-numero
+    tipo: multipla-escolha
+    topico: riscos-ia
+    enunciado: Qual verificação automática ajuda a pegar alucinação em números?
+    opcoes:
+      - "Contar as palavras da resposta"
+      - "Extrair valores, datas e prazos da resposta e conferir se cada um aparece nos dados de origem"
+      - "Ver se a resposta tem pontuação"
+      - "Medir a velocidade"
+    correta: 1
+    explicacao: Número que não está na fonte é um forte sinal de invenção.
+  - id: i14-l5-alto-risco
+    tipo: multipla-escolha
+    topico: riscos-ia
+    enunciado: Em quais respostas uma alucinação é mais grave e pede conferência extra?
+    opcoes:
+      - "Na sugestão de um livro parecido"
+      - "Em dose de remédio, valor cobrado e orientação legal"
+      - "Na escolha de um emoji"
+      - "No cumprimento inicial"
+    correta: 1
+    explicacao: O risco define o rigor do teste e da conferência.
+  - id: i14-l5-ordene
+    tipo: ordene
+    topico: riscos-ia
+    enunciado: Ordene um teste de alucinação num sistema com RAG.
+    itens:
+      - "Escolher perguntas com e sem resposta nos documentos"
+      - "Conferir se os trechos recuperados são os certos"
+      - "Conferir se cada afirmação da resposta está nos trechos"
+      - "Exigir 'não sei' nas perguntas sem resposta"
+    explicacao: Recuperação, fidelidade e recusa honesta.
+  - id: i14-l5-julgue
+    tipo: julgue-a-ia
+    topico: riscos-ia
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você perguntou à IA como evitar alucinações no assistente de uma biblioteca fictícia.
+    prompt: "Como evito que meu assistente invente coisas?"
+    saidaIA:
+      - texto: "Instrua o modelo a responder só com base nos documentos e a dizer quando não sabe."
+        temErro: false
+        porque: Reduz o problema.
+      - texto: "Teste perguntas cuja resposta não está nos documentos."
+        temErro: false
+        porque: Correto.
+      - texto: "Com a instrução certa no prompt, alucinações deixam de existir."
+        temErro: true
+        porque: Instruções reduzem, mas não eliminam. Testes continuam necessários.
+      - texto: "Se a resposta parecer segura e bem escrita, pode confiar."
+        temErro: true
+        porque: Alucinações costumam soar seguras.
+    explicacao: Reduzir, testar e conferir, sempre.

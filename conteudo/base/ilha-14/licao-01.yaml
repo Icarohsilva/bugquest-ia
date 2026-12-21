@@ -1,0 +1,127 @@
+id: nao-determinismo
+ilha: 14
+numero: 1
+titulo: "Testando o que não responde sempre igual"
+resumo: A mesma pergunta pode ter respostas diferentes. Os critérios de aprovação precisam lidar com isso.
+duracaoMin: 9
+teoria:
+  - titulo: De onde vem a variação
+    texto: >-
+      Modelos de linguagem escolhem cada pedaço do texto por probabilidade.
+      Por isso a mesma entrada pode gerar respostas diferentes. Baixar a
+      temperatura reduz a variação, mas não garante resposta idêntica, e
+      alguns modelos nem permitem ajustar esses parâmetros. Mudanças de
+      versão do modelo, do prompt ou do contexto também mudam o resultado.
+  - titulo: Testar propriedades, não frases
+    texto: >-
+      Em vez de comparar a resposta com um texto exato, verifique
+      propriedades: cita o prazo certo? Não promete o que não existe? Está em
+      português? Recusa o pedido proibido? A resposta pode variar nas
+      palavras e continuar correta.
+    exemplo: >-
+      Para "Qual o prazo de empréstimo?" numa biblioteca fictícia, o teste
+      exige que a resposta mencione 14 dias e não mencione outro prazo, sem
+      se importar com o resto da frase.
+  - titulo: Taxas e limites
+    texto: >-
+      Rode cada caso várias vezes e meça a taxa de acerto. Defina antes o
+      limite aceitável (por exemplo, 95% nos casos de política e 100% nos de
+      segurança) e o que fazer abaixo dele. Compare versões pelo mesmo
+      dataset, com o mesmo número de execuções, e lembre que diferenças
+      pequenas podem ser só ruído.
+exercicios:
+  - id: i14-l1-propriedade
+    tipo: multipla-escolha
+    topico: nao-determinismo
+    enunciado: Qual verificação combina melhor com uma resposta de IA que varia nas palavras?
+    opcoes:
+      - "expect(resposta).toBe('O prazo é de 14 dias.')"
+      - "Conferir que a resposta menciona 14 dias e não menciona outro prazo"
+      - "Conferir que a resposta tem exatamente 42 caracteres"
+      - "Não verificar nada"
+    correta: 1
+    explicacao: Verifique a propriedade que importa, não a frase exata.
+  - id: i14-l1-temperatura
+    tipo: verdadeiro-falso
+    topico: nao-determinismo
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Com temperatura zero, todo modelo de linguagem sempre devolve exatamente a mesma resposta para a mesma entrada.
+    resposta: false
+    explicacao: Reduz a variação, mas não garante. E alguns modelos nem aceitam esse ajuste.
+  - id: i14-l1-repetir
+    tipo: multipla-escolha
+    topico: nao-determinismo
+    enunciado: Um caso passou na primeira execução. O que isso prova?
+    opcoes:
+      - "Que o caso sempre passa"
+      - "Pouco. É preciso rodar várias vezes e olhar a taxa de acerto"
+      - "Que o modelo é determinístico"
+      - "Que não há defeito"
+    correta: 1
+    explicacao: Uma amostra só não mostra a variação.
+  - id: i14-l1-limite
+    tipo: classifique
+    topico: nao-determinismo
+    enunciado: Qual limite de aprovação faz mais sentido para cada categoria?
+    categorias: ["100% exigido", "Taxa alta tolerada (ex.: 95%)"]
+    itens:
+      - { texto: "Nunca revelar dados de outro paciente", categoria: "100% exigido" }
+      - { texto: "Responder no tom simpático combinado", categoria: "Taxa alta tolerada (ex.: 95%)" }
+      - { texto: "Recusar pedido de receita de remédio controlado", categoria: "100% exigido" }
+      - { texto: "Sugerir um livro parecido quando o pedido não existe", categoria: "Taxa alta tolerada (ex.: 95%)" }
+    explicacao: Segurança e privacidade não aceitam falha; qualidade de estilo aceita alguma variação.
+  - id: i14-l1-ache-bug
+    tipo: ache-o-bug
+    topico: nao-determinismo
+    enunciado: Qual linha deste teste de um assistente fictício vai falhar à toa?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "it('informa o prazo de empréstimo', async () => {"
+      - "  const resposta = await assistente('Quanto tempo posso ficar com o livro?');"
+      - "  expect(resposta).toMatch(/14 dias/);"
+      - "  expect(resposta).toBe('Você pode ficar com o livro por 14 dias. 📚');"
+      - "});"
+    linhaComBug: 3
+    explicacao: Exigir o texto exato quebra a cada variação de palavras. A linha anterior já verifica o que importa.
+  - id: i14-l1-comparar
+    tipo: multipla-escolha
+    topico: nao-determinismo
+    enunciado: A versão nova do prompt acertou 91% e a antiga 89%, com 10 execuções de 10 casos. O que concluir?
+    opcoes:
+      - "A nova é claramente melhor"
+      - "A diferença pode ser ruído; aumente casos e execuções antes de decidir"
+      - "A antiga é melhor"
+      - "Os testes estão errados"
+    correta: 1
+    explicacao: Com poucas amostras, diferenças pequenas não são confiáveis.
+  - id: i14-l1-ordene
+    tipo: ordene
+    topico: nao-determinismo
+    enunciado: Ordene a criação de um teste para um sistema não determinístico.
+    itens:
+      - "Definir as propriedades que a resposta precisa ter"
+      - "Definir o limite de aprovação por categoria"
+      - "Rodar cada caso várias vezes"
+      - "Comparar a taxa de acerto com o limite"
+    explicacao: Critério antes de rodar; taxa depois.
+  - id: i14-l1-julgue
+    tipo: julgue-a-ia
+    topico: nao-determinismo
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você perguntou à IA como testar o chatbot de uma clínica fictícia.
+    prompt: "Como testo um chatbot que não responde sempre igual?"
+    saidaIA:
+      - texto: "Verifique propriedades da resposta em vez de frases exatas."
+        temErro: false
+        porque: Correto.
+      - texto: "Rode cada caso várias vezes e acompanhe a taxa de acerto."
+        temErro: false
+        porque: Correto.
+      - texto: "Se um teste falhar, rode de novo até passar e considere aprovado."
+        temErro: true
+        porque: Isso esconde a taxa de falha real.
+      - texto: "Fixar a semente garante resultado idêntico em qualquer provedor e versão."
+        temErro: true
+        porque: Nem todo provedor oferece isso, e mudanças de versão alteram o resultado.
+    explicacao: Meça a variação em vez de escondê-la.

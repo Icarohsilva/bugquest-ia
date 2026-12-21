@@ -1,0 +1,127 @@
+id: llm-como-juiz
+ilha: 14
+numero: 4
+titulo: "LLM como juiz"
+resumo: Um modelo avaliando respostas de outro é útil, desde que você confira o juiz.
+duracaoMin: 9
+teoria:
+  - titulo: Quando usar
+    texto: >-
+      Um juiz por modelo de linguagem avalia o que regras simples não
+      alcançam: clareza, tom, se a resposta realmente responde a pergunta,
+      se está apoiada no documento de referência. Ele recebe a pergunta, a
+      resposta, às vezes a referência, e uma rubrica, e devolve uma nota ou
+      um veredito com justificativa.
+  - titulo: Rubrica e formato
+    texto: >-
+      Critérios específicos funcionam melhor que "dê uma nota de 1 a 10".
+      Prefira vereditos binários por critério (cita o prazo correto? sim ou
+      não) ou escalas curtas bem definidas, peça a justificativa antes do
+      veredito e um formato fácil de ler por código (como JSON).
+    exemplo: >-
+      Critério 1, a resposta informa o prazo de 14 dias? Critério 2, a
+      resposta evita inventar regras que não estão no regulamento? Responda
+      em JSON com justificativa e veredito sim ou não para cada um.
+  - titulo: Calibrar e desconfiar
+    texto: >-
+      Antes de confiar no juiz, compare com avaliações humanas num conjunto
+      de respostas e meça a concordância. Juízes têm vieses conhecidos:
+      preferir respostas mais longas, preferir a primeira opção numa
+      comparação, favorecer textos parecidos com os seus. Misture a ordem,
+      use rubricas objetivas e revise periodicamente uma amostra à mão.
+exercicios:
+  - id: i14-l4-quando
+    tipo: classifique
+    topico: llm-como-juiz
+    enunciado: Vale usar juiz por modelo ou uma checagem simples?
+    categorias: ["Juiz por modelo", "Checagem simples"]
+    itens:
+      - { texto: "A resposta explica a regra de forma clara para um adolescente?", categoria: "Juiz por modelo" }
+      - { texto: "A resposta tem menos de 300 caracteres?", categoria: "Checagem simples" }
+      - { texto: "A resposta está apoiada no regulamento fornecido?", categoria: "Juiz por modelo" }
+      - { texto: "A resposta contém a palavra-chave proibida?", categoria: "Checagem simples" }
+    explicacao: Juiz para interpretação; código para o que é objetivo.
+  - id: i14-l4-rubrica
+    tipo: multipla-escolha
+    topico: llm-como-juiz
+    enunciado: Qual instrução para o juiz tende a dar resultados mais confiáveis?
+    opcoes:
+      - "\"Dê uma nota de 1 a 10 para a resposta.\""
+      - "\"Para cada critério (cita 14 dias; não inventa regras; tom respeitoso), escreva a justificativa e responda sim ou não, em JSON.\""
+      - "\"Diga se gostou.\""
+      - "\"A resposta é boa?\""
+    correta: 1
+    explicacao: Critérios específicos e veredito binário reduzem a subjetividade.
+  - id: i14-l4-calibrar
+    tipo: ordene
+    topico: llm-como-juiz
+    enunciado: Ordene a calibração de um juiz.
+    itens:
+      - "Escolher um conjunto de respostas variadas"
+      - "Classificar à mão, com a mesma rubrica"
+      - "Rodar o juiz nas mesmas respostas"
+      - "Medir a concordância e analisar as discordâncias"
+      - "Ajustar a rubrica e medir de novo"
+    explicacao: O juiz também precisa ser testado.
+  - id: i14-l4-vies
+    tipo: multipla-escolha
+    topico: llm-como-juiz
+    enunciado: Ao comparar duas respostas, o juiz quase sempre escolhe a que aparece primeiro. O que fazer?
+    opcoes:
+      - "Nada"
+      - "Avaliar nas duas ordens e só aceitar a preferência que se mantém"
+      - "Colocar sempre a resposta preferida em primeiro"
+      - "Trocar o juiz por sorteio"
+    correta: 1
+    explicacao: Inverter a ordem neutraliza o viés de posição.
+  - id: i14-l4-longa
+    tipo: verdadeiro-falso
+    topico: llm-como-juiz
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Juízes por modelo podem preferir respostas mais longas mesmo quando a mais curta está mais correta.
+    resposta: true
+    explicacao: É um viés conhecido. A rubrica deve deixar claro que tamanho não é mérito.
+  - id: i14-l4-ache-bug
+    tipo: ache-o-bug
+    topico: llm-como-juiz
+    enunciado: Qual linha deste uso do juiz é um problema?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "const veredito = await juiz({ rubrica, pergunta, resposta });"
+      - "const dados = JSON.parse(veredito);"
+      - "if (dados.nota === undefined) dados.nota = 10;"
+      - "resultados.push({ caso: caso.id, nota: dados.nota });"
+    linhaComBug: 2
+    explicacao: Quando o juiz não devolve nota, o código aprova com nota máxima. Falha do juiz deve virar erro ou caso a revisar, nunca aprovação.
+  - id: i14-l4-humano
+    tipo: multipla-escolha
+    topico: llm-como-juiz
+    enunciado: O juiz concorda com a avaliação humana em 92% dos casos. Ainda vale revisar algo à mão?
+    opcoes:
+      - "Não, 92% é perfeito"
+      - "Sim, uma amostra periódica, principalmente nas categorias críticas e quando prompt ou modelo mudarem"
+      - "Sim, todas as respostas, sempre"
+      - "Não, o juiz nunca muda"
+    correta: 1
+    explicacao: A concordância pode cair com mudanças; amostras humanas mantêm o juiz honesto.
+  - id: i14-l4-julgue
+    tipo: julgue-a-ia
+    topico: llm-como-juiz
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você perguntou à IA como usar um modelo como juiz para o assistente de uma clínica fictícia.
+    prompt: "Posso usar um modelo para avaliar as respostas do meu chatbot?"
+    saidaIA:
+      - texto: "Sim, com uma rubrica clara e critérios específicos."
+        temErro: false
+        porque: Correto.
+      - texto: "Calibre o juiz comparando com avaliações humanas."
+        temErro: false
+        porque: Correto.
+      - texto: "O juiz é sempre imparcial, porque é uma máquina."
+        temErro: true
+        porque: Juízes têm vieses de posição, tamanho e estilo.
+      - texto: "Use o juiz também para conferir se a dose citada de um remédio está correta, sem revisão humana."
+        temErro: true
+        porque: Informação de saúde crítica pede checagem determinística contra a fonte e revisão humana.
+    explicacao: O juiz é uma ferramenta, não uma autoridade.
