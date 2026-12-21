@@ -1,0 +1,128 @@
+id: pr-e-revisao
+ilha: 6
+numero: 2
+titulo: "Pull requests e revisão de código de teste"
+resumo: Revisar teste é procurar o teste que passa mesmo com o sistema quebrado.
+duracaoMin: 8
+teoria:
+  - titulo: O pull request
+    texto: >-
+      Um pull request (PR) pede para juntar uma branch à main. Ele mostra as
+      diferenças, roda a pipeline e recebe comentários. Uma boa descrição diz
+      o que mudou, por quê, como testar e o que ficou de fora. PRs pequenos
+      são revisados mais rápido e com mais atenção.
+  - titulo: O que revisar num teste
+    texto: >-
+      1) O nome descreve o comportamento? 2) Há uma asserção que falharia se o
+      sistema estivesse errado? 3) O teste é independente (não depende de
+      ordem nem de dados de outro teste)? 4) Os dados são claros e fictícios?
+      5) Há esperas fixas (sleep) que deixam o teste lento ou instável? 6) O
+      teste está na camada certa?
+  - titulo: Comentários que ajudam
+    texto: >-
+      Seja específico e gentil: aponte a linha, explique o risco e sugira uma
+      saída. "Este teste passa mesmo se o desconto for 0, porque só verifica
+      o status 200. Que tal conferir o total?" vale mais do que "teste ruim".
+exercicios:
+  - id: i6-l2-assercao
+    tipo: ache-o-bug
+    topico: git-para-qa
+    enunciado: "Revisando um PR: este teste deveria garantir que o cupom de 10% é aplicado. Qual linha tem o problema?"
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "it('aplica 10% com o cupom BEMVINDO10', async () => {"
+      - "  const carrinho = await criarCarrinho({ produtoId: 1, quantidade: 1 });"
+      - "  const r = await aplicarCupom(carrinho.id, 'BEMVINDO10');"
+      - "  expect(r.status).toBe(200);"
+      - "});"
+    linhaComBug: 3
+    explicacao: Só verificar o status não prova o desconto. O teste passaria mesmo se o desconto fosse zero. Confira o valor do desconto ou do total.
+  - id: i6-l2-descricao
+    tipo: multipla-escolha
+    topico: git-para-qa
+    enunciado: Qual descrição de PR é mais útil?
+    opcoes:
+      - "Testes"
+      - "Adiciona 6 testes de API para a busca da livraria (RB01 a RB03). Um marcado como falha esperada pelo defeito BUG-7. Para rodar: npm test."
+      - "Por favor aprovem rápido"
+      - "Mudanças diversas"
+    correta: 1
+    explicacao: Diz o que, por que, como rodar e o que tem de especial.
+  - id: i6-l2-pequeno
+    tipo: verdadeiro-falso
+    topico: git-para-qa
+    enunciado: Verdadeiro ou falso?
+    afirmacao: PRs pequenos tendem a receber revisões mais cuidadosas do que PRs enormes.
+    resposta: true
+    explicacao: Num PR de 2.000 linhas, a atenção se dilui. Quebre o trabalho em partes revisáveis.
+  - id: i6-l2-comentario
+    tipo: multipla-escolha
+    topico: git-para-qa
+    enunciado: Qual comentário de revisão é mais útil?
+    opcoes:
+      - "Isso está errado."
+      - "Na linha 14, o sleep(5000) deixa o teste lento e ainda pode falhar se a API demorar mais. Que tal esperar pela resposta com um await?"
+      - "Não gostei."
+      - "Refaz tudo."
+    correta: 1
+    explicacao: Aponta onde, o risco e uma alternativa.
+  - id: i6-l2-checklist
+    tipo: classifique
+    topico: git-para-qa
+    enunciado: Cada item é um bom ponto de revisão de teste ou um detalhe menos importante?
+    categorias: ["Ponto importante", "Detalhe menor"]
+    itens:
+      - { texto: "A asserção falharia se o sistema estivesse errado?", categoria: "Ponto importante" }
+      - { texto: "O teste depende de outro ter rodado antes?", categoria: "Ponto importante" }
+      - { texto: "Aspas simples ou duplas, quando o lint já padroniza", categoria: "Detalhe menor" }
+      - { texto: "Usa dados pessoais reais?", categoria: "Ponto importante" }
+    explicacao: Deixe o estilo para o lint. A revisão humana foca no que pode esconder defeitos.
+  - id: i6-l2-independente
+    tipo: ache-o-bug
+    topico: git-para-qa
+    enunciado: Qual linha cria dependência entre testes?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "let carrinhoId;"
+      - "it('cria o carrinho', async () => {"
+      - "  carrinhoId = (await criarCarrinho()).id;"
+      - "});"
+      - "it('aplica cupom no carrinho', async () => {"
+      - "  const r = await aplicarCupom(carrinhoId, 'BEMVINDO10');"
+      - "  expect(r.desconto).toBeGreaterThan(0);"
+      - "});"
+    linhaComBug: 5
+    explicacao: O segundo teste usa o carrinho criado pelo primeiro. Se rodar sozinho ou em outra ordem, falha. Cada teste deve preparar seus dados.
+  - id: i6-l2-julgue
+    tipo: julgue-a-ia
+    topico: git-para-qa
+    enunciado: Marque os comentários da revisão automática por IA que têm ERRO.
+    contexto: Uma IA revisou um PR com testes de API do frete.
+    prompt: "Revise este PR de testes e aponte problemas."
+    saidaIA:
+      - texto: "O teste 'frete grátis' não confere o valor do frete, só o status."
+        temErro: false
+        porque: Bom apontamento.
+      - texto: "O teste usa o CEP 01310-100, que é um dado pessoal sensível e não pode aparecer."
+        temErro: true
+        porque: Um CEP genérico de teste, sem nome ou endereço de pessoa, não identifica ninguém.
+      - texto: "Há um sleep(3000) que pode deixar o teste instável."
+        temErro: false
+        porque: Bom apontamento.
+      - texto: "Os testes deveriam ser apagados, porque a especificação já descreve o comportamento."
+        temErro: true
+        porque: Especificação não executa nada. Os testes verificam o comportamento real.
+    explicacao: Revisões por IA ajudam a achar problemas, mas também trazem falsos alarmes. Avalie cada comentário.
+  - id: i6-l2-ordene
+    tipo: ordene
+    topico: git-para-qa
+    enunciado: Ordene o ciclo de um PR saudável.
+    itens:
+      - "Abrir o PR com descrição clara"
+      - "A pipeline roda e mostra o resultado"
+      - "Alguém revisa e comenta"
+      - "O autor ajusta e responde os comentários"
+      - "Com pipeline verde e aprovação, o PR entra na main"
+    explicacao: Pipeline e revisão humana se complementam.

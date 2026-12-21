@@ -1,0 +1,125 @@
+id: arquitetura-de-testes
+ilha: 6
+numero: 3
+titulo: "Arquitetura e pirâmide de testes"
+resumo: Muitos testes rápidos na base, poucos testes lentos no topo, cada um no seu lugar.
+duracaoMin: 9
+teoria:
+  - titulo: A pirâmide
+    texto: >-
+      A pirâmide de testes, popularizada por Mike Cohn, sugere muitos testes
+      de unidade (rápidos, baratos, precisos), uma quantidade média de testes
+      de integração e de API, e poucos testes de ponta a ponta pela interface
+      (lentos, caros e mais frágeis). Quanto mais alto, mais confiança no
+      fluxo completo e mais custo para manter.
+  - titulo: Escolher a camada
+    texto: >-
+      Teste cada regra na camada mais baixa que consegue verificá-la. Uma
+      regra de cálculo de frete pode ser testada na função. A integração
+      entre a API e o banco, num teste de API. Só o que depende da tela ou do
+      fluxo completo, como "o cliente consegue comprar do começo ao fim", vai
+      para o ponta a ponta. A forma "sorvete invertido", com muitos testes de
+      interface e poucos de unidade, costuma gerar suítes lentas e instáveis.
+  - titulo: Organização do código de teste
+    texto: >-
+      Separe testes por camada (pastas ou nomes); crie funções de apoio para
+      montar dados (fábricas, "builders"); esconda detalhes da tela em objetos
+      de página (Page Objects) ou funções de alto nível; e mantenha os dados
+      de teste perto dos testes. Assim, uma mudança na tela altera um lugar
+      só, e não cem testes.
+exercicios:
+  - id: i6-l3-camada
+    tipo: classifique
+    topico: arquitetura-de-testes
+    enunciado: Em que camada faz mais sentido testar cada item?
+    categorias: ["Unidade", "Integração / API", "Ponta a ponta"]
+    itens:
+      - { texto: "Função que calcula 10% de desconto", categoria: "Unidade" }
+      - { texto: "POST /api/carrinhos/:id/cupons grava o cupom e devolve o total", categoria: "Integração / API" }
+      - { texto: "Cliente busca, adiciona ao carrinho, aplica cupom e finaliza", categoria: "Ponta a ponta" }
+      - { texto: "Validação do formato do CEP", categoria: "Unidade" }
+      - { texto: "A API recusa CPF repetido consultando o banco", categoria: "Integração / API" }
+    explicacao: Teste na camada mais baixa que consegue verificar a regra.
+  - id: i6-l3-ordene
+    tipo: ordene
+    topico: arquitetura-de-testes
+    enunciado: Ordene as camadas da pirâmide, da base (mais testes) para o topo (menos testes).
+    itens:
+      - "Unidade"
+      - "Integração e API"
+      - "Ponta a ponta pela interface"
+    explicacao: Base larga e rápida, topo estreito e focado nos fluxos mais críticos.
+  - id: i6-l3-sorvete
+    tipo: multipla-escolha
+    topico: arquitetura-de-testes
+    enunciado: "Uma suíte tem 400 testes de interface e 20 de unidade, e leva 2 horas. Qual é o diagnóstico?"
+    opcoes:
+      - "Pirâmide saudável"
+      - "Sorvete invertido: muitos testes caros no topo; vale descer regras para unidade e API"
+      - "Faltam testes de interface"
+      - "Tudo certo, só comprar máquinas melhores"
+    correta: 1
+    explicacao: Muitas regras testadas pela tela poderiam ser verificadas mais rápido e de forma mais estável nas camadas de baixo.
+  - id: i6-l3-pageobject
+    tipo: multipla-escolha
+    topico: arquitetura-de-testes
+    enunciado: O botão "Finalizar compra" mudou de id e 60 testes quebraram. Que prática evitaria isso?
+    opcoes:
+      - "Não testar o botão"
+      - "Centralizar o acesso à tela num Page Object ou função de apoio, usado por todos os testes"
+      - "Copiar o seletor em cada teste com mais cuidado"
+      - "Usar esperas maiores"
+    correta: 1
+    explicacao: Com o detalhe da tela num lugar só, a mudança é feita uma vez.
+  - id: i6-l3-pir-falsa
+    tipo: verdadeiro-falso
+    topico: arquitetura-de-testes
+    enunciado: Verdadeiro ou falso?
+    afirmacao: A pirâmide é uma regra rígida, com proporções exatas que todo projeto deve seguir.
+    resposta: false
+    explicacao: É um modelo para pensar custo e confiança. Cada sistema ajusta as proporções ao seu risco.
+  - id: i6-l3-fabrica
+    tipo: ache-o-bug
+    topico: arquitetura-de-testes
+    enunciado: "Em 30 testes, a criação de cliente aparece copiada assim. Qual linha mostra o maior problema de manutenção?"
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "it('recusa e-mail sem @', async () => {"
+      - "  const cliente = { nome: 'Ana Teste', email: 'ana-sem-arroba', cpf: '52998224725', senha: 'senhaSegura1' };"
+      - "  const r = await cadastrar(cliente);"
+      - "  expect(r.status).toBe(400);"
+      - "});"
+    linhaComBug: 1
+    explicacao: "O cliente inteiro está repetido em cada teste. Se um campo novo virar obrigatório, 30 testes quebram. Uma fábrica como criarCliente({ email: 'ana-sem-arroba' }) muda só o que importa."
+  - id: i6-l3-julgue
+    tipo: julgue-a-ia
+    topico: arquitetura-de-testes
+    enunciado: Marque as recomendações da IA que têm ERRO.
+    contexto: Você pediu uma estratégia de automação para a Loja Bugada.
+    prompt: "Sugira uma estratégia de automação de testes para esta loja."
+    saidaIA:
+      - texto: "Teste regras de cálculo (frete, desconto) em testes de unidade."
+        temErro: false
+        porque: Boa escolha.
+      - texto: "Automatize todas as 20 regras pela interface com navegador, para ser mais realista."
+        temErro: true
+        porque: Isso cria um sorvete invertido. A maioria das regras pode ser testada mais barato em unidade ou API.
+      - texto: "Tenha poucos testes ponta a ponta para os fluxos críticos, como a compra completa."
+        temErro: false
+        porque: Boa escolha.
+      - texto: "Não automatize nada de API, porque o usuário só vê a tela."
+        temErro: true
+        porque: Testes de API são rápidos e estáveis, e a tela depende da API.
+    explicacao: 'Ser "mais realista" nem sempre é melhor. Custo, velocidade e estabilidade importam.'
+  - id: i6-l3-velocidade
+    tipo: multipla-escolha
+    topico: arquitetura-de-testes
+    enunciado: Por que testes de unidade costumam ficar na base da pirâmide?
+    opcoes:
+      - "Porque são mais bonitos"
+      - "Porque são rápidos, baratos e apontam com precisão onde está o defeito"
+      - "Porque testam a tela"
+      - "Porque dispensam asserções"
+    correta: 1
+    explicacao: Feedback rápido e preciso permite rodar a suíte a cada mudança.

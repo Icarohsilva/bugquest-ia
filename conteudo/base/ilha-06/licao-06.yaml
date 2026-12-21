@@ -1,0 +1,124 @@
+id: testes-flaky
+ilha: 6
+numero: 6
+titulo: "Testes instáveis (flaky)"
+resumo: Um teste que às vezes passa e às vezes falha, sem mudança no código, ensina o time a ignorar o vermelho.
+duracaoMin: 9
+teoria:
+  - titulo: O que é e por que é grave
+    texto: >-
+      Um teste flaky dá resultados diferentes para o mesmo código. O dano vai
+      além do tempo perdido: o time passa a achar que "vermelho é normal",
+      roda de novo até passar e um dia ignora uma falha real. Confiança na
+      suíte é o que dá valor a ela.
+  - titulo: Causas comuns
+    texto: >-
+      Esperas fixas (sleep) em vez de esperar uma condição; dependência entre
+      testes ou da ordem de execução; dados compartilhados que um teste altera
+      e outro lê; datas e horários (fuso, virada do dia); serviços externos
+      instáveis; concorrência e animações na interface; números aleatórios
+      sem semente fixa.
+  - titulo: Como tratar
+    texto: >-
+      1) Detecte: registre falhas e reexecuções, e marque os testes que mudam
+      de resultado. 2) Isole: coloque em quarentena (fora do gate, mas ainda
+      rodando e visível), com um responsável e um prazo. 3) Investigue a
+      causa: rode o teste sozinho, muitas vezes, em ordem diferente. 4)
+      Corrija a causa: espere a condição, isole os dados, fixe o relógio,
+      simule o serviço externo. Repetir automaticamente até passar só esconde
+      o problema e, às vezes, um defeito real de concorrência.
+exercicios:
+  - id: i6-l6-definicao
+    tipo: multipla-escolha
+    topico: testes-flaky
+    enunciado: O que caracteriza um teste flaky?
+    opcoes:
+      - "Um teste que sempre falha"
+      - "Um teste que passa e falha alternadamente sem mudança no código"
+      - "Um teste lento"
+      - "Um teste sem nome"
+    correta: 1
+    explicacao: O problema é a inconsistência, que tira a confiança no resultado.
+  - id: i6-l6-causas
+    tipo: classifique
+    topico: testes-flaky
+    enunciado: Qual é a causa provável de cada teste instável?
+    categorias: ["Espera fixa", "Dados compartilhados", "Data e hora", "Serviço externo"]
+    itens:
+      - { texto: "sleep(2000) antes de clicar no botão que aparece depois da resposta da API", categoria: "Espera fixa" }
+      - { texto: "Dois testes usam o mesmo cliente e um deles apaga o endereço", categoria: "Dados compartilhados" }
+      - { texto: "Falha só quando roda perto da meia-noite", categoria: "Data e hora" }
+      - { texto: "Depende de uma API de CEP pública que às vezes demora", categoria: "Serviço externo" }
+    explicacao: Identificar a causa aponta a correção certa.
+  - id: i6-l6-retry
+    tipo: verdadeiro-falso
+    topico: testes-flaky
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Configurar a pipeline para repetir testes até 5 vezes resolve o problema dos testes flaky.
+    resposta: false
+    explicacao: Isso esconde o sintoma e pode esconder defeitos reais de concorrência. Use repetições só para medir, e corrija a causa.
+  - id: i6-l6-ache-bug
+    tipo: ache-o-bug
+    topico: testes-flaky
+    enunciado: Qual linha torna este teste de interface instável?
+    formato: codigo
+    linguagem: typescript
+    linhas:
+      - "test('aplica cupom', async ({ page }) => {"
+      - "  await page.goto('/carrinho');"
+      - "  await page.getByLabel('Cupom').fill('BEMVINDO10');"
+      - "  await page.getByRole('button', { name: 'Aplicar' }).click();"
+      - "  await page.waitForTimeout(3000);"
+      - "  expect(await page.getByTestId('desconto').textContent()).toBe('R$ 10,00');"
+      - "});"
+    linhaComBug: 4
+    explicacao: A espera fixa às vezes é curta demais e sempre é lenta. Use uma asserção que espera, como await expect(page.getByTestId('desconto')).toHaveText('R$ 10,00').
+  - id: i6-l6-ordene
+    tipo: ordene
+    topico: testes-flaky
+    enunciado: Ordene o tratamento de um teste flaky.
+    itens:
+      - "Detectar: registrar que o teste muda de resultado"
+      - "Colocar em quarentena com responsável e prazo"
+      - "Reproduzir rodando sozinho, muitas vezes e em outra ordem"
+      - "Corrigir a causa"
+      - "Tirar da quarentena e acompanhar"
+    explicacao: Quarentena sem responsável e prazo vira um cemitério de testes.
+  - id: i6-l6-data
+    tipo: multipla-escolha
+    topico: testes-flaky
+    enunciado: Um teste verifica se o cupom VERAO venceu, usando a data de hoje. Ele começou a falhar sozinho em abril. O que fazer?
+    opcoes:
+      - "Mudar a data esperada todo mês"
+      - "Fixar a data atual no teste (relógio simulado) para que o resultado não dependa do dia"
+      - "Apagar o teste"
+      - "Rodar só em março"
+    correta: 1
+    explicacao: Testes não devem depender do relógio real. Com a data fixa, o resultado é sempre o mesmo.
+  - id: i6-l6-quarentena
+    tipo: verdadeiro-falso
+    topico: testes-flaky
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um teste em quarentena deve continuar rodando e com o resultado visível, mesmo sem bloquear o merge.
+    resposta: true
+    explicacao: Assim o time acompanha se a correção funcionou e não perde a informação.
+  - id: i6-l6-julgue
+    tipo: julgue-a-ia
+    topico: testes-flaky
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: "Um teste de API do carrinho falha 1 em cada 10 execuções na pipeline."
+    prompt: "Como resolver este teste instável?"
+    saidaIA:
+      - texto: "Rode o teste 50 vezes sozinho e depois junto com os outros, para ver se a ordem importa."
+        temErro: false
+        porque: Boa forma de investigar.
+      - texto: "Verifique se outro teste altera o mesmo carrinho ou produto."
+        temErro: false
+        porque: Dados compartilhados são uma causa comum.
+      - texto: "Aumente o timeout para 5 minutos; assim nunca mais falha."
+        temErro: true
+        porque: Esconde o problema e deixa a suíte lenta. A causa continua lá.
+      - texto: "Se falha só 10% das vezes, pode ignorar."
+        temErro: true
+        porque: Uma falha de 10% em muitos testes deixa a pipeline vermelha o tempo todo, e pode ser um defeito real.
+    explicacao: Investigue a causa. Esconder o sintoma corrói a confiança na suíte.

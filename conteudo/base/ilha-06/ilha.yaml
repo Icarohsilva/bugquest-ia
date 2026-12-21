@@ -1,0 +1,52 @@
+# Ilha 6, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 6
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 6
+  titulo: "Pipeline de testes para a Loja Bugada"
+  contexto: >-
+    O time da Loja Bugada quer parar de testar tudo à mão antes de cada
+    entrega. Você vai montar, num repositório seu, uma pequena suíte
+    automatizada para "{{area}}", uma pipeline de CI que roda a cada mudança
+    e quality gates claros. O cenário de risco que mais preocupa o time é
+    {{risco}}.
+  requisitos:
+    - "Crie um repositório no seu GitHub com uma cópia de app-referencia/src, app-referencia/public, app-referencia/package.json e app-referencia/ESPECIFICACAO.md (não copie a pasta test/ nem o gabarito, que entregam as respostas). Instale o Vitest com npm install -D vitest e trabalhe numa branch, abrindo um pull request para a main."
+    - "Escreva pelo menos 6 testes automatizados para \"{{area}}\" (de unidade ou de API), a partir da ESPECIFICACAO.md, explicando em que camada da pirâmide cada um fica."
+    - "Os testes que revelarem defeitos plantados não podem simplesmente quebrar a pipeline para sempre: marque-os como falha esperada (ex.: it.fails no Vitest) com o ID do defeito e explique a decisão."
+    - "Crie uma pipeline no GitHub Actions que instala as dependências e roda os testes em todo push e pull request."
+    - "Defina pelo menos 3 quality gates objetivos (ex.: todos os testes passam, cobertura mínima de uma pasta, lint sem erros) e mostre um PR bloqueado por um deles."
+    - "Descreva como você detectaria e trataria um teste instável (flaky) nessa suíte, pensando em {{risco}}."
+  restricoes:
+    - "Nenhum segredo (chave de API, token) pode ir para o repositório. Se precisar, use os secrets do GitHub."
+    - "Não corrija os defeitos plantados da loja: o foco é a pipeline e os testes."
+  entregaveis:
+    - "Um arquivo entrega-ilha-06.md com: link do repositório e do PR, lista de testes por camada, arquivo da pipeline, quality gates, print de uma execução verde e de uma bloqueada, e a estratégia para testes flaky."
+    - "O repositório com o histórico de commits (mensagens claras) e o PR revisado."
+  criteriosAceite:
+    - "A pipeline roda sozinha em push e PR, e o histórico mostra execuções reais."
+    - "Os testes vêm da especificação, têm nomes que descrevem o comportamento e estão na camada adequada."
+    - "Os defeitos conhecidos estão marcados com ID e justificativa, sem esconder falhas novas."
+    - "Os quality gates são objetivos, automáticos e há um exemplo de bloqueio."
+    - "A estratégia para testes flaky trata a causa, e não só repete a execução até passar."
+  variaveis:
+    area:
+      - "cupons de desconto"
+      - "cálculo de frete"
+      - "cadastro de cliente"
+      - "busca e filtro de produtos"
+    risco:
+      - "uma entrega por dia, com pouco tempo para teste manual"
+      - "testes que às vezes falham sem motivo aparente"
+      - "um time novo que ainda não revisa PRs"
+      - "uma auditoria que exige provar o que foi testado em cada versão"
+  perguntasDecisao:
+    - "Qual quality gate você considera mais importante e por quê?"
+    - "Por que você colocou cada teste na camada que escolheu?"
+    - "Como você evita que um teste marcado como falha esperada esconda um problema novo?"
+  rubrica: padrao

@@ -1,0 +1,125 @@
+id: quality-gates
+ilha: 6
+numero: 5
+titulo: "Quality gates"
+resumo: Critérios objetivos e automáticos que decidem se uma mudança pode seguir.
+duracaoMin: 8
+teoria:
+  - titulo: O que é um quality gate
+    texto: >-
+      Um quality gate é uma condição que precisa ser cumprida para a mudança
+      avançar: entrar na main, ir para homologação, ir para produção. Exemplos:
+      todos os testes passam; lint sem erros; nenhuma vulnerabilidade crítica
+      nas dependências; cobertura de testes das regras de negócio acima de um
+      mínimo; pelo menos uma aprovação de revisão; nenhum defeito crítico
+      aberto.
+  - titulo: Objetivo e automático
+    texto: >-
+      Um bom gate é objetivo (dá para medir sem discussão) e, sempre que
+      possível, automático (a pipeline verifica). No GitHub, regras de
+      proteção da branch podem exigir que verificações específicas passem e
+      que haja aprovação antes do merge. "O código está bom" não é um gate;
+      "a verificação de testes passou e há uma aprovação" é.
+  - titulo: Cuidados
+    texto: >-
+      Cobertura alta não garante testes bons: dá para executar todo o código
+      sem verificar nada. Gates demais ou muito rígidos fazem as pessoas
+      procurarem atalhos. Comece com poucos gates importantes, explique o
+      motivo de cada um e revise quando atrapalharem sem proteger.
+exercicios:
+  - id: i6-l5-objetivo
+    tipo: classifique
+    topico: quality-gates
+    enunciado: Cada critério é um quality gate objetivo ou uma opinião?
+    categorias: ["Gate objetivo", "Opinião"]
+    itens:
+      - { texto: "Todos os testes da pipeline passam", categoria: "Gate objetivo" }
+      - { texto: "O código parece limpo", categoria: "Opinião" }
+      - { texto: "Nenhuma vulnerabilidade crítica nas dependências", categoria: "Gate objetivo" }
+      - { texto: "A funcionalidade está bem feita", categoria: "Opinião" }
+      - { texto: "Pelo menos 1 aprovação de revisão", categoria: "Gate objetivo" }
+    explicacao: Gates precisam ser verificáveis sem debate. Opiniões entram na revisão, não no gate.
+  - id: i6-l5-cobertura
+    tipo: verdadeiro-falso
+    topico: quality-gates
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se a cobertura de código está em 100%, os testes certamente encontram todos os defeitos.
+    resposta: false
+    explicacao: Cobertura mede o que foi executado, não o que foi verificado. Um teste sem asserção aumenta a cobertura e não testa nada.
+  - id: i6-l5-ache-bug
+    tipo: ache-o-bug
+    topico: quality-gates
+    enunciado: Este teste aumenta a cobertura. Qual linha mostra que ele não protege nada?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "it('calcula o frete', () => {"
+      - "  const frete = calcularFrete(80, '30140071');"
+      - "  console.log(frete);"
+      - "});"
+    linhaComBug: 2
+    explicacao: Não há asserção. O teste executa o código, conta na cobertura e passa com qualquer resultado.
+  - id: i6-l5-protecao
+    tipo: multipla-escolha
+    topico: quality-gates
+    enunciado: Como garantir no GitHub que nenhum PR entre na main com testes falhando?
+    opcoes:
+      - "Pedir para todo mundo lembrar"
+      - "Configurar a proteção da branch main exigindo que a verificação de testes passe antes do merge"
+      - "Rodar os testes só depois do merge"
+      - "Escrever no README"
+    correta: 1
+    explicacao: A regra de proteção transforma o combinado num gate automático.
+  - id: i6-l5-muitos
+    tipo: multipla-escolha
+    topico: quality-gates
+    enunciado: O time criou 15 gates e agora ninguém consegue fazer merge, então pedem exceções todo dia. O que fazer?
+    opcoes:
+      - "Desligar todos os gates"
+      - "Rever os gates, manter os que de fato protegem e explicar o motivo de cada um"
+      - "Criar mais gates"
+      - "Deixar só o administrador fazer merge"
+    correta: 1
+    explicacao: Gates demais geram atalhos e exceções. Poucos gates bem escolhidos protegem mais.
+  - id: i6-l5-falha-esperada
+    tipo: multipla-escolha
+    topico: quality-gates
+    enunciado: Um teste revela um defeito conhecido que só será corrigido no mês que vem. Como manter o gate de testes útil?
+    opcoes:
+      - "Apagar o teste"
+      - "Marcar o teste como falha esperada com o ID do defeito; quando o defeito for corrigido, o teste avisa"
+      - "Desligar o gate até o mês que vem"
+      - "Mudar a asserção para aceitar o comportamento errado sem registrar nada"
+    correta: 1
+    explicacao: No Vitest, por exemplo, it.fails passa enquanto o teste falha e falha quando ele passa. Assim, o defeito fica visível e a correção é notada.
+  - id: i6-l5-julgue
+    tipo: julgue-a-ia
+    topico: quality-gates
+    enunciado: Marque os gates sugeridos pela IA que têm ERRO.
+    contexto: Você pediu gates para a pipeline da Loja Bugada.
+    prompt: "Sugira quality gates para esta pipeline."
+    saidaIA:
+      - texto: "Todos os testes passam, com os defeitos conhecidos marcados como falha esperada e com ID."
+        temErro: false
+        porque: Objetivo e honesto sobre os defeitos conhecidos.
+      - texto: "Cobertura de 100% em todo o projeto, inclusive nos arquivos de configuração."
+        temErro: true
+        porque: Meta irreal e que incentiva testes sem valor. Prefira mínimos focados nas regras de negócio.
+      - texto: "Lint sem erros."
+        temErro: false
+        porque: Objetivo e barato.
+      - texto: "O PR só entra se o revisor achar o código elegante."
+        temErro: true
+        porque: Não é objetivo. Revisão é importante, mas o gate é a aprovação, não um gosto pessoal.
+    explicacao: Gates bons são objetivos, alcançáveis e ligados a riscos reais.
+  - id: i6-l5-ordene
+    tipo: ordene
+    topico: quality-gates
+    enunciado: Ordene os gates do mais barato e rápido para o mais caro, na ordem em que costumam rodar.
+    itens:
+      - "Lint e checagem de tipos"
+      - "Testes de unidade"
+      - "Testes de API"
+      - "Testes ponta a ponta"
+      - "Aprovação humana para produção"
+    explicacao: Falhar cedo no que é barato economiza tempo e máquinas.

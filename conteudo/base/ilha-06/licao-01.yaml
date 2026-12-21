@@ -1,0 +1,136 @@
+id: git-para-qa
+ilha: 6
+numero: 1
+titulo: "Git para QA"
+resumo: Código de teste é código. Ele merece histórico, branches e revisão.
+duracaoMin: 9
+teoria:
+  - titulo: Por que QA precisa de Git
+    texto: >-
+      Testes automatizados, dados de teste, pipelines e até cartas de teste
+      vivem em repositórios. Com Git, cada mudança tem autor, data e motivo;
+      dá para voltar atrás, comparar versões e trabalhar em paralelo sem um
+      sobrescrever o trabalho do outro.
+  - titulo: O básico do dia a dia
+    texto: >-
+      git clone (copiar um repositório), git switch -c nome (criar uma branch
+      e ir para ela), git status (ver o que mudou), git add (escolher o que
+      entra no commit), git commit -m "mensagem" (registrar), git push
+      (enviar), git pull (trazer mudanças). Uma branch por tarefa mantém a
+      main estável.
+    exemplo: >-
+      git switch -c testes-cupons; editar os testes; git add test/cupons.test.js;
+      git commit -m "test: cobre cupom vencido e cupom repetido"; git push -u
+      origin testes-cupons.
+  - titulo: Boas mensagens de commit
+    texto: >-
+      Uma boa mensagem diz o que mudou e por quê, no imperativo ou no
+      presente, de forma curta: "test: cobre frete no limite de R$ 100".
+      Mensagens como "ajustes" ou "teste2" tornam o histórico inútil. Muitos
+      times usam prefixos como feat, fix, test, docs e chore.
+  - titulo: O que não versionar
+    texto: >-
+      Segredos (.env com chaves), dependências baixadas (node_modules),
+      relatórios gerados e arquivos pessoais. O arquivo .gitignore lista o que
+      o Git deve ignorar. Se um segredo for para o repositório, apagar o
+      arquivo não basta: troque o segredo, porque ele fica no histórico.
+exercicios:
+  - id: i6-l1-ordene
+    tipo: ordene
+    topico: git-para-qa
+    enunciado: Ordene o fluxo para adicionar um teste novo.
+    itens:
+      - "git switch -c testes-frete"
+      - "Escrever o teste e rodar localmente"
+      - "git add test/frete.test.js"
+      - "git commit -m \"test: cobre frete no limite\""
+      - "git push -u origin testes-frete"
+      - "Abrir o pull request"
+    explicacao: Branch própria, commit com mensagem clara e PR para revisão.
+  - id: i6-l1-comandos
+    tipo: classifique
+    topico: git-para-qa
+    enunciado: O que cada comando faz?
+    categorias: ["Ver o estado", "Registrar mudanças", "Sincronizar com o remoto", "Trabalhar em paralelo"]
+    itens:
+      - { texto: "git status", categoria: "Ver o estado" }
+      - { texto: "git commit -m \"...\"", categoria: "Registrar mudanças" }
+      - { texto: "git push", categoria: "Sincronizar com o remoto" }
+      - { texto: "git switch -c nova-branch", categoria: "Trabalhar em paralelo" }
+      - { texto: "git pull", categoria: "Sincronizar com o remoto" }
+    explicacao: Esses cinco comandos cobrem a maior parte do dia a dia.
+  - id: i6-l1-mensagem
+    tipo: multipla-escolha
+    topico: git-para-qa
+    enunciado: Qual é a melhor mensagem de commit?
+    opcoes:
+      - "ajustes"
+      - "teste2 final agora vai"
+      - "test: cobre cupom vencido e cupom aplicado duas vezes"
+      - "mudei umas coisas"
+    correta: 2
+    explicacao: Diz o tipo da mudança e o que foi coberto. Daqui a 6 meses, alguém entende o histórico.
+  - id: i6-l1-segredo
+    tipo: multipla-escolha
+    topico: git-para-qa
+    enunciado: Você fez commit e push de um arquivo .env com uma chave de API real. O que fazer primeiro?
+    opcoes:
+      - "Apagar o arquivo num novo commit e seguir"
+      - "Revogar a chave e gerar outra, depois limpar o repositório e adicionar .env ao .gitignore"
+      - "Tornar o repositório privado e esquecer"
+      - "Renomear o arquivo"
+    correta: 1
+    explicacao: A chave continua no histórico e pode já ter sido copiada. Revogar é o passo que protege de verdade.
+  - id: i6-l1-gitignore
+    tipo: classifique
+    topico: git-para-qa
+    enunciado: Versionar ou ignorar?
+    categorias: ["Versionar", "Ignorar"]
+    itens:
+      - { texto: "test/cupons.test.js", categoria: "Versionar" }
+      - { texto: "node_modules/", categoria: "Ignorar" }
+      - { texto: ".env.local com chaves", categoria: "Ignorar" }
+      - { texto: ".github/workflows/ci.yml", categoria: "Versionar" }
+      - { texto: "relatório HTML gerado pela última execução", categoria: "Ignorar" }
+    explicacao: Versione o que é fonte; ignore o que é gerado, baixado ou secreto.
+  - id: i6-l1-branch
+    tipo: verdadeiro-falso
+    topico: git-para-qa
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Trabalhar direto na main é a forma mais segura de não perder testes.
+    resposta: false
+    explicacao: Branches isolam o trabalho em andamento e permitem revisão antes de chegar à main.
+  - id: i6-l1-ache-bug
+    tipo: ache-o-bug
+    topico: git-para-qa
+    enunciado: Qual linha deste .gitignore está ERRADA para um projeto de testes?
+    formato: codigo
+    linguagem: text
+    linhas:
+      - "node_modules/"
+      - ".env"
+      - ".env.local"
+      - "test/"
+      - "playwright-report/"
+    linhaComBug: 3
+    explicacao: Ignorar a pasta test/ tira os próprios testes do repositório.
+  - id: i6-l1-julgue
+    tipo: julgue-a-ia
+    topico: git-para-qa
+    enunciado: Marque as instruções da IA que têm ERRO.
+    contexto: Você pediu à IA um passo a passo para enviar seus testes ao GitHub.
+    prompt: "Como envio meus testes novos para revisão no GitHub?"
+    saidaIA:
+      - texto: "Crie uma branch: git switch -c meus-testes"
+        temErro: false
+        porque: Correto.
+      - texto: "Para garantir, use git add . incluindo o arquivo .env com as chaves."
+        temErro: true
+        porque: Segredos nunca entram no commit.
+      - texto: "Envie com git push -u origin meus-testes e abra um pull request."
+        temErro: false
+        porque: Correto.
+      - texto: "Se der conflito, use git push --force na main para resolver."
+        temErro: true
+        porque: Forçar push na main apaga o trabalho de outras pessoas. Conflitos se resolvem integrando as mudanças.
+    explicacao: Comandos de Git sugeridos por IA podem ser perigosos. Entenda o que cada um faz antes de rodar.

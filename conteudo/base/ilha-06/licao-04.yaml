@@ -1,0 +1,146 @@
+id: pipelines-ci
+ilha: 6
+numero: 4
+titulo: "Pipelines de CI"
+resumo: Cada mudança dispara os testes sozinha. Ninguém precisa lembrar.
+duracaoMin: 9
+teoria:
+  - titulo: Integração contínua
+    texto: >-
+      Integração contínua (CI) é integrar mudanças com frequência e verificar
+      cada uma automaticamente: um serviço baixa o código, instala as
+      dependências, roda lint e testes e informa o resultado no PR. O
+      objetivo é descobrir problemas minutos depois de criá-los, e não dias.
+  - titulo: Uma pipeline no GitHub Actions
+    texto: >-
+      Os fluxos ficam em arquivos YAML na pasta .github/workflows. O campo
+      "on" diz quando rodar (push, pull_request, horário). Cada job roda numa
+      máquina ("runs-on") e tem passos ("steps"): baixar o código
+      (actions/checkout), preparar o Node (actions/setup-node), instalar com
+      npm ci e rodar npm test. Se um passo falha, o job falha e o PR mostra
+      um X vermelho.
+    exemplo: >-
+      on: [push, pull_request] → jobs → testes → runs-on: ubuntu-latest →
+      steps: checkout, setup-node com node-version 22, npm ci, npm test.
+  - titulo: Boas práticas
+    texto: >-
+      Use npm ci (instala exatamente o que está no lockfile); mantenha a
+      pipeline rápida (passos em paralelo, cache de dependências); guarde
+      relatórios e prints como artefatos; e coloque segredos nos "secrets" do
+      repositório, nunca no YAML. O próprio BugQuest.IA tem uma pipeline em
+      .github/workflows/ci.yml que você pode ler como exemplo.
+exercicios:
+  - id: i6-l4-definicao
+    tipo: multipla-escolha
+    topico: pipelines-ci
+    enunciado: Qual é o principal objetivo da integração contínua?
+    opcoes:
+      - "Substituir os testadores"
+      - "Verificar cada mudança automaticamente e descobrir problemas pouco tempo depois de criados"
+      - "Publicar em produção sem revisão"
+      - "Gerar documentação"
+    correta: 1
+    explicacao: Feedback rápido torna os problemas mais baratos de corrigir.
+  - id: i6-l4-ordene
+    tipo: ordene
+    topico: pipelines-ci
+    enunciado: Ordene os passos de uma pipeline de testes em Node.
+    itens:
+      - "Baixar o código (actions/checkout)"
+      - "Preparar o Node (actions/setup-node)"
+      - "Instalar dependências (npm ci)"
+      - "Rodar o lint"
+      - "Rodar os testes (npm test)"
+    explicacao: Lint antes dos testes falha mais rápido em erros simples.
+  - id: i6-l4-ache-bug
+    tipo: ache-o-bug
+    topico: pipelines-ci
+    enunciado: "Esta pipeline deveria rodar os testes em todo PR. Qual linha tem o problema mais grave?"
+    formato: codigo
+    linguagem: yaml
+    linhas:
+      - "name: testes"
+      - "on: [push, pull_request]"
+      - "jobs:"
+      - "  testes:"
+      - "    runs-on: ubuntu-latest"
+      - "    env:"
+      - "      ANTHROPIC_API_KEY: chave-real-colada-aqui"
+      - "    steps:"
+      - "      - uses: actions/checkout@v4"
+      - "      - run: npm ci && npm test"
+    linhaComBug: 6
+    explicacao: Uma chave escrita no YAML fica pública no repositório. Use secrets do GitHub, por exemplo ${{ secrets.ANTHROPIC_API_KEY }}.
+  - id: i6-l4-ci-vs-install
+    tipo: multipla-escolha
+    topico: pipelines-ci
+    enunciado: Por que usar npm ci em vez de npm install na pipeline?
+    opcoes:
+      - "Porque é mais bonito"
+      - "Porque instala exatamente as versões do lockfile, deixando as execuções reproduzíveis"
+      - "Porque ignora os testes"
+      - "Porque não precisa de internet"
+    correta: 1
+    explicacao: Pipelines precisam ser repetíveis. Versões diferentes a cada execução geram falhas difíceis de explicar.
+  - id: i6-l4-gatilhos
+    tipo: classifique
+    topico: pipelines-ci
+    enunciado: Que gatilho do "on" atende cada necessidade?
+    categorias: ["push", "pull_request", "schedule"]
+    itens:
+      - { texto: "Rodar os testes a cada commit enviado", categoria: "push" }
+      - { texto: "Mostrar o resultado dos testes na página do PR", categoria: "pull_request" }
+      - { texto: "Rodar a regressão completa toda madrugada", categoria: "schedule" }
+      - { texto: "Verificar os links das fontes uma vez por semana", categoria: "schedule" }
+    explicacao: Testes rápidos a cada mudança; suítes longas e verificações periódicas por agenda.
+  - id: i6-l4-artefatos
+    tipo: verdadeiro-falso
+    topico: pipelines-ci
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Guardar relatórios e prints dos testes que falharam como artefatos da pipeline ajuda a investigar sem rodar tudo de novo.
+    resposta: true
+    explicacao: Com evidências salvas, dá para entender a falha direto pelo resultado da pipeline.
+  - id: i6-l4-julgue
+    tipo: julgue-a-ia
+    topico: pipelines-ci
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: Você pediu ajuda para acelerar uma pipeline que leva 40 minutos.
+    prompt: "Como acelerar minha pipeline de testes?"
+    saidaIA:
+      - texto: "Use cache das dependências entre execuções."
+        temErro: false
+        porque: Boa prática.
+      - texto: "Rode jobs independentes, como lint e testes de unidade, em paralelo."
+        temErro: false
+        porque: Boa prática.
+      - texto: "Remova os testes que falham com frequência; assim a pipeline fica verde e rápida."
+        temErro: true
+        porque: Apagar testes esconde problemas. Investigue a causa e corrija ou coloque em quarentena com registro.
+      - texto: "Desligue a pipeline nos PRs e rode só uma vez por mês."
+        temErro: true
+        porque: Isso destrói o feedback rápido, que é o objetivo da CI.
+    explicacao: Acelerar sem perder o feedback e sem esconder falhas.
+  - id: i6-l4-melhore
+    tipo: melhore-o-prompt
+    topico: pipelines-ci
+    enunciado: Melhore o pedido para a IA criar um workflow de CI.
+    promptOriginal: "faz um ci pra mim"
+    criterios:
+      - id: ferramenta
+        descricao: Diz a ferramenta e a linguagem (GitHub Actions, Node)
+        palavrasChave: ["github actions", "actions", "node", "workflow"]
+      - id: gatilhos
+        descricao: Diz quando rodar
+        palavrasChave: ["push", "pull_request", "pull request", "pr"]
+      - id: passos
+        descricao: Lista os passos esperados
+        palavrasChave: ["npm ci", "lint", "npm test", "testes", "passos"]
+      - id: segredos
+        descricao: Pede para não colocar segredos no arquivo
+        palavrasChave: ["secret", "segredo", "chave", "não coloque", "nao coloque"]
+    exemploMelhorado: >-
+      Crie um workflow do GitHub Actions para um projeto Node 22 que rode em
+      push e pull_request: checkout, setup-node com cache de npm, npm ci,
+      npm run lint e npm test. Não coloque nenhum segredo no arquivo; se
+      precisar, use secrets do repositório. Explique cada passo em uma linha.
+    explicacao: Ferramenta, gatilhos, passos e a regra sobre segredos evitam um YAML genérico e inseguro.
