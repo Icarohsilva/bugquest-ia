@@ -1,0 +1,141 @@
+id: revisao-requisitos
+ilha: 3
+numero: 1
+titulo: "Revisão de requisitos: testar antes do código"
+resumo: O defeito mais barato é o que morre no papel.
+duracaoMin: 8
+teoria:
+  - titulo: Por que revisar requisitos
+    texto: >-
+      Muitos defeitos nascem de requisitos ambíguos, incompletos ou
+      contraditórios. Corrigir uma frase no requisito custa minutos; corrigir
+      o mesmo problema depois de programado, testado e publicado custa muito
+      mais. Revisar requisitos é um teste estático: não executa nada, mas
+      encontra problemas cedo.
+  - titulo: O que procurar
+    texto: >-
+      1) Ambiguidade: palavras que admitem leituras diferentes ("rápido",
+      "acima de", "usuário"). 2) Lacuna: o que acontece no caso de erro, no
+      limite, sem permissão? 3) Contradição: duas regras que não podem valer
+      ao mesmo tempo. 4) Testabilidade: dá para dizer objetivamente se passou?
+      5) Dependências escondidas: regras de outras áreas que afetam esta.
+    exemplo: >-
+      "O sistema deve ser rápido" não é testável. "A busca responde em até 2
+      segundos para 95% das requisições com 100 usuários simultâneos" é.
+  - titulo: Boas perguntas
+    texto: >-
+      Uma boa pergunta para o PO é específica e mostra o impacto: "Frete
+      grátis 'acima de R$ 100' inclui exatamente R$ 100,00? Isso muda o
+      resultado esperado de um caso de limite." Perguntas vagas ("o requisito
+      está completo?") quase nunca trazem respostas úteis.
+exercicios:
+  - id: i3-l1-classifique
+    tipo: classifique
+    topico: revisao-de-requisitos
+    enunciado: Classifique o problema de cada trecho de requisito.
+    categorias: ["Ambiguidade", "Lacuna", "Contradição", "Não testável"]
+    itens:
+      - { texto: "\"Desconto para clientes frequentes\" (sem dizer quem é frequente)", categoria: "Ambiguidade" }
+      - { texto: "A regra do cupom não diz o que acontece se ele estiver vencido", categoria: "Lacuna" }
+      - { texto: "RN-A: senha mínima de 8. RN-B: senha de 6 a 12 caracteres", categoria: "Contradição" }
+      - { texto: "\"A tela deve ser intuitiva\"", categoria: "Não testável" }
+      - { texto: "O requisito de frete não fala de CEP inválido", categoria: "Lacuna" }
+    explicacao: Dar nome ao problema ajuda a escrever a pergunta certa para o PO.
+  - id: i3-l1-estatico
+    tipo: verdadeiro-falso
+    topico: revisao-de-requisitos
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Revisar requisitos é uma forma de teste estático, porque encontra problemas sem executar o software.
+    resposta: true
+    explicacao: Testes estáticos examinam artefatos (requisitos, código, modelos) sem executá-los.
+  - id: i3-l1-pergunta
+    tipo: multipla-escolha
+    topico: revisao-de-requisitos
+    enunciado: "Requisito: \"Frete grátis para compras acima de R$ 100\". Qual pergunta é mais útil?"
+    opcoes:
+      - "O requisito está bom?"
+      - "\"Acima de\" inclui exatamente R$ 100,00? E o valor considerado é antes ou depois do desconto?"
+      - "Podemos usar outra cor no botão?"
+      - "Por que o frete não é sempre grátis?"
+    correta: 1
+    explicacao: A pergunta aponta duas ambiguidades concretas que mudam o resultado esperado dos casos de limite.
+  - id: i3-l1-testavel
+    tipo: multipla-escolha
+    topico: revisao-de-requisitos
+    enunciado: Qual versão do requisito é testável?
+    opcoes:
+      - "O cadastro deve ser fácil"
+      - "O cadastro deve aceitar muitos tipos de e-mail"
+      - "O cadastro recusa e-mail sem @ com a mensagem \"E-mail inválido\""
+      - "O cadastro deve funcionar bem no celular"
+    correta: 2
+    explicacao: Tem entrada clara, comportamento esperado e mensagem observável.
+  - id: i3-l1-ache-bug
+    tipo: ache-o-bug
+    topico: revisao-de-requisitos
+    enunciado: Qual linha deste requisito tem o problema mais grave?
+    formato: texto
+    linhas:
+      - "RN-30. O cliente pode cancelar o pedido."
+      - "RN-31. O cancelamento só é aceito antes do envio."
+      - "RN-32. Pedidos pagos com Pix são estornados em até 1 dia útil."
+      - "RN-33. Pedidos enviados podem ser cancelados a qualquer momento."
+      - "RN-34. O cliente recebe e-mail confirmando o cancelamento."
+    linhaComBug: 3
+    explicacao: A RN-33 contradiz a RN-31. Antes de testar, é preciso saber qual regra vale.
+  - id: i3-l1-julgue
+    tipo: julgue-a-ia
+    topico: revisao-de-requisitos
+    enunciado: Marque os apontamentos da IA que têm ERRO.
+    contexto: "Requisito: \"A quantidade por produto vai de 1 a 99. Quantidade 0 remove o produto. Outros valores são recusados com mensagem clara.\""
+    prompt: "Revise o requisito e aponte ambiguidades e lacunas."
+    saidaIA:
+      - texto: "Não diz o que é uma \"mensagem clara\": vale definir o texto esperado."
+        temErro: false
+        porque: Bom ponto. Sem o texto, o resultado esperado fica subjetivo.
+      - texto: "Não está claro se 99 é permitido."
+        temErro: true
+        porque: '"De 1 a 99" inclui o 99. O apontamento é falso.'
+      - texto: "Não diz o que acontece com valores decimais, como 1,5."
+        temErro: false
+        porque: Boa lacuna. Decimais podem ser aceitos, arredondados ou recusados.
+      - texto: "Falta dizer qual é o preço máximo de um produto."
+        temErro: true
+        porque: Não tem relação com a regra de quantidade. É ruído.
+    explicacao: IAs ajudam a revisar, mas também apontam falsos problemas. Confira cada item contra o texto.
+  - id: i3-l1-ordene
+    tipo: ordene
+    topico: revisao-de-requisitos
+    enunciado: Ordene uma revisão de requisito bem feita.
+    itens:
+      - "Ler o requisito inteiro e o objetivo de negócio"
+      - "Marcar ambiguidades, lacunas, contradições e trechos não testáveis"
+      - "Escrever perguntas específicas, mostrando o impacto"
+      - "Levar as perguntas ao PO e registrar as respostas"
+      - "Atualizar o requisito e só então derivar os casos"
+    explicacao: As respostas do PO precisam voltar para o requisito, senão a próxima pessoa terá as mesmas dúvidas.
+  - id: i3-l1-melhore
+    tipo: melhore-o-prompt
+    topico: revisao-de-requisitos
+    enunciado: Melhore o prompt para revisar a regra de cupons.
+    promptOriginal: "o que tem de errado nesse requisito?"
+    criterios:
+      - id: requisito
+        descricao: Inclui o texto do requisito de forma delimitada
+        palavrasChave: ["<requisito>", "requisito:", "regra", "cupom", "rn0"]
+      - id: categorias
+        descricao: Diz o que procurar (ambiguidade, lacuna, contradição, testabilidade)
+        palavrasChave: ["ambigu", "lacuna", "contradi", "testável", "testavel"]
+      - id: perguntas
+        descricao: Pede perguntas para o PO
+        palavrasChave: ["pergunta", "po", "product owner"]
+      - id: formato
+        descricao: Define o formato da saída
+        palavrasChave: ["tabela", "lista", "colunas", "formato"]
+    exemploMelhorado: >-
+      Você é QA revisando requisitos antes do desenvolvimento. Requisito:
+      <requisito>RN06 a RN09 da Loja Bugada (cupons)</requisito>. Aponte
+      ambiguidades, lacunas, contradições e trechos não testáveis. Não invente
+      regras. Responda numa tabela com: trecho, problema, impacto no teste e
+      pergunta para o PO.
+    explicacao: Delimitar o requisito, dizer o que procurar e pedir perguntas transforma a resposta em algo acionável.

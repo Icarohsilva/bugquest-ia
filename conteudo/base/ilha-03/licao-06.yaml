@@ -1,0 +1,132 @@
+id: transicao-estados
+ilha: 3
+numero: 6
+titulo: "Transição de estados"
+resumo: Quando o comportamento depende do que aconteceu antes.
+duracaoMin: 9
+teoria:
+  - titulo: Estados, eventos e transições
+    texto: >-
+      Alguns sistemas respondem diferente ao mesmo evento conforme o estado em
+      que estão. Um pedido "Pago" pode ser cancelado; um pedido "Enviado",
+      não. O modelo de transição de estados lista os estados, os eventos que
+      provocam mudanças, as transições permitidas e, às vezes, as condições
+      (guardas) e as ações de cada transição.
+    exemplo: >-
+      Pedido: Criado → (pagar) → Pago → (enviar) → Enviado → (entregar) →
+      Entregue. De Criado e de Pago, o evento "cancelar" leva a Cancelado.
+  - titulo: O que testar
+    texto: >-
+      1) Cobertura de estados: visitar todos os estados. 2) Cobertura de
+      transições válidas: passar por cada seta pelo menos uma vez. 3)
+      Transições inválidas: tentar eventos que não deveriam funcionar naquele
+      estado, como cancelar um pedido entregue. Muitos defeitos graves estão
+      nas transições inválidas que o sistema aceita.
+  - titulo: Tabela de estados
+    texto: >-
+      Uma tabela com estados nas linhas e eventos nas colunas mostra todas as
+      combinações, inclusive as inválidas. Cada célula diz o próximo estado
+      ou "não permitido". É um ótimo jeito de achar transições que ninguém
+      especificou.
+exercicios:
+  - id: i3-l6-valida
+    tipo: classifique
+    topico: transicao-estados
+    enunciado: "Com o modelo do pedido da teoria, classifique cada tentativa."
+    categorias: ["Transição válida", "Transição inválida"]
+    itens:
+      - { texto: "Criado + pagar", categoria: "Transição válida" }
+      - { texto: "Pago + cancelar", categoria: "Transição válida" }
+      - { texto: "Enviado + cancelar", categoria: "Transição inválida" }
+      - { texto: "Entregue + pagar", categoria: "Transição inválida" }
+      - { texto: "Criado + enviar", categoria: "Transição inválida" }
+    explicacao: Testar transições inválidas confirma que o sistema recusa o que não deveria acontecer.
+  - id: i3-l6-ordene
+    tipo: ordene
+    topico: transicao-estados
+    enunciado: Ordene o caminho feliz de um pedido.
+    itens:
+      - "Criado"
+      - "Pago"
+      - "Enviado"
+      - "Entregue"
+    explicacao: Este caminho cobre três transições válidas. Ainda faltam as de cancelamento e as inválidas.
+  - id: i3-l6-cobertura
+    tipo: multipla-escolha
+    topico: transicao-estados
+    enunciado: Seu conjunto de casos passa por todos os estados, mas não por todas as setas. O que isso significa?
+    opcoes:
+      - "A cobertura está completa"
+      - "Há transições válidas que nunca foram testadas"
+      - "Os estados estão errados"
+      - "É preciso remover estados do modelo"
+    correta: 1
+    explicacao: Cobrir estados é mais fraco do que cobrir transições. Um estado pode ser alcançado por vários caminhos.
+  - id: i3-l6-quando-usar
+    tipo: multipla-escolha
+    topico: transicao-estados
+    enunciado: Em qual situação a transição de estados é mais útil?
+    opcoes:
+      - "Validar o formato de um e-mail"
+      - "Testar o bloqueio de conta após tentativas de login erradas"
+      - "Conferir a cor de um botão"
+      - "Calcular 10% de desconto"
+    correta: 1
+    explicacao: O login muda de estado (normal, com avisos, bloqueado) conforme o histórico. É o caso clássico da técnica.
+  - id: i3-l6-gherkin
+    tipo: complete-gherkin
+    topico: transicao-estados
+    enunciado: Monte o cenário que testa uma transição inválida. Há um distrator.
+    funcionalidade: Pedidos
+    cenario: Pedido entregue não pode ser cancelado
+    passos:
+      - { palavra: Dado, texto: "que tenho o pedido 1001 com status Entregue" }
+      - { palavra: Quando, texto: "tento cancelar o pedido 1001" }
+      - { palavra: Então, texto: "vejo a mensagem \"Pedidos entregues não podem ser cancelados\"" }
+      - { palavra: E, texto: "o status continua Entregue" }
+    distratores:
+      - { palavra: Então, texto: "o status muda para Cancelado" }
+    explicacao: Na transição inválida, além da mensagem, verifique que o estado não mudou.
+  - id: i3-l6-guarda
+    tipo: verdadeiro-falso
+    topico: transicao-estados
+    enunciado: Verdadeiro ou falso?
+    afirmacao: "Uma transição pode ter uma condição (guarda), como \"cancelar só se o pagamento foi há menos de 7 dias\"."
+    resposta: true
+    explicacao: Guardas combinam bem com valor-limite. Teste o dia 7 e o dia 8.
+  - id: i3-l6-ache-bug
+    tipo: ache-o-bug
+    topico: transicao-estados
+    enunciado: "Regra: só pedidos Criados ou Pagos podem ser cancelados. Qual linha tem o defeito?"
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "const PODE_CANCELAR = ['Criado', 'Pago', 'Enviado'];"
+      - "function cancelar(pedido) {"
+      - "  if (!PODE_CANCELAR.includes(pedido.status)) {"
+      - "    throw new Error('Este pedido não pode ser cancelado');"
+      - "  }"
+      - "  pedido.status = 'Cancelado';"
+      - "}"
+    linhaComBug: 0
+    explicacao: '"Enviado" não deveria estar na lista. Só um caso de transição inválida (cancelar um pedido enviado) revela isso.'
+  - id: i3-l6-julgue
+    tipo: julgue-a-ia
+    topico: transicao-estados
+    enunciado: Marque os casos gerados pela IA que têm ERRO.
+    contexto: "Login: após 3 senhas erradas seguidas, a conta fica Bloqueada por 15 minutos. Senha certa zera a contagem."
+    prompt: "Gere casos de transição de estados para o bloqueio de login."
+    saidaIA:
+      - texto: "2 erros e depois senha certa: entra e a contagem volta a zero."
+        temErro: false
+        porque: Correto.
+      - texto: "3 erros seguidos: conta Bloqueada."
+        temErro: false
+        porque: Correto.
+      - texto: "Conta Bloqueada + senha certa no minuto 5: entra normalmente."
+        temErro: true
+        porque: Durante os 15 minutos, a conta segue bloqueada, mesmo com a senha certa.
+      - texto: "2 erros, 1 acerto e mais 1 erro: conta Bloqueada."
+        temErro: true
+        porque: O acerto zerou a contagem. Com 1 erro, a conta não bloqueia.
+    explicacao: Estados guardam histórico. Siga o modelo passo a passo para conferir cada resultado.

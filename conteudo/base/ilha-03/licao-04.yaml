@@ -1,0 +1,128 @@
+id: valor-limite
+ilha: 3
+numero: 4
+titulo: "Análise de valor-limite"
+resumo: Os defeitos adoram as fronteiras. Vá testar lá.
+duracaoMin: 8
+teoria:
+  - titulo: Por que os limites
+    texto: >-
+      Muitos defeitos estão nas bordas das partições: um ">" no lugar de
+      ">=", um "até" mal interpretado, um arredondamento. A análise de
+      valor-limite escolhe valores exatamente nas fronteiras de partições
+      ordenadas (números, datas, tamanhos de texto).
+  - titulo: Dois ou três valores
+    texto: >-
+      Na versão de 2 valores, para cada fronteira testa-se o limite e o
+      vizinho do outro lado. Para "de 18 a 65", isso dá 17, 18, 65 e 66. Na
+      versão de 3 valores, testa-se também o vizinho de dentro: 17, 18, 19,
+      64, 65 e 66. A de 3 valores é mais rigorosa e pega mais defeitos de
+      comparação.
+  - titulo: Qual é o vizinho?
+    texto: >-
+      Depende da precisão. Para inteiros, o vizinho de 18 é 17. Para dinheiro
+      com centavos, o vizinho de R$ 100,00 é R$ 99,99. Para tamanho de texto,
+      o vizinho de 8 caracteres é 7. Para datas, o dia anterior. Errar a
+      precisão faz o teste pular justamente o valor que revelaria o defeito.
+    exemplo: >-
+      Frete grátis a partir de R$ 100,00: teste R$ 99,99 (pago) e R$ 100,00
+      (grátis). Testar R$ 99,00 deixa de fora a faixa de 99,01 a 99,99.
+exercicios:
+  - id: i3-l4-dois-valores
+    tipo: multipla-escolha
+    topico: valor-limite
+    enunciado: "Senha com pelo menos 8 caracteres (sem máximo definido). Quais tamanhos a análise de 2 valores pede para a fronteira inferior?"
+    opcoes:
+      - "1 e 8"
+      - "7 e 8"
+      - "8 e 9"
+      - "0 e 100"
+    correta: 1
+    explicacao: 7 é o maior valor inválido e 8 é o menor válido.
+  - id: i3-l4-tres-valores
+    tipo: multipla-escolha
+    topico: valor-limite
+    enunciado: "Quantidade de 1 a 99. Quais valores a análise de 3 valores pede?"
+    opcoes:
+      - "0, 1, 2, 98, 99, 100"
+      - "1, 50, 99"
+      - "0, 1, 99, 100"
+      - "-1, 0, 1"
+    correta: 0
+    explicacao: Para cada fronteira, o vizinho de fora, o limite e o vizinho de dentro.
+  - id: i3-l4-dinheiro
+    tipo: multipla-escolha
+    topico: valor-limite
+    enunciado: "Frete grátis a partir de R$ 100,00. Qual é o melhor valor logo abaixo da fronteira?"
+    opcoes:
+      - "R$ 99,00"
+      - "R$ 99,99"
+      - "R$ 90,00"
+      - "R$ 50,00"
+    correta: 1
+    explicacao: A menor unidade é o centavo. R$ 99,00 deixaria de fora valores como R$ 99,50.
+  - id: i3-l4-filtro
+    tipo: julgue-a-ia
+    topico: valor-limite
+    enunciado: "Regra: o filtro \"preço máximo\" inclui produtos com preço igual ao informado. Marque os casos com ERRO."
+    contexto: Filtro com preço máximo de R$ 50,00.
+    prompt: "Gere casos de valor-limite para o filtro de preço máximo de R$ 50,00."
+    saidaIA:
+      - texto: "Produto de R$ 49,99: aparece."
+        temErro: false
+        porque: Correto.
+      - texto: "Produto de R$ 50,00: não aparece."
+        temErro: true
+        porque: A regra inclui o preço igual ao informado, então aparece.
+      - texto: "Produto de R$ 50,01: não aparece."
+        temErro: false
+        porque: Correto.
+      - texto: "Produto de R$ 51,00: é o vizinho logo acima do limite."
+        temErro: true
+        porque: Com centavos, o vizinho de cima é R$ 50,01.
+    explicacao: Verifique o sentido da fronteira ("inclui o igual?") e a precisão do vizinho.
+  - id: i3-l4-ache-bug
+    tipo: ache-o-bug
+    topico: valor-limite
+    enunciado: "Regra: frete grátis a partir de R$ 100,00. Qual linha tem o defeito que o caso de R$ 100,00 revelaria?"
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "function calcularFrete(subtotal, valorRegiao) {"
+      - "  if (subtotal > 100) {"
+      - "    return 0;"
+      - "  }"
+      - "  return valorRegiao;"
+      - "}"
+    linhaComBug: 1
+    explicacao: '"A partir de" pede ">=". Com ">", o carrinho de R$ 100,00 paga frete.'
+  - id: i3-l4-data
+    tipo: multipla-escolha
+    topico: valor-limite
+    enunciado: "Um cupom vence em 31/03. Que datas de uso testar na fronteira?"
+    opcoes:
+      - "01/01 e 31/12"
+      - "30/03, 31/03 e 01/04"
+      - "Só 31/03"
+      - "15/03 e 15/04"
+    correta: 1
+    explicacao: O último dia válido e o primeiro inválido, mais o vizinho de dentro. E pergunte ao PO se "vence em 31/03" inclui esse dia.
+  - id: i3-l4-sem-maximo
+    tipo: verdadeiro-falso
+    topico: valor-limite
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se o requisito não define um tamanho máximo para um campo, não há nada a testar no extremo superior.
+    resposta: false
+    explicacao: Sempre existe algum limite (banco de dados, tela, memória). Teste valores muito grandes e leve a lacuna ao PO.
+  - id: i3-l4-ordene
+    tipo: ordene
+    topico: valor-limite
+    enunciado: "Ordene os valores de teste para \"idade de 18 a 65\", na versão de 3 valores, do menor para o maior."
+    itens:
+      - "17"
+      - "18"
+      - "19"
+      - "64"
+      - "65"
+      - "66"
+    explicacao: Três valores em cada fronteira, seis casos no total.

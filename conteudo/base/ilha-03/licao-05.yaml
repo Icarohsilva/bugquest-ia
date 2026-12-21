@@ -1,0 +1,138 @@
+id: tabela-decisao
+ilha: 3
+numero: 5
+titulo: "Tabela de decisão"
+resumo: Quando várias condições se combinam, uma tabela mostra o que ninguém pensou.
+duracaoMin: 9
+teoria:
+  - titulo: Para que serve
+    texto: >-
+      Regras de negócio muitas vezes dependem da combinação de condições:
+      "frete grátis se o subtotal for de pelo menos R$ 100 OU se houver o
+      cupom FRETEZERO". A tabela de decisão lista as condições, todas as
+      combinações possíveis (as regras) e a ação esperada em cada uma. Cada
+      coluna vira, no mínimo, um caso de teste.
+  - titulo: Montando a tabela
+    texto: >-
+      1) Liste as condições (de preferência verdadeiro/falso). 2) Com n
+      condições binárias, há 2^n combinações: 2 condições geram 4 regras, 3
+      geram 8. 3) Preencha a ação esperada de cada regra a partir do
+      requisito. 4) Combinações impossíveis são marcadas e combinações sem
+      resposta no requisito viram perguntas para o PO.
+    exemplo: >-
+      Condições: subtotal >= R$ 100? Tem FRETEZERO? Regras: S/S grátis, S/N
+      grátis, N/S grátis, N/N pago. Quatro casos cobrem a regra inteira.
+  - titulo: Simplificar com cuidado
+    texto: >-
+      Quando uma condição não muda a ação, colunas podem ser unidas com um
+      "–" (indiferente). Isso reduz casos, mas só faça se tiver certeza pelo
+      requisito. Na dúvida, mantenha a tabela completa.
+exercicios:
+  - id: i3-l5-quantas
+    tipo: multipla-escolha
+    topico: tabela-decisao
+    enunciado: Uma regra depende de 3 condições do tipo sim/não. Quantas combinações a tabela completa tem?
+    opcoes:
+      - "3"
+      - "6"
+      - "8"
+      - "9"
+    correta: 2
+    explicacao: 2 × 2 × 2 = 8 combinações.
+  - id: i3-l5-frete
+    tipo: classifique
+    topico: tabela-decisao
+    enunciado: "Frete grátis se subtotal >= R$ 100 OU cupom FRETEZERO. Qual é a ação de cada regra?"
+    categorias: ["Frete grátis", "Frete pago"]
+    itens:
+      - { texto: "Subtotal R$ 120 e com FRETEZERO", categoria: "Frete grátis" }
+      - { texto: "Subtotal R$ 120 e sem cupom", categoria: "Frete grátis" }
+      - { texto: "Subtotal R$ 40 e com FRETEZERO", categoria: "Frete grátis" }
+      - { texto: "Subtotal R$ 40 e sem cupom", categoria: "Frete pago" }
+    explicacao: Só a combinação "não" e "não" leva a frete pago.
+  - id: i3-l5-dezconto
+    tipo: classifique
+    topico: tabela-decisao
+    enunciado: "Cupom DEZCONTO: R$ 10 de desconto em compras a partir de R$ 50, se o cupom estiver ativo e ainda não tiver sido usado no carrinho. Classifique."
+    categorias: ["Aplica R$ 10", "Recusa"]
+    itens:
+      - { texto: "R$ 60, ativo, não usado", categoria: "Aplica R$ 10" }
+      - { texto: "R$ 40, ativo, não usado", categoria: "Recusa" }
+      - { texto: "R$ 60, ativo, já usado", categoria: "Recusa" }
+      - { texto: "R$ 60, vencido, não usado", categoria: "Recusa" }
+      - { texto: "R$ 50, ativo, não usado", categoria: "Aplica R$ 10" }
+    explicacao: Basta uma condição falhar para o cupom ser recusado. O caso de R$ 50 junta tabela de decisão e valor-limite.
+  - id: i3-l5-lacuna
+    tipo: multipla-escolha
+    topico: tabela-decisao
+    enunciado: Ao montar a tabela, você encontrou uma combinação que o requisito não responde. O que fazer?
+    opcoes:
+      - "Escolher a ação que parece mais lógica e seguir"
+      - "Apagar a coluna da tabela"
+      - "Levar a combinação ao PO como pergunta e registrar a resposta"
+      - "Perguntar à IA qual é a regra certa"
+    correta: 2
+    explicacao: Achar combinações sem resposta é um dos grandes ganhos da técnica. Quem decide a regra é o negócio.
+  - id: i3-l5-indiferente
+    tipo: verdadeiro-falso
+    topico: tabela-decisao
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Unir colunas com "indiferente" é sempre seguro, porque reduz o número de casos.
+    resposta: false
+    explicacao: Só é seguro quando o requisito garante que a condição não muda a ação. Senão, você esconde exatamente o caso com defeito.
+  - id: i3-l5-julgue
+    tipo: julgue-a-ia
+    topico: tabela-decisao
+    enunciado: Marque as linhas da tabela gerada pela IA que têm ERRO.
+    contexto: "Regra: o login é bloqueado se a senha estiver errada E já houver 4 tentativas erradas antes (a 5ª erra e bloqueia)."
+    prompt: "Monte a tabela de decisão do bloqueio de login."
+    saidaIA:
+      - texto: "Senha certa, 0 erros antes: entra."
+        temErro: false
+        porque: Correto.
+      - texto: "Senha errada, 4 erros antes: mostra erro mas não bloqueia."
+        temErro: true
+        porque: É a 5ª tentativa errada, então bloqueia.
+      - texto: "Senha errada, 2 erros antes: mostra erro e não bloqueia."
+        temErro: false
+        porque: Correto.
+      - texto: "Senha certa, 4 erros antes: bloqueia."
+        temErro: true
+        porque: Pela regra, senha certa antes do bloqueio entra. Se o time quiser outra coisa, é uma pergunta para o PO.
+    explicacao: Releia a regra para cada coluna. Tabelas geradas por IA costumam errar nas combinações de fronteira.
+  - id: i3-l5-ordene
+    tipo: ordene
+    topico: tabela-decisao
+    enunciado: Ordene a construção de uma tabela de decisão.
+    itens:
+      - "Identificar as condições e as ações da regra"
+      - "Calcular e listar todas as combinações"
+      - "Preencher a ação esperada de cada combinação"
+      - "Levar as combinações sem resposta ao PO"
+      - "Escrever pelo menos um caso por coluna"
+    explicacao: A tabela é útil antes de testar (para achar lacunas) e durante (para não esquecer combinações).
+  - id: i3-l5-melhore
+    tipo: melhore-o-prompt
+    topico: tabela-decisao
+    enunciado: Melhore o prompt para gerar a tabela de decisão do cupom DEZCONTO.
+    promptOriginal: "faz uma tabela do cupom"
+    criterios:
+      - id: regra
+        descricao: Inclui a regra completa do cupom
+        palavrasChave: ["r$ 10", "r$ 50", "ativo", "dezconto", "regra"]
+      - id: condicoes
+        descricao: Pede as condições e todas as combinações
+        palavrasChave: ["condiç", "condic", "combinaç", "combinac", "todas"]
+      - id: lacunas
+        descricao: Pede para marcar combinações sem resposta em vez de inventar
+        palavrasChave: ["lacuna", "pergunt", "não invente", "nao invente", "sem resposta"]
+      - id: formato
+        descricao: Define o formato (tabela com colunas)
+        palavrasChave: ["tabela", "colunas", "linhas"]
+    exemploMelhorado: >-
+      Você é QA. Regra do cupom DEZCONTO: R$ 10 de desconto em compras a
+      partir de R$ 50, se o cupom estiver ativo e não tiver sido usado no
+      carrinho. Monte a tabela de decisão completa: condições nas linhas,
+      todas as combinações nas colunas e a ação esperada. Não invente regras:
+      marque como PERGUNTA as combinações que a regra não responde.
+    explicacao: Dar a regra inteira e proibir invenções evita tabelas bonitas e erradas.

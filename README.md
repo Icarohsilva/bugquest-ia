@@ -47,7 +47,7 @@ Abra **http://localhost:5173** no navegador. Em menos de 2 minutos você está n
 
 ## Como funciona
 
-- **18 ilhas em 4 temporadas**, uma ou duas por mês. As Ilhas 1 (Fundamentos de teste e qualidade) e 2 (Fundamentos de IA generativa para QA) já vêm prontas, com 7 lições cada (58 e 56 exercícios).
+- **18 ilhas em 4 temporadas**, uma ou duas por mês. As Ilhas 1 (Fundamentos de teste e qualidade), 2 (Fundamentos de IA generativa para QA) e 3 (Requisitos e design de testes) já vêm prontas, com 7 lições cada (58, 56 e 56 exercícios).
 - **8 tipos de exercício**: múltipla escolha, verdadeiro ou falso, ache o bug, complete o Gherkin, ordene, classifique, julgue a IA e melhore o prompt. Os mini-desafios práticos ficam na Loja Bugada (o mini-desafio de código dentro do jogo está no [ROADMAP](ROADMAP.md)).
 - **Gamificação**: XP, 5 vidas por dia, ofensiva com congelamento, conquistas, liga semanal (você contra você da semana passada) e níveis de Estagiário(a) de QA até Arquiteto(a) de Qualidade com IA.
 - **Revisão espaçada**: o que você erra volta no momento certo.
@@ -60,7 +60,7 @@ Seus dados ficam **só no seu computador** (navegador + pasta `meu-progresso/`).
 
 ## Escolha como usar a IA
 
-As Ilhas 1 e 2 funcionam sem IA. A partir da Ilha 3, o conteúdo é gerado na hora com pesquisa atualizada. Você escolhe:
+As Ilhas 1 a 3 funcionam sem IA. A partir da Ilha 4, o conteúdo é gerado na hora com pesquisa atualizada. Você escolhe:
 
 ### Modo A: dentro do jogo
 
@@ -94,7 +94,7 @@ Sem chave dentro do jogo. Você conversa com o agente no terminal e ele cria os 
 | Comando | O que faz |
 | --- | --- |
 | `/comecar` | Confere a instalação e explica os primeiros passos |
-| `/proxima-ilha 3` | Pesquisa fontes e gera lições, exercícios e avaliação da ilha |
+| `/proxima-ilha 4` | Pesquisa fontes e gera lições, exercícios e avaliação da ilha |
 | `/avaliar 1` | Corrige sua avaliação prática com a rubrica pública |
 | `/atualizar-curadoria 2` | Refaz a pesquisa de fontes, respeitando seu orçamento |
 | `/certificado` | Lista seus certificados e ajuda a postar no LinkedIn |
@@ -163,7 +163,7 @@ Ranking e verificação de certificados: https://icarohsilva.github.io/bugquest-
 ```
 app/              o jogo (Vite + React + TypeScript + Tailwind + Zustand + Zod)
 app-referencia/   a Loja Bugada (Node, sem dependências além do SDK opcional)
-conteudo/         grade das 18 ilhas, Ilhas 1 e 2, rubricas e JSON Schemas
+conteudo/         grade das 18 ilhas, Ilhas 1 a 3, rubricas e JSON Schemas
 curadoria/        fontes externas verificadas
 alunos/           progresso público de quem participa do Modo comunidade
 comunidade/       pesquisas de fontes compartilhadas

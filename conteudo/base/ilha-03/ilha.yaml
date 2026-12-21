@@ -1,0 +1,54 @@
+# Ilha 3, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 3
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 3
+  titulo: "Do requisito ao caso de teste na Loja Bugada"
+  contexto: >-
+    O time da Loja Bugada vai mexer na área de "{{funcionalidade}}" e pediu a
+    você um projeto de testes antes de qualquer linha de código: revisar as
+    regras, escrever os cenários de aceite e derivar casos com técnicas
+    caixa-preta, pensando em {{persona}}. Tudo precisa ficar rastreável, do
+    requisito ao defeito.
+  requisitos:
+    - "Leia as regras de \"{{funcionalidade}}\" em app-referencia/ESPECIFICACAO.md e aponte pelo menos 3 ambiguidades, lacunas ou perguntas para o PO."
+    - "Escreva pelo menos 4 cenários Gherkin de negócio, independentes entre si, incluindo pelo menos 1 Esquema do Cenário com Exemplos."
+    - "Aplique partição de equivalência e valor-limite: liste as partições (válidas e inválidas) e os valores escolhidos."
+    - "Monte uma tabela de decisão ou um diagrama de transição de estados (o que fizer mais sentido para a funcionalidade) e derive casos dele."
+    - "Rode os casos na Loja Bugada (npm run loja) e registre pelo menos 1 defeito."
+    - "Monte uma matriz de rastreabilidade ligando cada regra (RNxx) aos casos e aos defeitos."
+    - "Use uma IA para sugerir partições ou cenários e aponte pelo menos 2 correções que você fez na saída dela."
+  restricoes:
+    - "Projete os casos a partir da especificação, sem olhar o código-fonte da loja."
+    - "Não use dados pessoais reais. Invente nomes, e-mails e CPFs fictícios."
+  entregaveis:
+    - "Um arquivo entrega-ilha-03.md com: revisão do requisito, cenários Gherkin, partições e limites, tabela de decisão ou estados, casos executados, defeito(s), matriz de rastreabilidade, prompts usados e correções na saída da IA."
+    - "Os cenários também num arquivo .feature (opcional, mas recomendado)."
+  criteriosAceite:
+    - "As perguntas sobre o requisito são concretas e mudariam o teste se respondidas."
+    - "Os cenários Gherkin descrevem comportamento de negócio, com resultados observáveis, sem detalhes de implementação."
+    - "As partições cobrem valores válidos e inválidos, e os limites testam os dois lados de cada fronteira."
+    - "A tabela de decisão ou o diagrama de estados está completo e cada regra ou transição tem pelo menos um caso."
+    - "A matriz liga todas as regras da funcionalidade a casos, e o defeito aponta a regra violada."
+  variaveis:
+    funcionalidade:
+      - "carrinho e quantidades"
+      - "cupons de desconto"
+      - "cálculo de frete por CEP"
+      - "cadastro de cliente"
+      - "busca e filtro de preço"
+    persona:
+      - "uma cliente que compra no atacado para revender"
+      - "um cliente que digita tudo com pressa no celular"
+      - "uma pessoa que nunca comprou on-line"
+      - "um cliente que sempre procura o menor preço"
+  perguntasDecisao:
+    - "Qual técnica encontrou mais problemas na sua funcionalidade e por quê?"
+    - "Qual ambiguidade do requisito mais mudou a forma como você testou?"
+    - "Se o prazo só permitisse 5 casos, quais você manteria? Use a matriz para justificar."
+  rubrica: padrao

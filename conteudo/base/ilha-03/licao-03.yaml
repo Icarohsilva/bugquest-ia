@@ -1,0 +1,122 @@
+id: particao-equivalencia
+ilha: 3
+numero: 3
+titulo: "Partição de equivalência"
+resumo: Testar menos casos sem perder cobertura, agrupando entradas que se comportam igual.
+duracaoMin: 8
+teoria:
+  - titulo: A ideia
+    texto: >-
+      É impossível testar todas as entradas. A partição de equivalência
+      divide os valores possíveis em grupos (partições) que o sistema deveria
+      tratar do mesmo jeito. Se um valor da partição revela um defeito, os
+      outros provavelmente também revelariam. Então basta um representante de
+      cada partição.
+  - titulo: Válidas e inválidas
+    texto: >-
+      Crie partições para o que deve ser aceito e para o que deve ser
+      recusado. Na quantidade do carrinho (1 a 99, sendo 0 para remover),
+      há pelo menos: negativos (recusar), 0 (remover), 1 a 99 (aceitar),
+      maiores que 99 (recusar) e valores não inteiros ou não numéricos
+      (recusar). Partições também existem para saídas, para tipos de
+      cliente e para regiões de CEP.
+    exemplo: >-
+      Para cobrir as partições da quantidade, bastam valores como -3, 0, 50,
+      150 e "abc". Cinco casos em vez de infinitos.
+  - titulo: Cuidado ao combinar inválidos
+    texto: >-
+      Teste uma partição inválida por vez. Se um caso tem e-mail inválido e
+      CPF inválido ao mesmo tempo, e o sistema recusa, você não sabe qual
+      validação funcionou, nem se a outra existe.
+exercicios:
+  - id: i3-l3-quantas
+    tipo: multipla-escolha
+    topico: particao-equivalencia
+    enunciado: "Regra: idade de 18 a 65 anos é aceita. Quantas partições de idade (números inteiros) existem?"
+    opcoes:
+      - "1"
+      - "2"
+      - "3"
+      - "48"
+    correta: 2
+    explicacao: "Abaixo de 18 (inválida), de 18 a 65 (válida) e acima de 65 (inválida)."
+  - id: i3-l3-classifique
+    tipo: classifique
+    topico: particao-equivalencia
+    enunciado: "Quantidade no carrinho (1 a 99; 0 remove). Em que partição está cada valor?"
+    categorias: ["Recusar", "Remover", "Aceitar"]
+    itens:
+      - { texto: "-1", categoria: "Recusar" }
+      - { texto: "0 (zero)", categoria: "Remover" }
+      - { texto: "37", categoria: "Aceitar" }
+      - { texto: "100", categoria: "Recusar" }
+      - { texto: "\"dez\"", categoria: "Recusar" }
+    explicacao: O 0 forma uma partição própria porque tem um comportamento diferente (remover).
+  - id: i3-l3-representante
+    tipo: verdadeiro-falso
+    topico: particao-equivalencia
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se 50 foi aceito, testar 51 na mesma partição normalmente acrescenta pouca informação nova.
+    resposta: true
+    explicacao: Valores da mesma partição devem ser tratados igual. O esforço rende mais em outras partições e nos limites.
+  - id: i3-l3-um-invalido
+    tipo: multipla-escolha
+    topico: particao-equivalencia
+    enunciado: Qual caso de cadastro está mais bem projetado para testar a validação de CPF?
+    opcoes:
+      - "Nome vazio, e-mail sem @ e CPF com 10 dígitos"
+      - "Nome, e-mail e senha válidos, e CPF com 10 dígitos"
+      - "Todos os campos válidos"
+      - "Todos os campos vazios"
+    correta: 1
+    explicacao: Só o CPF está inválido, então a recusa só pode vir da validação de CPF.
+  - id: i3-l3-cep
+    tipo: classifique
+    topico: particao-equivalencia
+    enunciado: "Regra: CEP com 8 dígitos, com ou sem hífen. Classifique cada entrada."
+    categorias: ["Válida", "Inválida"]
+    itens:
+      - { texto: "01310-100", categoria: "Válida" }
+      - { texto: "01310100", categoria: "Válida" }
+      - { texto: "0131010", categoria: "Inválida" }
+      - { texto: "013101000", categoria: "Inválida" }
+      - { texto: "ABCDE-FGH", categoria: "Inválida" }
+    explicacao: Há partições válidas com e sem hífen, e inválidas por tamanho e por caractere.
+  - id: i3-l3-saida
+    tipo: verdadeiro-falso
+    topico: particao-equivalencia
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Partições só se aplicam a campos de entrada digitados pelo usuário.
+    resposta: false
+    explicacao: Também dá para particionar saídas (frete grátis ou pago), estados, tipos de cliente e configurações.
+  - id: i3-l3-julgue
+    tipo: julgue-a-ia
+    topico: particao-equivalencia
+    enunciado: "Regra: nome com pelo menos 2 letras. Marque as partições sugeridas com ERRO."
+    contexto: A IA listou partições para o campo nome.
+    prompt: "Liste as partições de equivalência do campo nome."
+    saidaIA:
+      - texto: "Nome vazio: inválido."
+        temErro: false
+        porque: Correto.
+      - texto: "Nome com 1 letra: válido."
+        temErro: true
+        porque: O mínimo é 2 letras, então 1 letra é inválido.
+      - texto: "Nome com 2 ou mais letras: válido."
+        temErro: false
+        porque: Correto.
+      - texto: "Nome com acento, como José: inválido."
+        temErro: true
+        porque: A regra não proíbe acentos. A IA inventou uma restrição; o certo seria perguntar ou tratar como válido.
+    explicacao: Confira as partições contra a regra escrita e desconfie de restrições que não estão no requisito.
+  - id: i3-l3-ordene
+    tipo: ordene
+    topico: particao-equivalencia
+    enunciado: Ordene a aplicação da técnica.
+    itens:
+      - "Identificar a entrada ou saída a analisar"
+      - "Listar as partições válidas e inválidas"
+      - "Escolher um representante de cada partição"
+      - "Escrever um caso por partição inválida, isoladamente"
+      - "Combinar as válidas no menor número de casos"
+    explicacao: Válidas podem ser combinadas num mesmo caso; inválidas, uma por vez.

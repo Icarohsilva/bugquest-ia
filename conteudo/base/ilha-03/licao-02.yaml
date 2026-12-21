@@ -1,0 +1,136 @@
+id: bdd-gherkin
+ilha: 3
+numero: 2
+titulo: "BDD e Gherkin"
+resumo: Exemplos concretos, escritos na língua do negócio, que viram testes.
+duracaoMin: 9
+teoria:
+  - titulo: BDD é conversa antes de ser ferramenta
+    texto: >-
+      BDD (desenvolvimento guiado por comportamento) começa com pessoas de
+      negócio, desenvolvimento e QA conversando sobre exemplos concretos de
+      como o sistema deve se comportar. Esses exemplos viram cenários
+      escritos num formato estruturado e, muitas vezes, testes automatizados.
+      Sem a conversa, o Gherkin vira só uma forma diferente de escrever
+      script de teste.
+  - titulo: A estrutura do Gherkin
+    texto: >-
+      Em português: "Funcionalidade" dá o nome da área; "Cenário" descreve um
+      exemplo; "Dado" monta o estado inicial; "Quando" é a ação; "Então" é o
+      resultado observável; "E" e "Mas" continuam o passo anterior.
+      "Contexto" reúne passos comuns a todos os cenários do arquivo, e
+      "Esquema do Cenário" com "Exemplos" roda o mesmo cenário com uma tabela
+      de valores.
+    exemplo: >-
+      Esquema do Cenário: frete por valor do carrinho. Dado um carrinho de
+      <subtotal>. Quando calculo o frete. Então o frete é <frete>. Exemplos:
+      | subtotal | frete | com as linhas R$ 99,99 / pago e R$ 100,00 / grátis.
+  - titulo: Cenários bons
+    texto: >-
+      Um bom cenário descreve O QUE acontece, não COMO a tela funciona
+      (evite "clico no botão azul" e nomes de funções). Ele é independente
+      dos outros, testa uma regra por vez, usa dados concretos e termina com
+      um resultado que dá para verificar. Cenários longos, com dez "E", em
+      geral estão testando coisas demais.
+exercicios:
+  - id: i3-l2-gherkin-cupom
+    tipo: complete-gherkin
+    topico: bdd-gherkin
+    enunciado: Monte o cenário na ordem certa. Uma das peças é distrator.
+    funcionalidade: Cupons
+    cenario: Cupom aplicado duas vezes é recusado
+    passos:
+      - { palavra: Dado, texto: "que tenho um carrinho de R$ 80,00" }
+      - { palavra: E, texto: "já apliquei o cupom BEMVINDO10" }
+      - { palavra: Quando, texto: "aplico o cupom BEMVINDO10 de novo" }
+      - { palavra: Então, texto: "vejo uma mensagem de que o cupom já foi usado" }
+      - { palavra: E, texto: "o desconto continua sendo de R$ 8,00" }
+    distratores:
+      - { palavra: Quando, texto: "a variável cuponsAplicados recebe o código" }
+    explicacao: O distrator fala da implementação. Cenários descrevem o comportamento que o cliente percebe.
+  - id: i3-l2-gherkin-cep
+    tipo: complete-gherkin
+    topico: bdd-gherkin
+    enunciado: Monte o cenário do CEP. Há dois distratores.
+    funcionalidade: Frete
+    cenario: CEP com hífen é aceito
+    passos:
+      - { palavra: Dado, texto: "que tenho um carrinho de R$ 60,00" }
+      - { palavra: Quando, texto: "informo o CEP 01310-100" }
+      - { palavra: Então, texto: "vejo o valor do frete calculado" }
+      - { palavra: Mas, texto: "não vejo nenhuma mensagem de CEP inválido" }
+    distratores:
+      - { palavra: Então, texto: "o sistema funciona corretamente" }
+      - { palavra: Dado, texto: "que clico no campo de texto cinza" }
+    explicacao: '"Funciona corretamente" não é verificável, e "campo cinza" é detalhe de tela que muda à toa.'
+  - id: i3-l2-palavras
+    tipo: classifique
+    topico: bdd-gherkin
+    enunciado: Qual palavra-chave combina com cada passo?
+    categorias: ["Dado", "Quando", "Então"]
+    itens:
+      - { texto: "que estou logada como cliente", categoria: "Dado" }
+      - { texto: "finalizo a compra", categoria: "Quando" }
+      - { texto: "recebo o número do pedido", categoria: "Então" }
+      - { texto: "que o produto está sem estoque", categoria: "Dado" }
+      - { texto: "o botão Comprar fica desabilitado", categoria: "Então" }
+    explicacao: Dado prepara o estado, Quando é a ação de quem usa e Então é o resultado observável.
+  - id: i3-l2-esquema
+    tipo: multipla-escolha
+    topico: bdd-gherkin
+    enunciado: Você precisa testar o frete com 6 valores de carrinho diferentes, mesma regra. O que usar?
+    opcoes:
+      - "Seis cenários copiados e colados"
+      - "Um Esquema do Cenário com uma tabela de Exemplos"
+      - "Um cenário só com o valor mais comum"
+      - "Um cenário com seis passos Quando"
+    correta: 1
+    explicacao: O Esquema do Cenário evita repetição e deixa os valores de teste visíveis numa tabela.
+  - id: i3-l2-independente
+    tipo: verdadeiro-falso
+    topico: bdd-gherkin
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Tudo bem um cenário depender de outro ter rodado antes, desde que a ordem do arquivo seja respeitada.
+    resposta: false
+    explicacao: Cenários precisam ser independentes. Se um depende do outro, uma falha derruba vários e a ordem de execução vira um risco.
+  - id: i3-l2-conversa
+    tipo: verdadeiro-falso
+    topico: bdd-gherkin
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Usar Gherkin no projeto já significa que o time pratica BDD.
+    resposta: false
+    explicacao: BDD é a colaboração em torno de exemplos. O Gherkin é só uma forma de registrar esses exemplos.
+  - id: i3-l2-ache-bug
+    tipo: ache-o-bug
+    topico: bdd-gherkin
+    enunciado: Qual linha deste cenário tem o problema mais grave?
+    formato: codigo
+    linguagem: gherkin
+    linhas:
+      - "Funcionalidade: Login"
+      - "  Cenário: Login com senha correta"
+      - "    Dado que existe a cliente ana@exemplo.com com senha cadastrada"
+      - "    Quando ela faz login com a senha correta"
+      - "    Então a função autenticar() retorna true"
+    linhaComBug: 4
+    explicacao: O resultado fala da implementação. Um resultado de negócio seria "ela vê a página da conta".
+  - id: i3-l2-julgue
+    tipo: julgue-a-ia
+    topico: bdd-gherkin
+    enunciado: Marque os cenários gerados pela IA que têm ERRO.
+    contexto: "Regra: frete grátis em compras a partir de R$ 100,00 (subtotal antes do desconto)."
+    prompt: "Escreva cenários Gherkin para a regra de frete grátis."
+    saidaIA:
+      - texto: "Dado um carrinho de R$ 100,00, Quando calculo o frete, Então o frete é grátis."
+        temErro: false
+        porque: Correto, "a partir de" inclui R$ 100,00.
+      - texto: "Dado um carrinho de R$ 110,00 com cupom de R$ 20,00, Quando calculo o frete, Então o frete é pago."
+        temErro: true
+        porque: A regra usa o subtotal antes do desconto (R$ 110,00), então o frete é grátis.
+      - texto: "Dado um carrinho de R$ 99,99, Quando calculo o frete, Então o frete é pago."
+        temErro: false
+        porque: Correto, está abaixo do limite.
+      - texto: "Dado um carrinho de R$ 150,00, Quando calculo o frete, Então o sistema é rápido."
+        temErro: true
+        porque: O resultado não verifica a regra e não é objetivo.
+    explicacao: Cenários gerados por IA precisam ser conferidos regra por regra, inclusive os detalhes como "antes do desconto".
