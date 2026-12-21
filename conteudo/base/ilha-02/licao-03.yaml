@@ -1,0 +1,135 @@
+id: agentes-tools-skills
+ilha: 2
+numero: 3
+titulo: "Agentes, tools e skills"
+resumo: Quando a IA deixa de só responder e passa a agir, testar fica mais importante.
+duracaoMin: 9
+teoria:
+  - titulo: De chat a agente
+    texto: >-
+      Num chat simples, o modelo só devolve texto. Com tools (ferramentas), o
+      aplicativo descreve funções que o modelo pode pedir para usar, como
+      "buscar pedido" ou "rodar testes". O modelo responde com um pedido de
+      uso de ferramenta, o aplicativo executa, devolve o resultado e o modelo
+      continua. Um agente é esse ciclo rodando até a tarefa terminar, com o
+      modelo decidindo os próximos passos.
+  - titulo: Fluxo fixo ou agente?
+    texto: >-
+      Nem tudo precisa de agente. Quando os passos são conhecidos, um fluxo
+      fixo (passo 1, depois passo 2) é mais barato, previsível e fácil de
+      testar. Agentes valem a pena quando o caminho não dá para prever, como
+      investigar um teste que falha sem saber onde está a causa. Mais
+      autonomia traz mais custo e mais coisas que podem dar errado.
+  - titulo: Uma tool bem descrita
+    texto: >-
+      Cada tool tem nome, descrição e um esquema dos parâmetros. A descrição é
+      lida pelo modelo, então funciona como um prompt: diga o que a ferramenta
+      faz, quando usar e quando não usar. Ferramentas que alteram algo (apagar,
+      pagar, publicar) pedem confirmação humana e permissões mínimas.
+  - titulo: Skills
+    texto: >-
+      Skills são pacotes de instruções (e às vezes scripts e arquivos de
+      apoio) que o agente carrega só quando a tarefa pede, como "como escrever
+      um relatório de bug no padrão do time". Elas deixam o contexto mais
+      enxuto e o comportamento mais repetível. Os comandos do Modo B deste
+      jogo, em .claude/commands/, seguem uma ideia parecida.
+exercicios:
+  - id: i2-l3-ciclo
+    tipo: ordene
+    topico: agentes-e-tools
+    enunciado: Ordene o ciclo de um agente que usa uma tool.
+    itens:
+      - "O aplicativo envia a tarefa e a lista de tools ao modelo"
+      - "O modelo pede para usar uma tool, com os parâmetros"
+      - "O aplicativo executa a tool e devolve o resultado"
+      - "O modelo lê o resultado e decide o próximo passo"
+      - "Quando termina, o modelo devolve a resposta final"
+    explicacao: Quem executa a ferramenta é o aplicativo, não o modelo. Isso define onde ficam as permissões e os logs.
+  - id: i2-l3-quem-executa
+    tipo: verdadeiro-falso
+    topico: agentes-e-tools
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Quando o modelo "usa uma tool", é o próprio modelo que roda o código da ferramenta no seu computador.
+    resposta: false
+    explicacao: O modelo só pede o uso. Quem executa é o aplicativo, ou um servidor de ferramentas, que pode validar e bloquear o pedido.
+  - id: i2-l3-fluxo-ou-agente
+    tipo: classifique
+    topico: agentes-e-tools
+    enunciado: "Para cada tarefa, o que faz mais sentido: fluxo fixo ou agente?"
+    categorias: ["Fluxo fixo", "Agente"]
+    itens:
+      - { texto: "Gerar casos a partir de um requisito e salvar em CSV", categoria: "Fluxo fixo" }
+      - { texto: "Investigar por que um teste E2E falha só às vezes", categoria: "Agente" }
+      - { texto: "Traduzir mensagens de erro para português", categoria: "Fluxo fixo" }
+      - { texto: "Explorar um sistema desconhecido e montar um mapa de riscos", categoria: "Agente" }
+    explicacao: Se você consegue escrever os passos com antecedência, um fluxo fixo é mais barato e previsível.
+  - id: i2-l3-descricao
+    tipo: multipla-escolha
+    topico: agentes-e-tools
+    enunciado: "A tool \"cancelar_pedido\" tem a descrição \"cancela\". Qual é o maior risco?"
+    opcoes:
+      - "O nome é longo demais"
+      - "O modelo não sabe quando usar nem quando evitar, e pode cancelar pedidos sem necessidade"
+      - "A tool vai ficar mais lenta"
+      - "Nenhum, o modelo entende sozinho"
+    correta: 1
+    explicacao: A descrição guia a decisão do modelo. Para ações destrutivas, descreva limites e exija confirmação humana.
+  - id: i2-l3-permissoes
+    tipo: multipla-escolha
+    topico: agentes-e-tools
+    enunciado: Um agente de QA precisa ler o banco de testes para montar relatórios. Que permissão dar?
+    opcoes:
+      - "Acesso de administrador, para não travar"
+      - "Somente leitura, só no banco de testes"
+      - "Leitura e escrita em produção"
+      - "A senha pessoal de quem configurou"
+    correta: 1
+    explicacao: Princípio do menor privilégio. Se o agente for enganado ou errar, o estrago fica limitado.
+  - id: i2-l3-skill
+    tipo: multipla-escolha
+    topico: agentes-e-tools
+    enunciado: O que melhor descreve uma skill de agente?
+    opcoes:
+      - "Um modelo de IA novo e maior"
+      - "Um pacote de instruções e arquivos que o agente carrega quando a tarefa precisa"
+      - "Uma chave de API especial"
+      - "Um tipo de teste de desempenho"
+    correta: 1
+    explicacao: Skills guardam o "como fazemos aqui" de forma reutilizável, sem ocupar o contexto o tempo todo.
+  - id: i2-l3-ache-bug
+    tipo: ache-o-bug
+    topico: agentes-e-tools
+    enunciado: "Esta é a definição de uma tool de um agente de QA. Qual linha tem o problema mais grave?"
+    formato: codigo
+    linguagem: json
+    linhas:
+      - "{"
+      - "  \"name\": \"rodar_testes\","
+      - "  \"description\": \"Roda a suíte de testes do projeto e devolve o resumo.\","
+      - "  \"input_schema\": {"
+      - "    \"type\": \"object\","
+      - "    \"properties\": { \"comando\": { \"type\": \"string\", \"description\": \"Qualquer comando de terminal\" } }"
+      - "  }"
+      - "}"
+    linhaComBug: 5
+    explicacao: Aceitar "qualquer comando de terminal" transforma uma tool de testes numa porta para executar qualquer coisa. O parâmetro deveria ser restrito, como o nome de uma suíte de uma lista permitida.
+  - id: i2-l3-julgue
+    tipo: julgue-a-ia
+    topico: agentes-e-tools
+    enunciado: Marque as afirmações com ERRO.
+    contexto: Uma IA resumiu boas práticas para testar agentes.
+    prompt: "Liste boas práticas para testar um agente de IA que usa ferramentas."
+    saidaIA:
+      - texto: "Registre cada chamada de tool com parâmetros e resultado, para poder auditar."
+        temErro: false
+        porque: Correto. Sem logs não dá para entender o que o agente fez.
+      - texto: "Teste o que acontece quando uma tool devolve erro ou demora."
+        temErro: false
+        porque: Correto. Agentes precisam lidar com falhas das ferramentas.
+      - texto: "Como o agente decide sozinho, não é preciso limitar o número de passos."
+        temErro: true
+        porque: Sem limite, um agente pode entrar em laço e gastar muito. Defina limites de passos e de custo.
+      - texto: "Ações irreversíveis podem rodar sem confirmação, para ganhar velocidade."
+        temErro: true
+        porque: Ações irreversíveis pedem confirmação humana.
+    explicacao: Testar agentes inclui testar os limites, os erros das ferramentas e as permissões.

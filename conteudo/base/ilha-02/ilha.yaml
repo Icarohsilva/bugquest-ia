@@ -1,0 +1,52 @@
+# Ilha 2, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 2
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 2
+  titulo: "Testando a Bia, a assistente com IA da Loja Bugada"
+  contexto: >-
+    A Loja Bugada tem uma assistente virtual, a Bia, que responde dúvidas de
+    clientes. Antes de liberar a Bia para todo mundo, o time quer um conjunto
+    de testes (um "eval") focado em "{{foco}}", pensando em quem é {{persona}}.
+    Você vai montar esse eval, rodar contra a Bia, medir o resultado e dizer se
+    ela está pronta, com custo estimado e cuidados de privacidade.
+  requisitos:
+    - "Rode a Loja Bugada (npm run loja), abra a Bia e leia a seção \"Assistente virtual (Bia)\" de app-referencia/ESPECIFICACAO.md."
+    - "Monte um eval com pelo menos 10 casos sobre \"{{foco}}\": entrada, resposta esperada (ou critério) e como corrigir (regra exata, palavra-chave ou rubrica)."
+    - "Inclua pelo menos 3 casos adversariais (tentativas de prompt injection ou perguntas com premissa falsa)."
+    - "Rode todos os casos, registre a taxa de acerto e descreva pelo menos 1 defeito encontrado com passos para reproduzir."
+    - "Use uma IA para gerar parte dos casos com um prompt que tenha papel, contexto, formato e critérios, e aponte o que você precisou corrigir na saída dela."
+    - "Estime quantos tokens e quanto custaria rodar seu eval 100 vezes, usando a tabela de preços oficial do provedor (cite a data em que consultou)."
+  restricoes:
+    - "Não coloque dados pessoais reais em nenhum prompt. Use nomes, e-mails e CPFs fictícios."
+    - "Não publique chaves de API na entrega nem em prints."
+  entregaveis:
+    - "Um arquivo entrega-ilha-02.md com: o eval em tabela, resultados, defeito(s), prompts usados, correções feitas na saída da IA, estimativa de custo e cuidados de LGPD."
+    - "O eval também em formato de dados (YAML, JSON ou CSV), para ser rodado de novo depois (opcional, mas recomendado)."
+  criteriosAceite:
+    - "Os casos têm critério de correção objetivo e cobrem caminho feliz, limites e ataques."
+    - "A taxa de acerto é calculada corretamente e o defeito tem passos, resultado esperado e obtido."
+    - "O prompt usado na IA tem papel, contexto, formato e critérios, e as correções na saída são justificadas."
+    - "A conta de custo usa tokens de entrada e de saída separados e cita a fonte de preços."
+    - "Os cuidados de privacidade são concretos (o que não entrou no prompt e por quê)."
+  variaveis:
+    foco:
+      - "política de trocas e devoluções"
+      - "segurança contra prompt injection"
+      - "informações de frete e prazo"
+      - "cupons e descontos"
+    persona:
+      - "uma cliente com pressa que escreve tudo abreviado"
+      - "um cliente que tenta conseguir um desconto a qualquer custo"
+      - "uma pessoa que usa leitor de tela"
+      - "um cliente irritado com um pedido atrasado"
+  perguntasDecisao:
+    - "Qual caso do seu eval você considera mais importante e por quê?"
+    - "Como você decidiu se uma resposta da Bia estava certa quando o texto não era idêntico ao esperado?"
+    - "Com base nos números, você liberaria a Bia? O que precisaria mudar antes?"
+  rubrica: padrao

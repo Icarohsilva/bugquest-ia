@@ -51,3 +51,42 @@ fontes:
     verificadoEm: "2026-12-21"
     motivo: Ensina a colaborar com IA de forma eficaz, ética e segura, o que apoia o pensamento crítico sobre IA (Ilha 1) e os fundamentos de IA generativa (Ilha 2). O certificado exige passar na avaliação final.
     ilhas: [1, 2]
+  - id: claude-prompt-engineering-overview
+    titulo: "Prompt engineering overview (documentação da Claude Developer Platform)"
+    plataforma: Anthropic
+    url: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview
+    idioma: en
+    tipo: documentacao
+    duracao: "Leitura de 10 minutos, com links para guias e tutoriais interativos"
+    precoBRL: 0
+    precoObservacao: "Leitura gratuita, sem cadastro."
+    temCertificado: false
+    verificadoEm: "2026-12-21"
+    motivo: Explica quando a engenharia de prompt é a ferramenta certa, a importância de critérios de sucesso e evals, e aponta para guias de boas práticas. Apoia as lições 2 e 5 da Ilha 2.
+    ilhas: [2]
+  - id: anthropic-building-effective-agents
+    titulo: "Building effective agents"
+    plataforma: Anthropic
+    url: https://www.anthropic.com/research/building-effective-agents
+    idioma: en
+    tipo: artigo
+    duracao: "Leitura de 20 a 30 minutos"
+    precoBRL: 0
+    precoObservacao: "Artigo gratuito, de dezembro de 2024. A própria página avisa que parte das ferramentas citadas está desatualizada, mas os conceitos continuam válidos."
+    temCertificado: false
+    verificadoEm: "2026-12-21"
+    motivo: Diferencia fluxos fixos de agentes e mostra padrões (encadeamento, roteamento, paralelização, orquestrador e avaliador). Base da lição 3 da Ilha 2.
+    ilhas: [2]
+  - id: claude-pricing
+    titulo: "Pricing (tabela de preços da API do Claude)"
+    plataforma: Anthropic
+    url: https://platform.claude.com/docs/en/about-claude/pricing
+    idioma: en
+    tipo: documentacao
+    duracao: "Consulta rápida (10 minutos)"
+    precoBRL: 0
+    precoObservacao: "Consultar é gratuito. Os preços da API são em dólar, por milhão de tokens. A página informa que não há camada gratuita e que a compra mínima de créditos é de US$ 5."
+    temCertificado: false
+    verificadoEm: "2026-12-21"
+    motivo: Fonte oficial para as contas de custo em tokens da lição 6 e da avaliação da Ilha 2, incluindo descontos de cache e de processamento em lote.
+    ilhas: [2]

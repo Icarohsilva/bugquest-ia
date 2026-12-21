@@ -1,0 +1,130 @@
+id: llm-por-dentro
+ilha: 2
+numero: 1
+titulo: "Como um LLM funciona: tokens e janela de contexto"
+resumo: O que acontece entre o seu prompt e a resposta, e por que isso importa para quem testa.
+duracaoMin: 8
+teoria:
+  - titulo: Prever o próximo pedaço de texto
+    texto: >-
+      Um LLM (modelo de linguagem grande) foi treinado com muito texto para
+      prever qual pedaço vem a seguir. Ele gera a resposta um pedaço por vez,
+      escolhendo continuações prováveis. Por isso ele escreve bem, mas
+      "provável" não é o mesmo que "verdadeiro": se o certo não estiver no
+      contexto nem bem representado no treino, ele pode inventar com confiança.
+      Isso é a alucinação.
+  - titulo: Tokens
+    texto: >-
+      O modelo não lê letras nem palavras inteiras, e sim tokens: pedaços de
+      texto que podem ser uma palavra, parte de uma palavra ou um sinal. Cada
+      modelo tem seu próprio tokenizador, então a mesma frase pode virar um
+      número diferente de tokens em modelos diferentes. Preço, limite de
+      tamanho e velocidade são medidos em tokens.
+    exemplo: >-
+      "Testando" pode virar dois tokens, como "Test" + "ando". Números longos,
+      CPFs e códigos costumam gastar mais tokens do que parece.
+  - titulo: Janela de contexto
+    texto: >-
+      A janela de contexto é o total de tokens que o modelo consegue considerar
+      em uma chamada: instruções, histórico da conversa, documentos colados,
+      resultados de ferramentas e a própria resposta. O que não cabe fica de
+      fora, e o modelo não "lembra" de conversas anteriores a menos que elas
+      sejam enviadas de novo. Mesmo dentro da janela, contexto demais e
+      desorganizado pode piorar a resposta.
+  - titulo: Mesma pergunta, respostas diferentes
+    texto: >-
+      A geração tem uma parte de sorteio entre as continuações prováveis. A
+      mesma pergunta pode trazer respostas diferentes em execuções diferentes.
+      Para quem testa, isso muda tudo: um único teste que passou não prova
+      muito. É preciso rodar várias vezes e olhar a taxa de acerto.
+exercicios:
+  - id: i2-l1-proximo-token
+    tipo: multipla-escolha
+    topico: llm-tokens-contexto
+    enunciado: Qual frase descreve melhor o que um LLM faz ao responder?
+    opcoes:
+      - "Procura a resposta certa num banco de dados de fatos"
+      - "Gera o texto pedaço por pedaço, escolhendo continuações prováveis"
+      - "Copia trechos de páginas da internet em tempo real"
+      - "Executa um programa diferente para cada pergunta"
+    correta: 1
+    explicacao: O modelo gera tokens prováveis um a um. Sem uma ferramenta de busca, ele não consulta fatos; por isso pode errar com confiança.
+  - id: i2-l1-provavel-verdadeiro
+    tipo: verdadeiro-falso
+    topico: llm-tokens-contexto
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se a resposta da IA está bem escrita e segura, é provável que esteja correta.
+    resposta: false
+    explicacao: Fluência e confiança não indicam correção. Alucinações costumam ser tão bem escritas quanto as respostas certas.
+  - id: i2-l1-janela
+    tipo: multipla-escolha
+    topico: llm-tokens-contexto
+    enunciado: O que conta dentro da janela de contexto de uma chamada?
+    opcoes:
+      - "Só a pergunta do usuário"
+      - "Só a resposta do modelo"
+      - "Instruções, histórico, documentos, resultados de ferramentas e a resposta"
+      - "Tudo o que o modelo leu no treinamento"
+    correta: 2
+    explicacao: Tudo o que é enviado na chamada e tudo o que o modelo gera ocupa a janela. O treinamento não conta como contexto.
+  - id: i2-l1-memoria
+    tipo: verdadeiro-falso
+    topico: llm-tokens-contexto
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um LLM chamado por API lembra sozinho das conversas de ontem com o mesmo usuário.
+    resposta: false
+    explicacao: Cada chamada só enxerga o que foi enviado nela. Produtos que "lembram" fazem isso guardando e reenviando o histórico ou um resumo.
+  - id: i2-l1-nao-determinismo
+    tipo: multipla-escolha
+    topico: llm-tokens-contexto
+    enunciado: "Você testou a Bia uma vez com \"qual o prazo de troca?\" e a resposta veio certa. Qual a melhor conclusão?"
+    opcoes:
+      - "A funcionalidade está aprovada"
+      - "Preciso repetir o caso algumas vezes e medir quantas vezes acerta"
+      - "Preciso trocar de modelo"
+      - "O teste é inútil porque IA é aleatória"
+    correta: 1
+    explicacao: Como a saída pode variar, um caso que passou uma vez é só uma amostra. Repetir e medir a taxa de acerto dá uma visão mais honesta.
+  - id: i2-l1-classifique
+    tipo: classifique
+    topico: llm-tokens-contexto
+    enunciado: Classifique cada situação pelo conceito que ela ilustra.
+    categorias: ["Alucinação", "Limite de contexto", "Não determinismo"]
+    itens:
+      - { texto: "A IA cita uma norma com número que não existe", categoria: "Alucinação" }
+      - { texto: "Num documento enorme, a IA ignora as regras do começo", categoria: "Limite de contexto" }
+      - { texto: "O mesmo prompt gera 7 casos numa execução e 9 na outra", categoria: "Não determinismo" }
+      - { texto: "A IA inventa um método que a biblioteca não tem", categoria: "Alucinação" }
+      - { texto: "Depois de muitas mensagens, o chat esquece o requisito inicial", categoria: "Limite de contexto" }
+    explicacao: Cada conceito pede uma defesa diferente. Contra alucinação, verificar na fonte. Contra limite de contexto, enviar só o relevante. Contra não determinismo, repetir e medir.
+  - id: i2-l1-tokens-julgue
+    tipo: julgue-a-ia
+    topico: llm-tokens-contexto
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Um colega pediu a uma IA uma explicação rápida sobre tokens.
+    prompt: "Me explica o que são tokens em LLMs, em tópicos."
+    saidaIA:
+      - texto: "Tokens são pedaços de texto, que podem ser palavras inteiras ou partes delas."
+        temErro: false
+        porque: Correto.
+      - texto: "Todo modelo divide o texto exatamente do mesmo jeito, então a contagem de tokens é igual em qualquer provedor."
+        temErro: true
+        porque: Cada modelo tem seu tokenizador. A mesma frase pode virar contagens diferentes.
+      - texto: "O preço das APIs costuma ser cobrado por milhão de tokens de entrada e de saída."
+        temErro: false
+        porque: Correto. As tabelas de preço costumam separar entrada e saída.
+      - texto: "A resposta gerada não ocupa espaço na janela de contexto."
+        temErro: true
+        porque: A saída também conta no limite da janela.
+    explicacao: Explicações sobre a própria IA também podem ter erros. Confira com a documentação do provedor.
+  - id: i2-l1-ordene
+    tipo: ordene
+    topico: llm-tokens-contexto
+    enunciado: Ordene o caminho de uma chamada a um LLM.
+    itens:
+      - "O aplicativo monta instruções, histórico e a pergunta"
+      - "O texto é dividido em tokens"
+      - "O modelo gera a resposta token por token"
+      - "Os tokens gerados viram texto"
+      - "O aplicativo mostra a resposta e registra o uso de tokens"
+    explicacao: Entender o caminho ajuda a saber onde testar. Dá para testar a montagem do contexto, a resposta e o registro de uso.

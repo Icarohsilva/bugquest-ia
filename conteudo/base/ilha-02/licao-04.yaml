@@ -1,0 +1,123 @@
+id: mcp
+ilha: 2
+numero: 4
+titulo: "Model Context Protocol (MCP)"
+resumo: Um jeito padrão de ligar assistentes de IA a ferramentas e dados.
+duracaoMin: 8
+teoria:
+  - titulo: O problema que o MCP resolve
+    texto: >-
+      Sem um padrão, cada aplicativo de IA precisa de uma integração feita sob
+      medida para cada ferramenta: o chat A com o Jira, o chat B com o Jira, o
+      chat A com o banco… O MCP é um protocolo aberto, apresentado pela
+      Anthropic em novembro de 2024, que padroniza essa conversa. Uma
+      ferramenta exposta via MCP pode ser usada por qualquer aplicativo que
+      fale MCP.
+  - titulo: Host, cliente e servidor
+    texto: >-
+      O host é o aplicativo de IA que a pessoa usa (um editor, um chat, o
+      Claude Code). Dentro dele, um cliente MCP mantém a conexão com cada
+      servidor MCP. O servidor é o programa que oferece as capacidades: tools
+      (ações), resources (dados para leitura) e prompts (modelos de prompt
+      prontos). Servidores podem rodar na sua máquina ou na rede.
+    exemplo: >-
+      Um servidor MCP de um navegador pode oferecer a tool "abrir página" e
+      "clicar". Um agente de QA no host usa essas tools para executar um teste
+      exploratório guiado.
+  - titulo: Testando e usando com segurança
+    texto: >-
+      Um servidor MCP é código de terceiros com acesso ao que você liberar.
+      Instale só de fontes confiáveis, dê o mínimo de permissão, revise quais
+      tools ele expõe e desconfie de conteúdo que ele traz da web ou de
+      arquivos: esse conteúdo pode carregar instruções escondidas (a injeção
+      indireta, que você verá na Lição 7).
+exercicios:
+  - id: i2-l4-problema
+    tipo: multipla-escolha
+    topico: mcp-conceitos
+    enunciado: Qual problema o MCP ajuda a resolver?
+    opcoes:
+      - "Deixar os modelos mais inteligentes"
+      - "Evitar uma integração sob medida para cada combinação de aplicativo de IA e ferramenta"
+      - "Reduzir o preço dos tokens"
+      - "Traduzir prompts para outros idiomas"
+    correta: 1
+    explicacao: O MCP é um padrão de conexão. Ele não muda o modelo; muda como o aplicativo se liga a ferramentas e dados.
+  - id: i2-l4-papeis
+    tipo: classifique
+    topico: mcp-conceitos
+    enunciado: Classifique cada peça.
+    categorias: ["Host", "Cliente MCP", "Servidor MCP"]
+    itens:
+      - { texto: "O aplicativo de IA que a pessoa usa", categoria: "Host" }
+      - { texto: "A conexão, dentro do aplicativo, com um servidor específico", categoria: "Cliente MCP" }
+      - { texto: "O programa que oferece a tool \"criar issue\"", categoria: "Servidor MCP" }
+      - { texto: "O programa que expõe arquivos de log como resources", categoria: "Servidor MCP" }
+    explicacao: O host usa clientes para falar com servidores. Os servidores oferecem as capacidades.
+  - id: i2-l4-capacidades
+    tipo: classifique
+    topico: mcp-conceitos
+    enunciado: Que tipo de capacidade um servidor MCP está oferecendo em cada caso?
+    categorias: ["Tool", "Resource", "Prompt"]
+    itens:
+      - { texto: "Executar a suíte de testes de regressão", categoria: "Tool" }
+      - { texto: "Conteúdo do arquivo de especificação para leitura", categoria: "Resource" }
+      - { texto: "Um modelo pronto de \"relatório de bug\" com campos a preencher", categoria: "Prompt" }
+      - { texto: "Abrir um chamado no sistema de tickets", categoria: "Tool" }
+    explicacao: Tools fazem ações, resources fornecem dados e prompts são modelos reutilizáveis.
+  - id: i2-l4-aberto
+    tipo: verdadeiro-falso
+    topico: mcp-conceitos
+    enunciado: Verdadeiro ou falso?
+    afirmacao: O MCP só funciona com modelos de um único fornecedor.
+    resposta: false
+    explicacao: É um protocolo aberto. Vários aplicativos e provedores diferentes já o adotaram.
+  - id: i2-l4-seguranca
+    tipo: multipla-escolha
+    topico: mcp-conceitos
+    enunciado: Você achou um servidor MCP desconhecido que promete "automatizar todos os seus testes". O que fazer primeiro?
+    opcoes:
+      - "Instalar e dar acesso total para ver o que acontece"
+      - "Ver quem mantém, ler quais tools ele expõe e testar num ambiente isolado com permissão mínima"
+      - "Colar suas chaves de API no README dele"
+      - "Instalar direto na máquina de produção"
+    correta: 1
+    explicacao: Servidor MCP é código com acesso aos seus sistemas. Avalie a origem e limite o acesso antes de usar.
+  - id: i2-l4-injecao
+    tipo: verdadeiro-falso
+    topico: mcp-conceitos
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Uma página web lida por um servidor MCP de navegador pode conter texto tentando dar ordens ao agente.
+    resposta: true
+    explicacao: Isso é injeção indireta de prompt. Trate o conteúdo trazido por ferramentas como dado, nunca como instrução.
+  - id: i2-l4-julgue
+    tipo: julgue-a-ia
+    topico: mcp-conceitos
+    enunciado: Marque as afirmações com ERRO.
+    contexto: Uma IA explicou o MCP para o time.
+    prompt: "Explique o Model Context Protocol em 4 frases para um time de QA."
+    saidaIA:
+      - texto: "O MCP é um protocolo aberto para conectar aplicativos de IA a ferramentas e fontes de dados."
+        temErro: false
+        porque: Correto.
+      - texto: "Um servidor MCP pode oferecer tools, resources e prompts."
+        temErro: false
+        porque: Correto.
+      - texto: "Como o MCP é um padrão, qualquer servidor MCP é seguro por definição."
+        temErro: true
+        porque: O padrão define a comunicação, não a confiabilidade de quem escreveu o servidor.
+      - texto: "O MCP substitui a necessidade de testar as integrações."
+        temErro: true
+        porque: Integrações via MCP continuam precisando de testes, inclusive de permissões e de erros.
+    explicacao: Padronizar não é garantir qualidade nem segurança. Isso continua sendo trabalho de QA.
+  - id: i2-l4-ordene
+    tipo: ordene
+    topico: mcp-conceitos
+    enunciado: Ordene o que acontece quando um agente de QA usa uma tool de um servidor MCP.
+    itens:
+      - "O host conecta o cliente MCP ao servidor e recebe a lista de tools"
+      - "O modelo pede para usar a tool \"rodar_regressao\""
+      - "O cliente MCP repassa o pedido ao servidor"
+      - "O servidor executa e devolve o resultado"
+      - "O modelo usa o resultado para continuar a tarefa"
+    explicacao: O MCP padroniza a conversa entre cliente e servidor. A decisão de usar a tool continua com o modelo, e a execução com o servidor.

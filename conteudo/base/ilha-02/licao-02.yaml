@@ -1,0 +1,143 @@
+id: prompts-de-teste
+ilha: 2
+numero: 2
+titulo: "Engenharia de prompt para testes"
+resumo: Papel, contexto, tarefa, formato e critérios. Um prompt bom é um requisito bem escrito.
+duracaoMin: 9
+teoria:
+  - titulo: As cinco peças
+    texto: >-
+      Um prompt útil para QA costuma ter: 1) papel (quem a IA deve ser); 2)
+      contexto (o requisito, as regras de negócio, o público); 3) tarefa (o que
+      fazer, com verbos claros); 4) formato (tabela, Gherkin, JSON, com quais
+      colunas); 5) critérios (o que é uma boa resposta e o que é proibido, como
+      "não invente regras"). Quanto mais claro, menos a IA preenche lacunas com
+      suposições.
+  - titulo: Exemplos e espaço para dúvidas
+    texto: >-
+      Mostrar um ou dois exemplos do formato desejado ajuda muito. Pedir que a
+      IA liste perguntas quando faltar informação reduz invenções. Separar o
+      material de entrada das instruções (por exemplo, com marcações como
+      <requisito>...</requisito>) evita que o modelo confunda dado com ordem.
+  - titulo: Prompt também se testa
+    texto: >-
+      Um prompt é um artefato como código: ele tem versão, pode quebrar quando
+      alguém o altera e precisa de casos de teste. Guarde os prompts que
+      funcionam, anote o modelo usado e compare as saídas quando mudar alguma
+      coisa. Na Lição 5 você vai medir isso com evals.
+exercicios:
+  - id: i2-l2-pecas
+    tipo: classifique
+    topico: engenharia-de-prompt
+    enunciado: Classifique cada trecho de prompt pela peça que ele cumpre.
+    categorias: ["Papel", "Contexto", "Formato", "Critérios"]
+    itens:
+      - { texto: "Você é uma analista de QA sênior de e-commerce.", categoria: "Papel" }
+      - { texto: "Regra: frete grátis a partir de R$ 100,00.", categoria: "Contexto" }
+      - { texto: "Responda numa tabela com: id, passos, resultado esperado.", categoria: "Formato" }
+      - { texto: "Não invente regras. Se faltar algo, pergunte.", categoria: "Critérios" }
+      - { texto: "Público: clientes que compram pelo celular.", categoria: "Contexto" }
+    explicacao: Identificar as peças ajuda a perceber qual delas está faltando quando a saída vem ruim.
+  - id: i2-l2-melhore-casos
+    tipo: melhore-o-prompt
+    topico: engenharia-de-prompt
+    enunciado: Melhore o prompt para gerar casos de teste do cálculo de frete.
+    promptOriginal: "faz uns testes do frete"
+    criterios:
+      - id: papel
+        descricao: Define um papel para a IA
+        palavrasChave: ["você é", "voce e", "atue como", "qa", "analista", "testador"]
+      - id: regras
+        descricao: Inclui as regras do frete (valores, limites)
+        palavrasChave: ["regra", "r$", "a partir de", "grátis", "gratis", "100"]
+      - id: tipos
+        descricao: Pede casos positivos, negativos e de valor-limite
+        palavrasChave: ["limite", "negativ", "inválid", "invalid", "borda"]
+      - id: formato
+        descricao: Define o formato da saída
+        palavrasChave: ["tabela", "gherkin", "json", "colunas", "formato"]
+      - id: nao-inventar
+        descricao: Proíbe inventar regras ou pede perguntas
+        palavrasChave: ["não invente", "nao invente", "pergunt", "suposi"]
+    exemploMelhorado: >-
+      Você é uma analista de QA. Regras do frete da Loja Bugada: grátis para
+      compras a partir de R$ 100,00; abaixo disso, o valor depende do CEP.
+      Gere casos de teste positivos, negativos e de valor-limite (inclua
+      R$ 99,99 e R$ 100,00). Responda numa tabela com: id, pré-condição,
+      passos, resultado esperado. Não invente regras: se faltar informação,
+      liste perguntas no final.
+    explicacao: Com papel, regras, tipos de caso, formato e limites claros, a saída fica mais completa e mais fácil de conferir.
+  - id: i2-l2-exemplos
+    tipo: verdadeiro-falso
+    topico: engenharia-de-prompt
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Mostrar um exemplo do formato esperado dentro do prompt costuma deixar a saída mais consistente.
+    resposta: true
+    explicacao: Exemplos mostram melhor do que descrições longas. Só cuide para que o exemplo não seja copiado como se fosse o único caso possível.
+  - id: i2-l2-delimitar
+    tipo: multipla-escolha
+    topico: engenharia-de-prompt
+    enunciado: "Você vai colar um requisito escrito pelo cliente dentro do prompt. Qual cuidado ajuda mais?"
+    opcoes:
+      - "Colar o requisito misturado às instruções"
+      - "Separar o requisito com marcações (ex.: <requisito>...</requisito>) e dizer que é material de análise"
+      - "Escrever tudo em maiúsculas"
+      - "Pedir para a IA ser criativa"
+    correta: 1
+    explicacao: Delimitar deixa claro o que é dado e o que é instrução. Isso também reduz o risco de um texto colado "dar ordens" à IA.
+  - id: i2-l2-julgue
+    tipo: julgue-a-ia
+    topico: engenharia-de-prompt
+    enunciado: "Requisito: senha com no mínimo 8 caracteres. Marque os casos gerados com ERRO."
+    contexto: O prompt pedia casos de valor-limite em tabela.
+    prompt: "Você é QA. Requisito: senha com no mínimo 8 caracteres. Gere casos de valor-limite com resultado esperado."
+    saidaIA:
+      - texto: "Senha com 7 caracteres: cadastro recusado."
+        temErro: false
+        porque: Correto, está abaixo do mínimo.
+      - texto: "Senha com 8 caracteres: cadastro recusado."
+        temErro: true
+        porque: 8 é o mínimo permitido, então deve ser aceito.
+      - texto: "Senha com 9 caracteres: cadastro aceito."
+        temErro: false
+        porque: Correto.
+      - texto: "Senha com 64 caracteres: cadastro recusado por ser longa demais."
+        temErro: true
+        porque: O requisito não fala em máximo. A IA inventou uma regra; o certo seria perguntar.
+    explicacao: Mesmo com um bom prompt, confira limites e procure regras inventadas.
+  - id: i2-l2-ordene
+    tipo: ordene
+    topico: engenharia-de-prompt
+    enunciado: Ordene um ciclo saudável de melhoria de prompt.
+    itens:
+      - "Escrever o prompt com papel, contexto, tarefa, formato e critérios"
+      - "Rodar com alguns casos de entrada"
+      - "Comparar as saídas com o esperado"
+      - "Ajustar uma coisa por vez"
+      - "Salvar a versão que funcionou, com o modelo usado"
+    explicacao: Mudar uma coisa por vez permite saber o que melhorou. Versionar evita perder o prompt bom.
+  - id: i2-l2-gherkin
+    tipo: complete-gherkin
+    topico: engenharia-de-prompt
+    enunciado: Monte o cenário que você pediria para a IA seguir como exemplo de formato. Há um distrator.
+    funcionalidade: Cupom de desconto
+    cenario: Cupom expirado é recusado
+    passos:
+      - { palavra: Dado, texto: "que tenho um carrinho de R$ 150,00" }
+      - { palavra: E, texto: "o cupom VERAO10 expirou ontem" }
+      - { palavra: Quando, texto: "aplico o cupom VERAO10" }
+      - { palavra: Então, texto: "vejo a mensagem \"Cupom expirado\" e o total continua R$ 150,00" }
+    distratores:
+      - { palavra: Então, texto: "a IA decide se o cupom deve valer" }
+    explicacao: O exemplo dado à IA precisa ter um resultado observável. Um passo vago no exemplo ensina a IA a ser vaga.
+  - id: i2-l2-maiusculas
+    tipo: multipla-escolha
+    topico: engenharia-de-prompt
+    enunciado: A saída da IA ignorou a regra "não invente". Qual ajuste é mais promissor?
+    opcoes:
+      - "Repetir a regra cinco vezes em maiúsculas"
+      - "Explicar por que a regra importa e pedir que suposições sejam marcadas como SUPOSIÇÃO"
+      - "Trocar a palavra \"invente\" por \"crie\""
+      - "Remover o contexto para a IA ter menos informação"
+    correta: 1
+    explicacao: Explicar o motivo e dar uma saída alternativa (marcar a suposição) costuma funcionar melhor do que gritar. Modelos atuais respondem bem a instruções claras e justificadas.

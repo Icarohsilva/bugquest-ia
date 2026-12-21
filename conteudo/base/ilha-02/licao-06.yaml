@@ -1,0 +1,121 @@
+id: custo-tokens
+ilha: 2
+numero: 6
+titulo: "Custo em tokens"
+resumo: Quanto custa cada chamada e como não levar susto no fim do mês.
+duracaoMin: 8
+teoria:
+  - titulo: A conta básica
+    texto: >-
+      As APIs cobram por token, normalmente com preços por milhão de tokens
+      (MTok) e com preço diferente para entrada e para saída. A saída costuma
+      ser bem mais cara. A conta de uma chamada é: tokens de entrada ×
+      preço de entrada + tokens de saída × preço de saída. Os preços mudam e
+      variam por modelo: sempre confira a página oficial de preços do
+      provedor e anote a data.
+    exemplo: >-
+      Com preços fictícios de US$ 4 por MTok de entrada e US$ 20 por MTok de
+      saída, uma chamada com 10.000 tokens de entrada e 2.000 de saída custa
+      10.000 × 4 ÷ 1.000.000 + 2.000 × 20 ÷ 1.000.000 = US$ 0,04 + US$ 0,04 =
+      US$ 0,08.
+  - titulo: O que faz o custo subir
+    texto: >-
+      Contextos enormes reenviados a cada mensagem, respostas longas, agentes
+      com muitos passos, pensamento estendido (que também gera tokens) e evals
+      rodados muitas vezes. Um eval de 50 casos rodado 5 vezes são 250
+      chamadas. Multiplique antes de apertar o botão.
+  - titulo: Como economizar sem perder qualidade
+    texto: >-
+      Envie só o contexto necessário; peça respostas no tamanho certo; use
+      modelos menores para tarefas simples e meça se a qualidade se mantém;
+      aproveite cache de prompt e processamento em lote quando o provedor
+      oferece; e defina um orçamento. Modelos locais (como os do Ollama) não
+      cobram por token, mas usam o seu computador e costumam ser menos
+      capazes.
+exercicios:
+  - id: i2-l6-conta
+    tipo: multipla-escolha
+    topico: custo-tokens
+    enunciado: "Preços fictícios: US$ 2 por MTok de entrada e US$ 10 por MTok de saída. Uma chamada usa 50.000 tokens de entrada e 5.000 de saída. Quanto custa?"
+    opcoes:
+      - "US$ 0,10"
+      - "US$ 0,15"
+      - "US$ 0,60"
+      - "US$ 1,50"
+    correta: 1
+    explicacao: "50.000 × 2 ÷ 1.000.000 = US$ 0,10. 5.000 × 10 ÷ 1.000.000 = US$ 0,05. Total: US$ 0,15."
+  - id: i2-l6-saida
+    tipo: verdadeiro-falso
+    topico: custo-tokens
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Nas tabelas de preço das APIs, o token de saída costuma custar mais do que o de entrada.
+    resposta: true
+    explicacao: Por isso pedir respostas no tamanho certo economiza. Confira os valores atuais na página do provedor.
+  - id: i2-l6-eval
+    tipo: multipla-escolha
+    topico: custo-tokens
+    enunciado: "Cada caso do seu eval custa cerca de US$ 0,02. O eval tem 50 casos e você roda cada um 4 vezes. Qual é o custo aproximado?"
+    opcoes:
+      - "US$ 0,08"
+      - "US$ 1,00"
+      - "US$ 4,00"
+      - "US$ 40,00"
+    correta: 2
+    explicacao: 50 × 4 = 200 chamadas. 200 × US$ 0,02 = US$ 4,00.
+  - id: i2-l6-economia
+    tipo: classifique
+    topico: custo-tokens
+    enunciado: Cada prática economiza ou desperdiça tokens?
+    categorias: ["Economiza", "Desperdiça"]
+    itens:
+      - { texto: "Colar o manual inteiro de 300 páginas em toda pergunta", categoria: "Desperdiça" }
+      - { texto: "Enviar só a seção do requisito que importa", categoria: "Economiza" }
+      - { texto: "Pedir \"responda em no máximo 5 linhas\" quando basta", categoria: "Economiza" }
+      - { texto: "Deixar um agente rodar sem limite de passos", categoria: "Desperdiça" }
+      - { texto: "Usar cache de prompt para um contexto que se repete", categoria: "Economiza" }
+    explicacao: A maior parte da economia vem de mandar menos contexto e pedir menos saída do que o necessário, sem cortar o que importa.
+  - id: i2-l6-modelo-menor
+    tipo: multipla-escolha
+    topico: custo-tokens
+    enunciado: Você quer trocar para um modelo mais barato na geração de casos. Como decidir com segurança?
+    opcoes:
+      - "Trocar e ver se alguém reclama"
+      - "Rodar o mesmo eval nos dois modelos e comparar a taxa de acerto e o custo por tarefa"
+      - "Escolher sempre o mais barato"
+      - "Escolher sempre o mais caro"
+    correta: 1
+    explicacao: O eval permite decidir com dados. Às vezes o modelo barato erra mais e precisa de retrabalho, e o custo por tarefa concluída sobe.
+  - id: i2-l6-julgue
+    tipo: julgue-a-ia
+    topico: custo-tokens
+    enunciado: Marque as contas da IA que têm ERRO.
+    contexto: "Preços fictícios usados no exercício: US$ 4 por MTok de entrada e US$ 20 por MTok de saída."
+    prompt: "Calcule o custo destas chamadas."
+    saidaIA:
+      - texto: "1.000.000 tokens de entrada e nenhum de saída: US$ 4,00."
+        temErro: false
+        porque: Correto.
+      - texto: "100.000 tokens de saída: US$ 20,00."
+        temErro: true
+        porque: "100.000 × 20 ÷ 1.000.000 = US$ 2,00."
+      - texto: "20.000 de entrada e 1.000 de saída: US$ 0,10."
+        temErro: false
+        porque: "20.000 × 4 ÷ 1.000.000 = 0,08; 1.000 × 20 ÷ 1.000.000 = 0,02; total 0,10."
+      - texto: "500.000 de entrada e 500.000 de saída: US$ 12,00, porque entrada e saída custam igual."
+        temErro: true
+        porque: "Os preços são diferentes: 2,00 + 10,00 = US$ 12,00. O total coincide, mas a justificativa está errada."
+    explicacao: Refaça as contas e confira também o raciocínio. Uma justificativa errada leva a erros nas próximas contas.
+  - id: i2-l6-local
+    tipo: verdadeiro-falso
+    topico: custo-tokens
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Rodar um modelo local com o Ollama não tem custo por token na API, mas usa memória e processamento do seu computador.
+    resposta: true
+    explicacao: O custo muda de lugar. Para estudar e testar prompts simples, modelos locais são uma ótima opção gratuita.
+  - id: i2-l6-pensamento
+    tipo: verdadeiro-falso
+    topico: custo-tokens
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Quando o modelo "pensa" antes de responder, esse raciocínio também gera tokens que entram no custo.
+    resposta: true
+    explicacao: O pensamento estendido é cobrado como tokens de saída, mesmo quando não aparece por inteiro na tela. Leve isso em conta nas estimativas.
