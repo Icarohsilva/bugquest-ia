@@ -1,0 +1,131 @@
+id: oauth-jwt
+ilha: 9
+numero: 3
+titulo: "OAuth 2.0 e JWT"
+resumo: Quem é você e o que pode fazer. Como os tokens funcionam e onde costumam falhar.
+duracaoMin: 10
+teoria:
+  - titulo: OAuth 2.0 em uma página
+    texto: >-
+      OAuth 2.0 é um padrão para um aplicativo obter um token de acesso e
+      chamar uma API em nome de alguém, ou em nome de si mesmo. Para
+      aplicativos com usuário, o fluxo recomendado é o authorization code com
+      PKCE. Para comunicação entre sistemas, sem usuário, usa-se client
+      credentials. O token de acesso costuma durar pouco; o refresh token
+      serve para pedir um novo.
+  - titulo: O que tem dentro de um JWT
+    texto: >-
+      Um JWT tem três partes separadas por ponto: cabeçalho, conteúdo
+      (claims) e assinatura, codificados em base64url. O conteúdo NÃO é
+      criptografado, qualquer um lê. Claims comuns são sub (quem é), exp
+      (quando expira), iat (quando foi emitido), aud (para qual API) e iss
+      (quem emitiu). A assinatura garante que ninguém alterou o conteúdo.
+    exemplo: >-
+      Decodificando o conteúdo de um token da biblioteca fictícia, você vê
+      sub 981, perfil leitora, exp daqui a 15 minutos. Se você trocar
+      perfil para bibliotecaria e a API aceitar, a assinatura não está sendo
+      verificada.
+  - titulo: O que testar
+    texto: >-
+      Token ausente, malformado, expirado, com assinatura inválida, com
+      algoritmo "none", emitido para outra API (aud errado) e com claims
+      alteradas: todos devem ser recusados com 401. Verifique também se o
+      token não carrega dados sensíveis, se o logout invalida o refresh token
+      e se os tokens não podem ser adivinhados.
+exercicios:
+  - id: i9-l3-partes
+    tipo: ordene
+    topico: oauth-jwt
+    enunciado: Ordene as partes de um JWT, da primeira para a última.
+    itens:
+      - "Cabeçalho (algoritmo e tipo)"
+      - "Conteúdo (claims)"
+      - "Assinatura"
+    explicacao: cabecalho.conteudo.assinatura, cada parte em base64url.
+  - id: i9-l3-legivel
+    tipo: verdadeiro-falso
+    topico: oauth-jwt
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Como o JWT é assinado, é seguro colocar o CPF e a senha do usuário dentro dele.
+    resposta: false
+    explicacao: Assinatura não é criptografia. Qualquer um decodifica o conteúdo e lê.
+  - id: i9-l3-fluxo
+    tipo: classifique
+    topico: oauth-jwt
+    enunciado: Qual fluxo de OAuth 2.0 combina com cada caso?
+    categorias: ["Authorization code com PKCE", "Client credentials"]
+    itens:
+      - { texto: "Aplicativo de celular em que a leitora faz login", categoria: "Authorization code com PKCE" }
+      - { texto: "Rotina noturna que sincroniza o acervo entre dois sistemas", categoria: "Client credentials" }
+      - { texto: "Site em que o paciente acessa suas consultas", categoria: "Authorization code com PKCE" }
+      - { texto: "Serviço interno que gera relatórios sem usuário", categoria: "Client credentials" }
+    explicacao: Com usuário, authorization code com PKCE. Sistema conversando com sistema, client credentials.
+  - id: i9-l3-negativos
+    tipo: multipla-escolha
+    topico: oauth-jwt
+    enunciado: Qual destes tokens a API deve ACEITAR?
+    opcoes:
+      - "Um token com exp no passado"
+      - "Um token com o conteúdo alterado e a assinatura original"
+      - "Um token válido, dentro do prazo, emitido para esta API"
+      - "Um token com alg none e sem assinatura"
+    correta: 2
+    explicacao: Expirado, alterado e sem assinatura devem dar 401.
+  - id: i9-l3-claim
+    tipo: multipla-escolha
+    topico: oauth-jwt
+    enunciado: Para que serve a claim aud?
+    opcoes:
+      - "Guardar o áudio do usuário"
+      - "Dizer para qual API o token foi emitido, para que um token de outro sistema não seja aceito"
+      - "Guardar a senha"
+      - "Indicar a cor do tema"
+    correta: 1
+    explicacao: Sem checar aud, um token emitido para outra API da empresa poderia abrir esta.
+  - id: i9-l3-ache-bug
+    tipo: ache-o-bug
+    topico: oauth-jwt
+    enunciado: Qual linha deste middleware de uma API fictícia aceita tokens falsificados?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "function autenticar(req) {"
+      - "  const token = req.headers.authorization?.replace('Bearer ', '');"
+      - "  if (!token) throw new ErroHttp(401);"
+      - "  const conteudo = jwt.decode(token);"
+      - "  if (conteudo.exp * 1000 < Date.now()) throw new ErroHttp(401);"
+      - "  return conteudo.sub;"
+      - "}"
+    linhaComBug: 3
+    explicacao: decode só lê o conteúdo, não confere a assinatura. Deveria usar a verificação (jwt.verify com a chave e o aud esperado).
+  - id: i9-l3-logout
+    tipo: multipla-escolha
+    topico: oauth-jwt
+    enunciado: Depois do logout, o que você testaria?
+    opcoes:
+      - "Nada, logout é só visual"
+      - "Que o refresh token antigo não consegue mais gerar um novo token de acesso"
+      - "Que a tela de login tem a cor certa"
+      - "Que o token antigo continua funcionando por um ano"
+    correta: 1
+    explicacao: Se o refresh token continua válido, quem o roubou continua entrando.
+  - id: i9-l3-julgue
+    tipo: julgue-a-ia
+    topico: oauth-jwt
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA uma lista de testes para a autenticação de uma API fictícia.
+    prompt: "Quais testes fazer na autenticação com JWT?"
+    saidaIA:
+      - texto: "Token expirado deve ser recusado com 401."
+        temErro: false
+        porque: Correto.
+      - texto: "Token com assinatura inválida deve ser recusado."
+        temErro: false
+        porque: Correto.
+      - texto: "Como o JWT é criptografado, não precisa testar se há dados sensíveis dentro dele."
+        temErro: true
+        porque: JWT assinado não é criptografado. O conteúdo é legível.
+      - texto: "Para facilitar os testes, cole um token real de produção no arquivo de teste."
+        temErro: true
+        porque: Segredo no repositório. Gere tokens de teste num ambiente de teste.
+    explicacao: Os testes de token checam assinatura, prazo, destino e o que o token carrega.

@@ -1,0 +1,50 @@
+# Ilha 9, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 9
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 9
+  titulo: "Testes de API da Loja Bugada"
+  contexto: >-
+    O time vai abrir a API da Loja Bugada para um aplicativo de celular e
+    precisa de uma suíte automatizada de testes de API. Você começa pelo
+    recurso "{{recurso}}", com atenção especial a {{foco}}.
+  requisitos:
+    - "No repositório das Ilhas 6 a 8, use a tabela de endpoints do README da loja e a ESPECIFICACAO.md como fonte. Não abra o código do servidor para decidir o resultado esperado."
+    - "Escreva um arquivo openapi.yaml (OpenAPI 3) descrevendo os endpoints de \"{{recurso}}\": caminhos, métodos, corpo de entrada, respostas de sucesso e de erro."
+    - "Derive da descrição OpenAPI e das regras pelo menos 8 testes de API (fetch ou o request do Playwright, rodando no Vitest ou no Playwright)."
+    - "Valide o corpo das respostas de sucesso com JSON Schema (por exemplo, com a biblioteca Ajv), incluindo campos obrigatórios e tipos."
+    - "Inclua cenários negativos: corpo inválido, campos faltando, tipos errados, recurso inexistente, e verifique o código de status e a mensagem."
+    - "Inclua testes de autenticação e autorização: o que acontece sem token, com token inválido, e se um cliente consegue ver ou mexer em algo de outro cliente. Confira a RN16."
+  restricoes:
+    - "Testes que revelarem defeitos devem ficar como falha esperada (test.fail ou it.fails) com o ID da regra violada."
+    - "Use só dados fictícios. Nada de token, senha ou dado pessoal real no repositório."
+  entregaveis:
+    - "O openapi.yaml, os testes e um arquivo entrega-ilha-09.md com a lista de testes (técnica usada em cada um), os JSON Schemas e os defeitos encontrados no formato da Ilha 5."
+    - "Link do PR com a pipeline rodando os testes de API."
+  criteriosAceite:
+    - "A descrição OpenAPI é válida e bate com o comportamento documentado no README e na especificação."
+    - "Cada teste verifica código de status, corpo e, quando faz sentido, cabeçalhos."
+    - "Os JSON Schemas rejeitam respostas com campos faltando ou de tipo errado."
+    - "Há pelo menos 3 cenários negativos e 2 de autenticação ou autorização."
+    - "Os defeitos encontrados citam a regra (RN) e têm passos de reprodução com a requisição completa."
+  variaveis:
+    recurso:
+      - "carrinho e itens"
+      - "cupons"
+      - "cadastro e login"
+      - "frete e pedido"
+    foco:
+      - "contrato e JSON Schema"
+      - "autenticação e autorização"
+      - "validação de entrada"
+      - "métodos e códigos de status"
+  perguntasDecisao:
+    - "Qual divergência entre a especificação e a API você achou mais arriscada para o aplicativo de celular?"
+    - "Qual cenário negativo você priorizou e por quê?"
+    - "O que você testaria a seguir se tivesse mais um dia?"
+  rubrica: padrao

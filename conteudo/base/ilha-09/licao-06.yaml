@@ -1,0 +1,127 @@
+id: autorizacao-bola
+ilha: 9
+numero: 6
+titulo: "Autorização e BOLA/IDOR"
+resumo: Estar logado não é poder tudo. Teste se uma pessoa consegue mexer no que é de outra.
+duracaoMin: 9
+teoria:
+  - titulo: Autenticação não é autorização
+    texto: >-
+      Autenticação responde "quem é você". Autorização responde "você pode
+      fazer isso, com este recurso". Muitas APIs conferem o token e esquecem
+      de conferir se o recurso pedido pertence a quem pediu. A falha de
+      autorização por objeto (BOLA, também chamada de IDOR) aparece no topo
+      da lista OWASP API Security Top 10.
+  - titulo: Como testar BOLA
+    texto: >-
+      Crie dois usuários de teste, A e B. Com o token de A, crie um recurso.
+      Com o token de B, tente ler, alterar e apagar esse recurso trocando só o
+      id na URL ou no corpo. O esperado é 403 ou 404. Repita para cada
+      endpoint que recebe um id, e também para ids em listas e filtros.
+    exemplo: >-
+      A leitora 981 cria a reserva 55. Com o token da leitora 982, GET
+      /api/reservas/55 deveria dar 404 (ou 403). Se devolver a reserva, a
+      leitora 982 vê dados de outra pessoa.
+  - titulo: Outras falhas de autorização
+    texto: >-
+      Teste também funções restritas (um leitor chamando uma rota de
+      bibliotecário), campos que não deveriam ser alterados pelo usuário
+      (enviar "perfil": "admin" no corpo do cadastro) e ids sequenciais,
+      que deixam fácil adivinhar recursos e tokens de outras pessoas.
+exercicios:
+  - id: i9-l6-conceito
+    tipo: multipla-escolha
+    topico: cenarios-negativos-api
+    enunciado: O que é uma falha de BOLA (ou IDOR)?
+    opcoes:
+      - "A API fica lenta com muitos usuários"
+      - "Um usuário autenticado consegue acessar ou alterar um recurso de outro só trocando o identificador"
+      - "A senha é curta demais"
+      - "O JSON vem mal formatado"
+    correta: 1
+    explicacao: A API confere quem é você, mas não confere se o objeto é seu.
+  - id: i9-l6-ordene
+    tipo: ordene
+    topico: cenarios-negativos-api
+    enunciado: Ordene um teste de BOLA.
+    itens:
+      - "Criar dois usuários de teste, A e B"
+      - "Com o token de A, criar um recurso e guardar o id"
+      - "Com o token de B, tentar ler, alterar e apagar esse id"
+      - "Esperar 403 ou 404 e confirmar que o recurso de A não mudou"
+    explicacao: Dois usuários, um recurso, tentativa cruzada, verificação do efeito.
+  - id: i9-l6-classifique
+    tipo: classifique
+    topico: cenarios-negativos-api
+    enunciado: Autenticação ou autorização?
+    categorias: ["Autenticação", "Autorização"]
+    itens:
+      - { texto: "Requisição sem token recebe 401", categoria: "Autenticação" }
+      - { texto: "Leitor não consegue cadastrar livros no acervo", categoria: "Autorização" }
+      - { texto: "Token expirado é recusado", categoria: "Autenticação" }
+      - { texto: "Paciente não vê a consulta de outro paciente", categoria: "Autorização" }
+    explicacao: Primeiro "quem é você", depois "você pode".
+  - id: i9-l6-massa
+    tipo: multipla-escolha
+    topico: cenarios-negativos-api
+    enunciado: 'No cadastro, você envia {"nome": "Ana", "perfil": "bibliotecaria"} e a conta é criada como bibliotecária. Qual é a falha?'
+    opcoes:
+      - "Nenhuma, o campo foi enviado"
+      - "Atribuição em massa: a API aceita campos que o usuário não deveria controlar"
+      - "Falta de acessibilidade"
+      - "Lentidão"
+    correta: 1
+    explicacao: A API deve ignorar ou recusar campos sensíveis vindos do cliente.
+  - id: i9-l6-sequencial
+    tipo: verdadeiro-falso
+    topico: cenarios-negativos-api
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se os ids são sequenciais (1, 2, 3...), testar BOLA fica desnecessário, porque ninguém tentaria trocar números.
+    resposta: false
+    explicacao: Ids sequenciais tornam a falha ainda mais fácil de explorar. Teste sempre.
+  - id: i9-l6-ache-bug
+    tipo: ache-o-bug
+    topico: cenarios-negativos-api
+    enunciado: Qual linha desta rota de uma API fictícia permite que uma leitora veja a reserva de outra?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "app.get('/api/reservas/:id', async (req, res) => {"
+      - "  const leitora = autenticar(req);"
+      - "  const reserva = await db.reservas.buscar(req.params.id);"
+      - "  if (!reserva) return res.status(404).json({ erro: 'Não encontrada' });"
+      - "  return res.json(reserva);"
+      - "});"
+    linhaComBug: 4
+    explicacao: A rota devolve a reserva sem conferir se reserva.leitoraId é a leitora autenticada. Deveria responder 404 ou 403 nesse caso.
+  - id: i9-l6-lista
+    tipo: multipla-escolha
+    topico: cenarios-negativos-api
+    enunciado: Além de GET /reservas/:id, onde mais vale procurar falhas de autorização?
+    opcoes:
+      - "Só na tela de login"
+      - "Em listas e filtros (ex.: GET /reservas?leitoraId=982), em PUT/PATCH/DELETE e em ids dentro do corpo"
+      - "Só em rotas com a palavra admin"
+      - "Em lugar nenhum"
+    correta: 1
+    explicacao: Todo lugar que recebe um identificador é candidato.
+  - id: i9-l6-julgue
+    tipo: julgue-a-ia
+    topico: cenarios-negativos-api
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA para revisar a segurança de autorização de uma API de clínica fictícia.
+    prompt: "Como testar a autorização da API de consultas?"
+    saidaIA:
+      - texto: "Use dois pacientes de teste e tente acessar a consulta de um com o token do outro."
+        temErro: false
+        porque: É o teste de BOLA.
+      - texto: "Teste se um paciente consegue chamar rotas exclusivas de médicos."
+        temErro: false
+        porque: Falha de autorização por função.
+      - texto: "Se a API pede token, a autorização já está garantida."
+        temErro: true
+        porque: Token prova quem é, não o que pode.
+      - texto: "Esconder o botão na tela resolve, então não precisa testar a API."
+        temErro: true
+        porque: A API pode ser chamada diretamente, sem a tela.
+    explicacao: Autorização se testa na API, com usuários diferentes.

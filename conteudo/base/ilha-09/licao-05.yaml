@@ -1,0 +1,127 @@
+id: cenarios-negativos-api
+ilha: 9
+numero: 5
+titulo: "Cenários negativos"
+resumo: A API precisa recusar bem o que é inválido, com o código certo e sem quebrar.
+duracaoMin: 9
+teoria:
+  - titulo: Por que testar o "não"
+    texto: >-
+      Aplicativos, integrações e atacantes mandam dados que ninguém
+      imaginou. Uma API robusta recusa entradas inválidas com 4xx e uma
+      mensagem útil, sem 500, sem salvar dados pela metade e sem vazar
+      detalhes internos (pilha de erro, consulta SQL, nome de tabela).
+  - titulo: Um cardápio de entradas inválidas
+    texto: >-
+      Campo obrigatório faltando; tipo errado (texto no lugar de número,
+      lista no lugar de objeto); valores fora do limite; texto enorme; texto
+      vazio ou só com espaços; caracteres especiais e emojis; JSON malformado;
+      Content-Type errado; método não suportado; id inexistente; o mesmo
+      recurso criado duas vezes.
+    exemplo: >-
+      POST /api/reservas com corpo {"livroId": "abc"} deve dar 400 com uma
+      mensagem como "livroId deve ser um número", e nenhuma reserva deve ser
+      criada.
+  - titulo: Verificar o efeito colateral
+    texto: >-
+      Depois de um cenário negativo, confira que nada mudou: o estoque, o
+      saldo, a lista de registros. Uma API que responde 400 mas salva o dado
+      inválido mesmo assim é um defeito sério, e só aparece se você olhar.
+exercicios:
+  - id: i9-l5-codigo
+    tipo: multipla-escolha
+    topico: cenarios-negativos-api
+    enunciado: 'POST /api/reservas com o corpo {"livroId": "abc"} respondeu 500. O que isso indica?'
+    opcoes:
+      - "Que está tudo certo, porque deu erro"
+      - "Que a API não valida a entrada e quebrou internamente. Deveria responder 400 com uma mensagem clara"
+      - "Que o servidor está sem internet"
+      - "Que o teste está errado"
+    correta: 1
+    explicacao: 500 para entrada inválida é defeito. Entrada ruim é erro de quem chamou (4xx).
+  - id: i9-l5-cardapio
+    tipo: classifique
+    topico: cenarios-negativos-api
+    enunciado: Que tipo de cenário negativo é cada caso?
+    categorias: ["Tipo errado", "Campo faltando", "Fora do limite", "Formato da requisição"]
+    itens:
+      - { texto: "quantidadeDias igual a \"dez\"", categoria: "Tipo errado" }
+      - { texto: "Corpo sem livroId", categoria: "Campo faltando" }
+      - { texto: "quantidadeDias igual a 500", categoria: "Fora do limite" }
+      - { texto: "JSON com uma vírgula sobrando", categoria: "Formato da requisição" }
+    explicacao: Variar o tipo de erro cobre caminhos diferentes da validação.
+  - id: i9-l5-vazamento
+    tipo: multipla-escolha
+    topico: cenarios-negativos-api
+    enunciado: "A resposta de erro trouxe: SQLITE_ERROR near \"WHERE\" em /srv/app/repositorio.js:88. Qual é o problema?"
+    opcoes:
+      - "Nenhum, é uma mensagem detalhada"
+      - "Vazamento de detalhes internos, que ajudam um atacante a entender o sistema"
+      - "A mensagem está em inglês"
+      - "Faltou o emoji"
+    correta: 1
+    explicacao: Detalhes internos vão para o log, não para quem chamou a API.
+  - id: i9-l5-efeito
+    tipo: verdadeiro-falso
+    topico: cenarios-negativos-api
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Num teste negativo, basta conferir que a resposta foi 400; não precisa checar se algo foi salvo.
+    resposta: false
+    explicacao: A API pode responder 400 e salvar o dado mesmo assim. Confira o efeito.
+  - id: i9-l5-ache-bug
+    tipo: ache-o-bug
+    topico: cenarios-negativos-api
+    enunciado: Qual linha deste teste negativo esqueceu de verificar o efeito colateral?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "it('recusa reserva com livroId inválido', async () => {"
+      - "  const antes = await contarReservas();"
+      - "  const r = await post('/reservas', { livroId: 'abc' });"
+      - "  expect(r.status).toBe(400);"
+      - "  expect(await r.json()).toHaveProperty('erro');"
+      - "  expect(antes).toBeGreaterThanOrEqual(0);"
+      - "});"
+    linhaComBug: 5
+    explicacao: A linha compara antes com zero, o que não prova nada. Deveria contar de novo e exigir que o total continue igual a antes.
+  - id: i9-l5-duplicado
+    tipo: multipla-escolha
+    topico: cenarios-negativos-api
+    enunciado: O que esperar ao cadastrar duas vezes a mesma leitora (mesmo e-mail)?
+    opcoes:
+      - "Dois cadastros iguais"
+      - "201 nas duas vezes"
+      - "Um 201 e depois uma recusa (409, por exemplo) sem criar o segundo registro"
+      - "500"
+    correta: 2
+    explicacao: Conflito é recusado com código adequado e sem duplicar dados.
+  - id: i9-l5-ordene
+    tipo: ordene
+    topico: cenarios-negativos-api
+    enunciado: Ordene um teste negativo completo.
+    itens:
+      - "Registrar o estado antes (ex.: quantidade de reservas)"
+      - "Enviar a requisição inválida"
+      - "Conferir o código 4xx e a mensagem"
+      - "Conferir que o estado não mudou"
+    explicacao: O "antes e depois" prova que a recusa foi limpa.
+  - id: i9-l5-julgue
+    tipo: julgue-a-ia
+    topico: cenarios-negativos-api
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: Você pediu à IA ideias de cenários negativos para a API de uma biblioteca fictícia.
+    prompt: "Liste cenários negativos para POST /reservas."
+    saidaIA:
+      - texto: "Enviar livroId como texto e esperar 400."
+        temErro: false
+        porque: Cenário útil.
+      - texto: "Enviar um JSON malformado e esperar 400."
+        temErro: false
+        porque: Cenário útil.
+      - texto: "Rodar os cenários negativos direto na API de produção, com contas de leitores reais."
+        temErro: true
+        porque: Use ambiente de teste e dados fictícios.
+      - texto: "Se a API responder 500, considere o teste aprovado, porque ela recusou a entrada."
+        temErro: true
+        porque: 500 é falha do servidor, não uma recusa correta.
+    explicacao: Cenários negativos rodam em ambiente de teste e exigem o código certo.

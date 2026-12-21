@@ -1,0 +1,125 @@
+id: http-rest
+ilha: 9
+numero: 1
+titulo: "HTTP e REST para quem testa"
+resumo: Métodos, códigos de status e cabeçalhos são o vocabulário de todo teste de API.
+duracaoMin: 9
+teoria:
+  - titulo: Requisição e resposta
+    texto: >-
+      Uma requisição HTTP tem método, caminho, cabeçalhos e, às vezes, um
+      corpo. A resposta tem código de status, cabeçalhos e corpo. Em APIs
+      REST, o caminho identifica um recurso (/livros/42) e o método diz o que
+      fazer com ele: GET lê, POST cria, PUT substitui, PATCH altera parte e
+      DELETE remove.
+    exemplo: >-
+      POST /api/emprestimos com corpo {"livroId": 42} deveria responder 201
+      Created, com o empréstimo criado no corpo e o cabeçalho Location
+      apontando para /api/emprestimos/981.
+  - titulo: Códigos de status
+    texto: >-
+      2xx é sucesso (200 OK, 201 Created, 204 No Content). 4xx é erro de quem
+      chamou (400 dados inválidos, 401 sem autenticação, 403 sem permissão,
+      404 não encontrado, 409 conflito, 422 regra violada, 429 excesso de
+      requisições). 5xx é erro do servidor. Um teste que só confere "não deu
+      erro" deixa passar muito defeito: confira o código exato.
+  - titulo: Idempotência
+    texto: >-
+      GET, PUT e DELETE são idempotentes: repetir a mesma chamada deixa o
+      sistema no mesmo estado. POST não é, e duas chamadas podem criar dois
+      registros. Teste o que acontece quando o aplicativo repete uma
+      requisição por causa de rede lenta, porque isso acontece de verdade.
+exercicios:
+  - id: i9-l1-metodo
+    tipo: multipla-escolha
+    topico: http-rest
+    enunciado: Qual método é o certo para criar uma nova reserva de livro?
+    opcoes: ["GET", "POST", "DELETE", "HEAD"]
+    correta: 1
+    explicacao: POST cria um recurso novo. GET só lê.
+  - id: i9-l1-status
+    tipo: classifique
+    topico: http-rest
+    enunciado: Qual código de status combina com cada situação?
+    categorias: ["201", "400", "401", "404"]
+    itens:
+      - { texto: "Empréstimo criado com sucesso", categoria: "201" }
+      - { texto: "Corpo sem o campo obrigatório livroId", categoria: "400" }
+      - { texto: "Requisição sem token de acesso", categoria: "401" }
+      - { texto: "Livro 999999 não existe", categoria: "404" }
+    explicacao: Cada código conta uma história diferente. O teste deve exigir o código certo.
+  - id: i9-l1-401-403
+    tipo: multipla-escolha
+    topico: http-rest
+    enunciado: Uma leitora logada tenta cancelar o empréstimo de outra pessoa. Qual é a resposta esperada?
+    opcoes:
+      - "200, porque ela está logada"
+      - "401, porque ela não está autenticada"
+      - "403 (ou 404, para não revelar que o recurso existe), porque ela está autenticada mas não tem permissão"
+      - "500"
+    correta: 2
+    explicacao: 401 é "não sei quem você é". 403 é "sei quem você é, mas você não pode". Algumas APIs usam 404 para não revelar o recurso.
+  - id: i9-l1-idempotencia
+    tipo: verdadeiro-falso
+    topico: http-rest
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Chamar DELETE /api/reservas/7 duas vezes deve deixar o sistema no mesmo estado que chamar uma vez.
+    resposta: true
+    explicacao: DELETE é idempotente. A segunda chamada pode responder 404 ou 204, mas não deve apagar outra coisa.
+  - id: i9-l1-ache-bug
+    tipo: ache-o-bug
+    topico: http-rest
+    enunciado: Este teste de API passa mesmo quando a criação falha com erro de validação. Qual linha é fraca demais?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "it('cria um empréstimo', async () => {"
+      - "  const resposta = await fetch(`${API}/emprestimos`, {"
+      - "    method: 'POST', headers: { 'Content-Type': 'application/json' },"
+      - "    body: JSON.stringify({ livroId: 42 }),"
+      - "  });"
+      - "  expect(resposta.status).toBeLessThan(500);"
+      - "});"
+    linhaComBug: 5
+    explicacao: Um 400 também é menor que 500. O teste deveria exigir 201 e verificar o corpo.
+  - id: i9-l1-repeticao
+    tipo: multipla-escolha
+    topico: http-rest
+    enunciado: O aplicativo reenvia o POST de pagamento quando a rede demora. Que teste vale fazer?
+    opcoes:
+      - "Nenhum, isso é problema da rede"
+      - "Enviar o mesmo POST duas vezes (com a mesma chave de idempotência, se a API tiver) e verificar que só um pagamento foi criado"
+      - "Trocar POST por GET"
+      - "Testar só no Wi-Fi"
+    correta: 1
+    explicacao: POST não é idempotente por natureza. A API precisa de um mecanismo, e o teste precisa provar que ele funciona.
+  - id: i9-l1-ordene
+    tipo: ordene
+    topico: http-rest
+    enunciado: Ordene as verificações de um bom teste de criação.
+    itens:
+      - "Enviar a requisição com dados válidos"
+      - "Conferir o código de status exato (201)"
+      - "Conferir o corpo da resposta"
+      - "Buscar o recurso criado com GET e confirmar que ele foi salvo"
+    explicacao: Não basta a resposta dizer que criou. Confira que o recurso existe de verdade.
+  - id: i9-l1-julgue
+    tipo: julgue-a-ia
+    topico: http-rest
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA um resumo de HTTP para testes da API de uma biblioteca fictícia.
+    prompt: "Resuma o que preciso saber de HTTP para testar uma API REST."
+    saidaIA:
+      - texto: "GET serve para ler e não deve alterar dados."
+        temErro: false
+        porque: Correto.
+      - texto: "Os códigos 4xx indicam erro de quem chamou a API."
+        temErro: false
+        porque: Correto.
+      - texto: "Quando a API responde 200, o teste pode parar por aí, porque a operação certamente funcionou."
+        temErro: true
+        porque: Muitas APIs respondem 200 com erro no corpo, ou salvam dados errados. Confira corpo e efeito.
+      - texto: "POST é idempotente, então reenviar nunca duplica registros."
+        temErro: true
+        porque: POST não é idempotente. Reenviar pode duplicar.
+    explicacao: Teste o código, o corpo e o efeito no sistema.

@@ -1,0 +1,129 @@
+id: json-schema
+ilha: 9
+numero: 4
+titulo: "Validando respostas com JSON Schema"
+resumo: Em vez de conferir campo por campo, descreva a forma da resposta e valide tudo de uma vez.
+duracaoMin: 8
+teoria:
+  - titulo: O que é JSON Schema
+    texto: >-
+      JSON Schema é um formato para descrever a forma de um JSON: tipos,
+      campos obrigatórios (required), formatos, mínimos e máximos, enums e se
+      campos extras são permitidos (additionalProperties). A OpenAPI usa
+      esquemas desse tipo para descrever os corpos.
+    exemplo: >-
+      Um esquema de Emprestimo pode dizer: objeto com id (inteiro), livroId
+      (inteiro), devolverAte (texto no formato date) e status (um entre
+      ativo, devolvido, atrasado), todos obrigatórios.
+  - titulo: Validando no teste
+    texto: >-
+      Bibliotecas como a Ajv compilam o esquema e devolvem uma função de
+      validação. No teste, você valida o corpo e, se falhar, mostra os erros
+      da validação. Isso pega campo faltando, tipo trocado (preço como texto)
+      e valor fora da lista, em todas as respostas, sem escrever uma
+      asserção para cada campo.
+    exemplo: >-
+      const validar = new Ajv().compile(esquemaEmprestimo); const ok =
+      validar(corpo); expect(validar.errors).toBeNull(); expect(ok).toBe(true);
+  - titulo: Esquema não substitui regra
+    texto: >-
+      O esquema confere a forma, não o significado. Um total com tipo número
+      passa no esquema mesmo se a conta estiver errada. Combine a validação
+      de esquema com asserções das regras de negócio.
+exercicios:
+  - id: i9-l4-pega
+    tipo: classifique
+    topico: json-schema
+    enunciado: O JSON Schema sozinho pega este problema?
+    categorias: ["Esquema pega", "Precisa de asserção de regra"]
+    itens:
+      - { texto: "O campo devolverAte sumiu da resposta", categoria: "Esquema pega" }
+      - { texto: "O preço veio como texto em vez de número", categoria: "Esquema pega" }
+      - { texto: "A multa por atraso foi calculada com o valor errado", categoria: "Precisa de asserção de regra" }
+      - { texto: "O status veio como suspenso, que não está na lista permitida", categoria: "Esquema pega" }
+      - { texto: "O livro emprestado não é o que a leitora pediu", categoria: "Precisa de asserção de regra" }
+    explicacao: Forma é do esquema; significado é da regra.
+  - id: i9-l4-required
+    tipo: multipla-escolha
+    topico: json-schema
+    enunciado: Qual palavra do JSON Schema diz quais campos não podem faltar?
+    opcoes: ["properties", "required", "type", "description"]
+    correta: 1
+    explicacao: required lista os campos obrigatórios. Sem ela, um objeto vazio pode passar.
+  - id: i9-l4-additional
+    tipo: multipla-escolha
+    topico: json-schema
+    enunciado: A resposta de GET /leitoras/7 começou a trazer o campo senhaHash. Qual configuração do esquema faria o teste falhar?
+    opcoes:
+      - "additionalProperties: false"
+      - "type: string"
+      - "minimum: 0"
+      - "description: Leitora"
+    correta: 0
+    explicacao: Proibir campos extras pega vazamento de dados que nenhum teste procurava.
+  - id: i9-l4-tipos
+    tipo: verdadeiro-falso
+    topico: json-schema
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se o esquema diz que total é number, a resposta com total igual a "45.90" (texto) deve falhar na validação.
+    resposta: true
+    explicacao: Texto não é número. Esse tipo de troca quebra aplicativos que fazem contas com o valor.
+  - id: i9-l4-ache-bug
+    tipo: ache-o-bug
+    topico: json-schema
+    enunciado: 'Este esquema deveria garantir que todo empréstimo tem id e status válido. Qual linha o deixa fraco?'
+    formato: codigo
+    linguagem: json
+    linhas:
+      - '{'
+      - '  "type": "object",'
+      - '  "required": ["id"],'
+      - '  "properties": {'
+      - '    "id": { "type": "integer" },'
+      - '    "status": { "type": "string", "enum": ["ativo", "devolvido", "atrasado"] }'
+      - '  }'
+      - '}'
+    linhaComBug: 2
+    explicacao: status não está em required, então uma resposta sem status passa. Deveria ser required com id e status.
+  - id: i9-l4-onde
+    tipo: multipla-escolha
+    topico: json-schema
+    enunciado: De onde é melhor tirar os esquemas usados nos testes?
+    opcoes:
+      - "Escrever de cabeça, sem olhar a documentação"
+      - "Da descrição OpenAPI da API, para que teste e contrato não se separem"
+      - "Copiar a resposta atual da API e aceitar como está"
+      - "Não usar esquemas"
+    correta: 1
+    explicacao: Esquema copiado da resposta atual congela os defeitos atuais. O contrato é a referência.
+  - id: i9-l4-ordene
+    tipo: ordene
+    topico: json-schema
+    enunciado: Ordene o uso de JSON Schema num teste de API.
+    itens:
+      - "Pegar o esquema da OpenAPI"
+      - "Compilar o esquema com o validador"
+      - "Fazer a requisição"
+      - "Validar o corpo e mostrar os erros, se houver"
+      - "Fazer as asserções das regras de negócio"
+    explicacao: Primeiro a forma, depois o significado.
+  - id: i9-l4-julgue
+    tipo: julgue-a-ia
+    topico: json-schema
+    enunciado: Marque o que está ERRADO no esquema que a IA sugeriu.
+    contexto: Você pediu à IA um JSON Schema para a resposta de uma consulta numa clínica fictícia.
+    prompt: "Escreva um JSON Schema para a resposta de GET /consultas/:id."
+    saidaIA:
+      - texto: "O esquema marca id, data e status como obrigatórios."
+        temErro: false
+        porque: Campos essenciais exigidos.
+      - texto: "data usa format date-time."
+        temErro: false
+        porque: Formato adequado para data e hora.
+      - texto: "Todos os campos são do tipo any, para o teste nunca falhar por mudança na API."
+        temErro: true
+        porque: Um esquema que aceita tudo não valida nada.
+      - texto: "O esquema dispensa required, porque a API sempre manda todos os campos."
+        temErro: true
+        porque: O teste existe justamente para pegar quando ela deixar de mandar.
+    explicacao: Um esquema útil é exigente.

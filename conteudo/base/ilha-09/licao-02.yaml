@@ -1,0 +1,127 @@
+id: openapi
+ilha: 9
+numero: 2
+titulo: "OpenAPI: a especificação que vira teste"
+resumo: Um contrato legível por pessoas e por máquinas, de onde saem os casos de teste.
+duracaoMin: 9
+teoria:
+  - titulo: O que é OpenAPI
+    texto: >-
+      OpenAPI é um formato (YAML ou JSON) para descrever uma API REST:
+      caminhos, métodos, parâmetros, corpo de entrada, respostas possíveis e
+      os esquemas dos dados. Ferramentas geram documentação, clientes,
+      mocks e validadores a partir dele. Para quem testa, é um mapa: cada
+      resposta descrita é um cenário.
+    exemplo: >-
+      paths → /emprestimos → post → requestBody (livroId obrigatório,
+      inteiro) → responses → 201 (Emprestimo), 400 (Erro), 401, 409
+      (livro já emprestado).
+  - titulo: Derivar testes
+    texto: >-
+      Para cada operação, crie pelo menos um teste por resposta descrita.
+      Use as técnicas da Ilha 3 nos parâmetros: partições e limites de
+      tamanho, mínimos e máximos, enums e formatos. E teste também o que a
+      descrição não cobre: um campo a mais, um tipo errado, um corpo vazio.
+  - titulo: Especificação e realidade
+    texto: >-
+      A descrição e a API divergem com o tempo. Validar as respostas reais
+      contra o esquema da OpenAPI na pipeline pega essas divergências cedo.
+      Quando houver diferença, descubra qual dos dois está errado antes de
+      "corrigir" o teste.
+exercicios:
+  - id: i9-l2-o-que
+    tipo: multipla-escolha
+    topico: openapi
+    enunciado: O que uma descrição OpenAPI traz que ajuda quem testa?
+    opcoes:
+      - "Só a cor dos botões do aplicativo"
+      - "Caminhos, métodos, parâmetros, corpos e respostas possíveis com seus esquemas"
+      - "As senhas dos usuários de teste"
+      - "O código-fonte do servidor"
+    correta: 1
+    explicacao: É o contrato da API. Cada resposta descrita vira pelo menos um cenário.
+  - id: i9-l2-derivar
+    tipo: multipla-escolha
+    topico: openapi
+    enunciado: "A operação POST /reservas descreve as respostas 201, 400, 401 e 409. Quantos cenários, no mínimo, você deveria ter?"
+    opcoes: ["1", "2", "4", "Nenhum, a descrição basta"]
+    correta: 2
+    explicacao: Um por resposta descrita, como ponto de partida. Depois entram limites e casos não descritos.
+  - id: i9-l2-classifique
+    tipo: classifique
+    topico: openapi
+    enunciado: "O campo quantidadeDias é inteiro, mínimo 1, máximo 30. Classifique cada valor."
+    categorias: ["Deve aceitar", "Deve rejeitar"]
+    itens:
+      - { texto: "1 (o mínimo)", categoria: "Deve aceitar" }
+      - { texto: "30 (o máximo)", categoria: "Deve aceitar" }
+      - { texto: "31 (um acima do máximo)", categoria: "Deve rejeitar" }
+      - { texto: "\"15\" (texto)", categoria: "Deve rejeitar" }
+      - { texto: "0 (zero)", categoria: "Deve rejeitar" }
+    explicacao: Valor-limite e tipo, direto da descrição.
+  - id: i9-l2-divergencia
+    tipo: multipla-escolha
+    topico: openapi
+    enunciado: A descrição diz que GET /livros/42 devolve o campo autor, mas a API devolve autores (uma lista). O que fazer?
+    opcoes:
+      - "Mudar o teste para aceitar qualquer coisa"
+      - "Registrar a divergência e descobrir com o time qual está certo, porque clientes gerados a partir da descrição vão quebrar"
+      - "Apagar a descrição"
+      - "Ignorar, porque a API funciona"
+    correta: 1
+    explicacao: Divergência de contrato quebra quem consome a API. É um achado importante.
+  - id: i9-l2-extra
+    tipo: verdadeiro-falso
+    topico: openapi
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Testar só o que a descrição OpenAPI cobre é suficiente; campos a mais ou tipos errados não precisam de teste.
+    resposta: false
+    explicacao: Entradas fora do contrato são justamente onde aparecem falhas de validação e de segurança.
+  - id: i9-l2-ache-bug
+    tipo: ache-o-bug
+    topico: openapi
+    enunciado: Qual linha deste trecho de OpenAPI está inconsistente com a regra "o livroId é obrigatório"?
+    formato: codigo
+    linguagem: yaml
+    linhas:
+      - "requestBody:"
+      - "  content:"
+      - "    application/json:"
+      - "      schema:"
+      - "        type: object"
+      - "        required: []"
+      - "        properties:"
+      - "          livroId: { type: integer }"
+    linhaComBug: 5
+    explicacao: A lista required está vazia. Deveria ser required [livroId].
+  - id: i9-l2-ordene
+    tipo: ordene
+    topico: openapi
+    enunciado: Ordene o trabalho de derivar testes de uma OpenAPI.
+    itens:
+      - "Ler a operação e listar as respostas descritas"
+      - "Criar um cenário por resposta"
+      - "Aplicar partições e limites aos parâmetros"
+      - "Acrescentar entradas fora do contrato"
+      - "Validar as respostas reais contra os esquemas"
+    explicacao: Do contrato para os casos, e dos casos para a verificação automática.
+  - id: i9-l2-julgue
+    tipo: julgue-a-ia
+    topico: openapi
+    enunciado: Marque o que está ERRADO nos testes que a IA gerou a partir da OpenAPI.
+    contexto: Você deu à IA a descrição OpenAPI de uma API de clínica fictícia e pediu testes.
+    prompt: "Gere testes para POST /consultas a partir desta OpenAPI."
+    saidaIA:
+      - texto: "Teste de 201 com dados válidos, verificando o corpo contra o esquema Consulta."
+        temErro: false
+        porque: Cobre a resposta de sucesso.
+      - texto: "Teste de 400 sem o campo obrigatório data."
+        temErro: false
+        porque: Cobre a validação.
+      - texto: "Teste de 409 para horário já ocupado, usando o CPF real do paciente que aparece no exemplo da produção."
+        temErro: true
+        porque: Dado pessoal real em teste. Use dados fictícios.
+      - texto: "Teste de 401 removido, porque a descrição diz que a API exige token e então isso já está garantido."
+        temErro: true
+        porque: A descrição diz o que deveria acontecer. O teste prova que acontece.
+    explicacao: A IA é rápida para gerar a base; você garante cobertura e privacidade.
