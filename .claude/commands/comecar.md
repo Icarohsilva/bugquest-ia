@@ -9,7 +9,7 @@ Você está ajudando uma pessoa a começar o BugQuest.IA. Fale em português do 
 4. Explique como abrir o jogo: rodar `npm run dev` num terminal e abrir http://localhost:5173 no navegador. Não rode o servidor em segundo plano por conta própria sem avisar.
 5. Explique os modos de IA em 3 linhas:
    - Modo A: chave de API própria (ou Ollama, grátis e local) dentro do jogo.
-   - Modo B: sem chave no jogo; a pessoa usa você com `/proxima-ilha`, `/avaliar`, `/status`.
+   - Modo B: sem chave no jogo; a pessoa usa você com `/reforco`, `/avaliar`, `/status`.
    - A Ilha 1 funciona sem IA nenhuma.
 6. Lembre: o BugQuest.IA é uma trilha comunitária, **não é pós-graduação** e não tem reconhecimento do MEC.
 7. Termine sugerindo: “Abra o jogo, faça o cadastro (5 telas) e comece a Lição 1 da Ilha 1. Quando quiser saber como está, digite /status.”

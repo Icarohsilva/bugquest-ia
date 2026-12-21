@@ -21,7 +21,7 @@ Este repositório é o **BugQuest.IA**, um jogo local de aprendizado (estilo Duo
 - `conteudo/rubricas/padrao.yaml`: rubrica pública (35/25/25/15, nota mínima 6,0).
 - `conteudo/schemas/*.schema.json`: JSON Schemas (gerados de `app/src/schemas/index.ts`).
 - `curadoria/fontes-verificadas.yaml`: fontes externas verificadas.
-- `app/src/ia/prompts/*.md`: prompts versionados do Curador, Gerador, Avaliador e nota de prompt. **No Modo B, siga as mesmas instruções desses prompts.**
+- `app/src/ia/prompts/*.md`: prompts versionados do Curador, Reforço, Avaliador e nota de prompt. **No Modo B, siga as mesmas instruções desses prompts.**
 - `app-referencia/`: a Loja Bugada (`npm run loja`), loja fictícia com defeitos plantados. A especificação está em `app-referencia/ESPECIFICACAO.md`.
 - `meu-progresso/`: dados locais do aluno (espelho de `progresso.json`, ilhas geradas, entregas e resultados).
 
@@ -29,7 +29,7 @@ Este repositório é o **BugQuest.IA**, um jogo local de aprendizado (estilo Duo
 
 | Arquivo | Formato | Como validar |
 | --- | --- | --- |
-| `meu-progresso/ilhas/ilha-NN/conteudo.json` | `conteudo-ilha.schema.json` | `npm run validar-arquivo -- conteudo-ilha <arquivo>` |
+| `meu-progresso/ilhas/ilha-NN/reforco.json` | `reforco-ilha.schema.json` | `npm run validar-arquivo -- reforco <arquivo>` |
 | `meu-progresso/avaliacoes/ilha-NN-resultado.json` | `correcao-ia.schema.json` | `npm run validar-arquivo -- correcao <arquivo>` |
 
 Sempre valide e corrija até passar antes de dizer ao aluno que terminou.

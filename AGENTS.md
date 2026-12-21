@@ -19,7 +19,7 @@ Se o seu agente não lê `.claude/commands/`, abra o arquivo correspondente e si
 | Pedido do aluno | Arquivo com o passo a passo |
 | --- | --- |
 | Começar | `.claude/commands/comecar.md` |
-| Gerar a próxima ilha | `.claude/commands/proxima-ilha.md` |
+| Gerar lições de reforço | `.claude/commands/reforco.md` |
 | Corrigir avaliação | `.claude/commands/avaliar.md` |
 | Atualizar curadoria | `.claude/commands/atualizar-curadoria.md` |
 | Ver certificados | `.claude/commands/certificado.md` |

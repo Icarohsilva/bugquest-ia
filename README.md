@@ -66,7 +66,7 @@ As 18 ilhas já vêm prontas e funcionam sem IA. A IA é opcional: ela atualiza 
 
 1. Abra **Configurações** e escolha “Modo A”.
 2. Escolha o provedor:
-   - **Anthropic (Claude)**: crie a chave em https://console.anthropic.com/settings/keys, copie e cole no campo “Chave de API”. Cada uso (atualizar fontes ou corrigir uma avaliação) custa de alguns centavos a poucos dólares, conforme o modelo. O jogo mostra a estimativa **antes** de gerar e registra o gasto no Mentor.
+   - **Anthropic (Claude)**: crie a chave em https://console.anthropic.com/settings/keys, copie e cole no campo “Chave de API”. Cada uso (atualizar fontes, gerar lições de reforço ou corrigir uma avaliação) custa de alguns centavos a poucos dólares, conforme o modelo. O jogo mostra a estimativa **antes** de gerar e registra o gasto no Mentor.
    - **Ollama (grátis, no seu computador)**: siga o passo a passo abaixo.
    - **OpenAI ou Gemini**: cole a chave e o nome exato do modelo, que aparece no painel do provedor.
 3. A chave fica só no seu navegador e só é enviada para o provedor escolhido.
@@ -94,7 +94,7 @@ Sem chave dentro do jogo. Você conversa com o agente no terminal e ele cria os 
 | Comando | O que faz |
 | --- | --- |
 | `/comecar` | Confere a instalação e explica os primeiros passos |
-| `/proxima-ilha 2` | Gera uma versão própria da ilha em `meu-progresso/` (o jogo continua mostrando o conteúdo pronto da ilha) |
+| `/reforco 2` | Gera lições de reforço sobre seus tópicos fracos da ilha, ao lado do conteúdo oficial |
 | `/avaliar 1` | Corrige sua avaliação prática com a rubrica pública |
 | `/atualizar-curadoria 2` | Refaz a pesquisa de fontes, respeitando seu orçamento |
 | `/certificado` | Lista seus certificados e ajuda a postar no LinkedIn |
