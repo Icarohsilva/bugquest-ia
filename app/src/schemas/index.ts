@@ -196,28 +196,35 @@ export const CartaoTeoriaSchema = z.object({
   exemplo: z.string().optional(),
 });
 
-export const LicaoSchema = z
-  .object({
-    id: idSlug,
-    ilha: z.number().int().min(1).max(18),
-    numero: z.number().int().min(1).max(12),
-    titulo: z.string().min(3),
-    resumo: z.string().min(10),
-    duracaoMin: z.number().int().min(3).max(15),
-    teoria: z.array(CartaoTeoriaSchema).min(1).max(4),
-    exercicios: z.array(ExercicioSchema).min(8).max(12),
-  })
-  .superRefine((licao, ctx) => {
-    const ids = new Set<string>();
-    licao.exercicios.forEach((e, i) => {
-      if (ids.has(e.id)) ctx.addIssue({ code: 'custom', message: `Exercício repetido: ${e.id}`, path: ['exercicios', i, 'id'] });
-      ids.add(e.id);
-    });
-    const tipos = new Set(licao.exercicios.map((e) => e.tipo));
-    if (tipos.size < 3) {
-      ctx.addIssue({ code: 'custom', message: 'Cada lição precisa misturar pelo menos 3 tipos de exercício', path: ['exercicios'] });
-    }
+const LicaoBaseSchema = z.object({
+  id: idSlug,
+  ilha: z.number().int().min(1).max(18),
+  numero: z.number().int().min(1).max(12),
+  titulo: z.string().min(3),
+  resumo: z.string().min(10),
+  duracaoMin: z.number().int().min(3).max(15),
+  teoria: z.array(CartaoTeoriaSchema).min(1).max(4),
+  exercicios: z.array(ExercicioSchema).min(8).max(12),
+});
+
+const refinarLicao = (licao: { exercicios: { id: string; tipo: string }[] }, ctx: z.RefinementCtx) => {
+  const ids = new Set<string>();
+  licao.exercicios.forEach((e, i) => {
+    if (ids.has(e.id)) ctx.addIssue({ code: 'custom', message: `Exercício repetido: ${e.id}`, path: ['exercicios', i, 'id'] });
+    ids.add(e.id);
   });
+  const tipos = new Set(licao.exercicios.map((e) => e.tipo));
+  if (tipos.size < 3) {
+    ctx.addIssue({ code: 'custom', message: 'Cada lição precisa misturar pelo menos 3 tipos de exercício', path: ['exercicios'] });
+  }
+};
+
+export const LicaoSchema = LicaoBaseSchema.superRefine(refinarLicao);
+
+/** Lição de reforço: 8 a 10 exercícios. */
+export const LicaoReforcoSchema = LicaoBaseSchema.extend({
+  exercicios: z.array(ExercicioSchema).min(8).max(10),
+}).superRefine(refinarLicao);
 
 export const EnunciadoAvaliacaoSchema = z.object({
   ilha: z.number().int().min(1).max(18),
@@ -271,7 +278,7 @@ export const ReforcoIlhaSchema = z.object({
   geradoEm: dataHoraISO,
   modelo: z.string().optional(),
   topicos: z.array(idSlug).min(1).max(2),
-  licoes: z.array(LicaoSchema).min(1).max(2),
+  licoes: z.array(LicaoReforcoSchema).min(1).max(2),
 });
 
 export const ResultadoAvaliacaoSchema = z.object({

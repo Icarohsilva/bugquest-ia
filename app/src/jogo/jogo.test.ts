@@ -200,4 +200,38 @@ describe('reforço', () => {
     r2.licoes[0].ilha = 2;
     expect(checarReforco(r2, oficial, grade).length).toBeGreaterThan(0);
   });
+  it('rejeita lição com 11 exercícios (máximo 10)', () => {
+    const r = valido();
+    const ex = structuredClone(r.licoes[0].exercicios);
+    r.licoes[0].exercicios.push({ ...structuredClone(ex[0]), id: 'rf1-9' }, { ...structuredClone(ex[1]), id: 'rf1-10' }, { ...structuredClone(ex[2]), id: 'rf1-11' });
+    expect(r.licoes[0].exercicios.length).toBeGreaterThan(10);
+    expect(ReforcoIlhaSchema.safeParse(r).success).toBe(false);
+  });
+  it('exige 1 lição por tópico', () => {
+    const r = valido();
+    r.topicos = [topico, 'outro-topico'];
+    expect(checarReforco(r, oficial, grade).join('\n')).toContain('1 lição por tópico');
+  });
+  it('rejeita lição que mistura tópicos', () => {
+    const r = valido();
+    const outro = oficial.licoes.flatMap((l) => l.exercicios).find((e) => e.topico !== topico)!.topico;
+    r.licoes[0].exercicios[0].topico = outro;
+    expect(checarReforco(r, oficial, grade).join('\n')).toContain('mistura tópicos');
+  });
+  it('exige que todo tópico escolhido seja coberto', () => {
+    const r = valido();
+    r.topicos = ['outro-topico'];
+    expect(checarReforco(r, oficial, grade).join('\n')).toContain('não é coberto');
+  });
+  it('rejeita tópico fora dos obrigatórios da ilha', () => {
+    const r = valido();
+    r.topicos = ['topico-inexistente'];
+    expect(checarReforco(r, oficial, grade).join('\n')).toContain('não está nos tópicos obrigatórios');
+  });
+  it('rejeita id de exercício repetido dentro do reforço', () => {
+    const r = valido();
+    r.licoes.push({ ...structuredClone(r.licoes[0]), id: 'reforco-y' });
+    r.topicos = [topico, topico];
+    expect(checarReforco(r, oficial, grade).join('\n')).toContain('repete um id do próprio reforço');
+  });
 });

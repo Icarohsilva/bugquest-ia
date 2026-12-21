@@ -125,5 +125,8 @@ describe('validar-arquivo reforco', () => {
     const valido = { ilha: 1, geradoEm: '2026-12-21T10:00:00Z', topicos: [topico], licoes: [licao] };
     expect(validarArquivo('reforco', valido)).toEqual([]);
     expect(validarArquivo('reforco', {}).length).toBeGreaterThan(0);
+    const semPrefixo = structuredClone(valido);
+    semPrefixo.licoes[0].id = 'extra-x';
+    expect(validarArquivo('reforco', semPrefixo).join('\n')).toContain('reforco-');
   });
 });

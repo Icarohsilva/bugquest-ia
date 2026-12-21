@@ -94,7 +94,7 @@
           },
           "exercicios": {
             "minItems": 8,
-            "maxItems": 12,
+            "maxItems": 10,
             "type": "array",
             "items": {
               "anyOf": [
