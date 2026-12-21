@@ -29,6 +29,7 @@ Este repositório é o **BugQuest.IA**, um jogo local de aprendizado (estilo Duo
 
 | Arquivo | Formato | Como validar |
 | --- | --- | --- |
+| `meu-progresso/ilhas/ilha-NN/conteudo.json` | `conteudo-ilha.schema.json` | `npm run validar-arquivo -- conteudo-ilha <arquivo>` |
 | `meu-progresso/ilhas/ilha-NN/reforco.json` | `reforco-ilha.schema.json` | `npm run validar-arquivo -- reforco <arquivo>` |
 | `meu-progresso/avaliacoes/ilha-NN-resultado.json` | `correcao-ia.schema.json` | `npm run validar-arquivo -- correcao <arquivo>` |
 
