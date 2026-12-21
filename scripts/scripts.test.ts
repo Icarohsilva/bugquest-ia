@@ -127,6 +127,6 @@ describe('validar-arquivo reforco', () => {
     expect(validarArquivo('reforco', {}).length).toBeGreaterThan(0);
     const semPrefixo = structuredClone(valido);
     semPrefixo.licoes[0].id = 'extra-x';
-    expect(validarArquivo('reforco', semPrefixo).join('\n')).toContain('reforco-');
+    expect(validarArquivo('reforco', semPrefixo).join('\n')).toContain('começando com "reforco-"');
   });
 });

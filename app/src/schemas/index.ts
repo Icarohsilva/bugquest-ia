@@ -279,6 +279,9 @@ export const ReforcoIlhaSchema = z.object({
   modelo: z.string().optional(),
   topicos: z.array(idSlug).min(1).max(2),
   licoes: z.array(LicaoReforcoSchema).min(1).max(2),
+}).refine((r) => new Set(r.topicos).size === r.topicos.length, {
+  message: 'A lista de tópicos tem tópicos repetidos',
+  path: ['topicos'],
 });
 
 export const ResultadoAvaliacaoSchema = z.object({

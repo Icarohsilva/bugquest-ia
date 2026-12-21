@@ -231,7 +231,18 @@ describe('reforço', () => {
   it('rejeita id de exercício repetido dentro do reforço', () => {
     const r = valido();
     r.licoes.push({ ...structuredClone(r.licoes[0]), id: 'reforco-y' });
-    r.topicos = [topico, topico];
+    const outro = oficial.licoes.flatMap((l) => l.exercicios).find((e) => e.topico !== topico)!.topico;
+    r.topicos = [topico, outro];
+    r.licoes[1].exercicios.forEach((e) => (e.topico = outro));
+    r.licoes[1].exercicios[0].id = r.licoes[0].exercicios[0].id;
     expect(checarReforco(r, oficial, grade).join('\n')).toContain('repete um id do próprio reforço');
+  });
+  it('rejeita tópicos duplicados em topicos', () => {
+    const r = valido();
+    r.licoes.push({ ...structuredClone(r.licoes[0]), id: 'reforco-y' });
+    r.topicos = [topico, topico];
+    const res = ReforcoIlhaSchema.safeParse(r);
+    expect(res.success).toBe(false);
+    expect(JSON.stringify(res.error?.issues)).toContain('tópicos repetidos');
   });
 });
