@@ -1,0 +1,125 @@
+id: farms-nuvem
+ilha: 11
+numero: 5
+titulo: "Farms de dispositivos na nuvem"
+resumo: Muitos aparelhos reais sem comprar nenhum. Saiba quando vale a pena e o que cuidar.
+duracaoMin: 8
+teoria:
+  - titulo: O que são
+    texto: >-
+      Farms na nuvem são serviços que oferecem aparelhos reais (e emuladores)
+      para rodar testes automatizados ou manuais pela internet. Há serviços
+      comerciais e opções de provedores de nuvem, como AWS Device Farm e
+      Firebase Test Lab. Em geral, aceitam testes Appium, Espresso e XCUITest
+      e devolvem vídeos, logs e capturas de tela.
+  - titulo: Quando vale
+    texto: >-
+      Quando a matriz pede muitos aparelhos, quando o time não tem Mac para
+      iOS, ou quando manter aparelhos físicos (compras, atualizações,
+      carregadores) custa mais que alugar o tempo. O custo costuma ser por
+      minuto ou por plano: consulte o preço na página oficial, anote a data
+      e estime pelo tempo real da sua suíte.
+  - titulo: Cuidados
+    texto: >-
+      Os aparelhos são compartilhados com outros clientes: use contas e dados
+      de teste, nunca dados reais, e confira a política de limpeza do
+      aparelho entre sessões. Credenciais da farm ficam nos segredos da
+      pipeline. E os testes precisam ser estáveis: instabilidade na farm vira
+      custo dobrado.
+exercicios:
+  - id: i11-l5-quando
+    tipo: classifique
+    topico: farms-nuvem
+    enunciado: Farm na nuvem faz sentido ou não?
+    categorias: ["Faz sentido", "Provavelmente não"]
+    itens:
+      - { texto: "Matriz com 15 aparelhos e o time só tem 2", categoria: "Faz sentido" }
+      - { texto: "Time sem Mac que precisa testar o app iOS", categoria: "Faz sentido" }
+      - { texto: "Testes de unidade das regras de negócio", categoria: "Provavelmente não" }
+      - { texto: "Suíte instável que falha metade das vezes", categoria: "Provavelmente não" }
+    explicacao: Farm resolve falta de aparelhos, mas multiplica o custo de testes ruins.
+  - id: i11-l5-preco
+    tipo: multipla-escolha
+    topico: farms-nuvem
+    enunciado: Como incluir o custo de uma farm na proposta do seu time?
+    opcoes:
+      - "Usar um preço que um colega lembra de ter visto"
+      - "Consultar a página oficial de preços, anotar a data e estimar pelo tempo real da suíte"
+      - "Inventar um valor redondo"
+      - "Deixar o custo de fora"
+    correta: 1
+    explicacao: Preços mudam. Fonte oficial, com data, e uma estimativa baseada na sua suíte.
+  - id: i11-l5-dados
+    tipo: verdadeiro-falso
+    topico: farms-nuvem
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Como os aparelhos da farm são reais, é aceitável fazer login com contas reais de clientes para testar.
+    resposta: false
+    explicacao: Os aparelhos são compartilhados. Use contas e dados de teste.
+  - id: i11-l5-segredo
+    tipo: ache-o-bug
+    topico: farms-nuvem
+    enunciado: Qual linha deste workflow fictício expõe um segredo?
+    formato: codigo
+    linguagem: yaml
+    linhas:
+      - "- name: Rodar testes na farm"
+      - "  env:"
+      - "    FARM_USUARIO: equipe-qa"
+      - "    FARM_CHAVE: chave-real-colada-aqui"
+      - "  run: npx wdio run wdio.farm.conf.js"
+    linhaComBug: 3
+    explicacao: A chave está no arquivo. Use os secrets do repositório, por exemplo a variável vinda de secrets.FARM_CHAVE.
+  - id: i11-l5-artefatos
+    tipo: multipla-escolha
+    topico: farms-nuvem
+    enunciado: Um teste falhou na farm. O que costuma ajudar mais a investigar?
+    opcoes:
+      - "Rodar de novo até passar"
+      - "O vídeo, os logs e as capturas que a farm guarda da execução"
+      - "Apagar o teste"
+      - "Trocar de farm"
+    correta: 1
+    explicacao: Os artefatos mostram o que aconteceu no aparelho.
+  - id: i11-l5-instavel
+    tipo: multipla-escolha
+    topico: farms-nuvem
+    enunciado: Por que testes instáveis são ainda piores numa farm?
+    opcoes:
+      - "Porque a farm proíbe"
+      - "Porque cada nova tentativa consome minutos pagos e atrasa a fila"
+      - "Porque os aparelhos quebram"
+      - "Não são piores"
+    correta: 1
+    explicacao: Instabilidade vira custo e espera. Estabilize antes de escalar.
+  - id: i11-l5-ordene
+    tipo: ordene
+    topico: farms-nuvem
+    enunciado: Ordene a adoção de uma farm.
+    itens:
+      - "Estabilizar a suíte em emuladores"
+      - "Escolher os aparelhos da matriz que faltam"
+      - "Estimar o custo com preços oficiais e o tempo da suíte"
+      - "Configurar credenciais nos secrets e rodar um piloto"
+      - "Comparar resultados e custo com o plano"
+    explicacao: Estabilidade, escopo, custo, piloto e avaliação.
+  - id: i11-l5-julgue
+    tipo: julgue-a-ia
+    topico: farms-nuvem
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA uma comparação de farms para o app de uma biblioteca fictícia.
+    prompt: "Qual farm de dispositivos devo contratar e quanto custa?"
+    saidaIA:
+      - texto: "Compare os aparelhos disponíveis com a sua matriz antes de escolher."
+        temErro: false
+        porque: Boa prática.
+      - texto: "Confira se a farm aceita o framework que você já usa, como Appium."
+        temErro: false
+        porque: Boa prática.
+      - texto: "A farm X custa exatamente R$ 12,37 por minuto desde sempre."
+        temErro: true
+        porque: Preço preciso sem fonte nem data. Verifique na página oficial.
+      - texto: "Aparelhos da farm são exclusivos e nunca usados por outros, então qualquer dado pode ir lá."
+        temErro: true
+        porque: Em geral são compartilhados. Use só dados de teste.
+    explicacao: Fonte oficial para preços e cuidado com dados.

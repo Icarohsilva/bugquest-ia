@@ -1,0 +1,121 @@
+id: emuladores-dispositivos
+ilha: 11
+numero: 4
+titulo: "Emuladores e dispositivos reais"
+resumo: Cada um prova coisas diferentes. Use os dois, cada um na hora certa.
+duracaoMin: 8
+teoria:
+  - titulo: Emuladores e simuladores
+    texto: >-
+      O emulador Android (do Android Studio) imita o aparelho, inclusive o
+      sistema. O simulador do iOS (do Xcode, só no Mac) roda o app no próprio
+      Mac imitando o comportamento do iPhone. São gratuitos, rápidos de
+      criar, fáceis de automatizar na pipeline e permitem testar várias
+      versões e tamanhos de tela.
+  - titulo: O que só o aparelho real mostra
+    texto: >-
+      Desempenho real (processador fraco, memória pouca), bateria e
+      aquecimento, câmera, biometria, sensores, comportamento da rede móvel
+      de verdade, personalizações do fabricante e interrupções reais. O
+      simulador do iOS, em especial, não reproduz o hardware do iPhone.
+  - titulo: A combinação
+    texto: >-
+      Um caminho comum: emuladores na pipeline a cada mudança (rápido e
+      barato), dispositivos reais antes de cada versão nos fluxos críticos e
+      nos aparelhos mais usados, e testes exploratórios no aparelho real com
+      o público em mente.
+exercicios:
+  - id: i11-l4-onde
+    tipo: classifique
+    topico: emuladores-dispositivos
+    enunciado: Onde é melhor testar cada coisa?
+    categorias: ["Emulador ou simulador", "Dispositivo real"]
+    itens:
+      - { texto: "O layout em 6 tamanhos de tela a cada commit", categoria: "Emulador ou simulador" }
+      - { texto: "O consumo de bateria durante 1 hora de uso", categoria: "Dispositivo real" }
+      - { texto: "O login por impressão digital no sensor do aparelho", categoria: "Dispositivo real" }
+      - { texto: "Um fluxo funcional básico em 3 versões do Android", categoria: "Emulador ou simulador" }
+      - { texto: "A fluidez num celular de entrada com pouca memória", categoria: "Dispositivo real" }
+    explicacao: Emuladores para amplitude e velocidade; aparelho real para hardware e desempenho.
+  - id: i11-l4-ios
+    tipo: verdadeiro-falso
+    topico: emuladores-dispositivos
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se o app ficou fluido no simulador do iOS, ele certamente fica fluido em qualquer iPhone.
+    resposta: false
+    explicacao: O simulador usa o processador do Mac. O desempenho real só se mede no aparelho.
+  - id: i11-l4-pipeline
+    tipo: multipla-escolha
+    topico: emuladores-dispositivos
+    enunciado: O que rodar a cada commit na pipeline de um app fictício de agenda?
+    opcoes:
+      - "Todos os testes em 20 aparelhos reais"
+      - "Unidade, API e alguns fluxos de interface em emuladores"
+      - "Nada, só testes manuais antes da versão"
+      - "Só testes de bateria"
+    correta: 1
+    explicacao: Feedback rápido e barato a cada mudança; aparelhos reais em pontos mais espaçados.
+  - id: i11-l4-fabricante
+    tipo: multipla-escolha
+    topico: emuladores-dispositivos
+    enunciado: As notificações do app somem num fabricante específico de Android, mas funcionam no emulador. O que provavelmente explica?
+    opcoes:
+      - "O emulador está quebrado"
+      - "Personalizações do fabricante (como economia de bateria agressiva) que o emulador padrão não reproduz"
+      - "O app não tem notificações"
+      - "A internet do escritório"
+    correta: 1
+    explicacao: Fabricantes mudam o sistema. Por isso aparelhos reais dos fabricantes mais usados entram na matriz.
+  - id: i11-l4-ordene
+    tipo: ordene
+    topico: emuladores-dispositivos
+    enunciado: Ordene as etapas de teste de uma versão nova.
+    itens:
+      - "Testes automatizados em emuladores a cada commit"
+      - "Fluxos críticos em dispositivos reais antes da versão"
+      - "Exploração no aparelho real com o público em mente"
+      - "Liberação gradual e acompanhamento de travamentos"
+    explicacao: Do mais rápido e barato ao mais próximo do usuário.
+  - id: i11-l4-ache-bug
+    tipo: ache-o-bug
+    topico: emuladores-dispositivos
+    enunciado: Qual linha deste relatório de teste tira uma conclusão que o emulador não sustenta?
+    formato: texto
+    linhas:
+      - "Ambiente: emulador Android, versão recente, tela de 6,1 polegadas."
+      - "O fluxo de reserva passou nos 12 cenários."
+      - "O layout não quebrou em retrato nem em paisagem."
+      - "Conclusão: o app tem desempenho excelente nos celulares de entrada."
+    linhaComBug: 3
+    explicacao: Desempenho em aparelho de entrada só se mede no aparelho real.
+  - id: i11-l4-custo
+    tipo: multipla-escolha
+    topico: emuladores-dispositivos
+    enunciado: Qual é uma vantagem clara dos emuladores?
+    opcoes:
+      - "Medem a bateria real"
+      - "São gratuitos, fáceis de criar em várias versões e automatizáveis na pipeline"
+      - "Reproduzem todas as personalizações dos fabricantes"
+      - "Testam a câmera de verdade"
+    correta: 1
+    explicacao: Amplitude e velocidade a custo baixo.
+  - id: i11-l4-julgue
+    tipo: julgue-a-ia
+    topico: emuladores-dispositivos
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você perguntou à IA se pode dispensar aparelhos reais num app de clínica fictício.
+    prompt: "Posso testar meu app só em emuladores?"
+    saidaIA:
+      - texto: "Emuladores cobrem bem a lógica e o layout em várias versões."
+        temErro: false
+        porque: Correto.
+      - texto: "Recursos de hardware, como câmera e biometria, precisam de aparelho real."
+        temErro: false
+        porque: Correto.
+      - texto: "Sim, emuladores reproduzem 100% do comportamento de qualquer celular."
+        temErro: true
+        porque: Não reproduzem hardware, desempenho real nem personalizações dos fabricantes.
+      - texto: "O simulador do iOS roda em Windows sem problemas."
+        temErro: true
+        porque: O simulador vem com o Xcode e só roda no macOS.
+    explicacao: Emuladores são ótimos, mas não substituem o aparelho real em tudo.

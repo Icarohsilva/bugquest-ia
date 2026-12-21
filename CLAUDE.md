@@ -2,7 +2,7 @@
 
 Este repositório é o **BugQuest.IA**, um jogo local de aprendizado (estilo Duolingo) para uma trilha de 12 meses em **Testes de Software com IA**, todo em português do Brasil. Você é usado(a) aqui de dois jeitos:
 
-1. **Modo B do aluno**: o aluno roda comandos como `/proxima-ilha 11` e você gera arquivos em `meu-progresso/`, que o jogo lê.
+1. **Modo B do aluno**: o aluno roda comandos como `/proxima-ilha 12` e você gera arquivos em `meu-progresso/`, que o jogo lê.
 2. **Contribuição**: alguém está mudando o código ou o conteúdo do jogo.
 
 ## Regras inegociáveis

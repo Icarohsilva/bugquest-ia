@@ -1,0 +1,123 @@
+id: appium
+ilha: 11
+numero: 2
+titulo: "Appium: como funciona"
+resumo: Um servidor, drivers por plataforma e o protocolo WebDriver ligando seu teste ao celular.
+duracaoMin: 9
+teoria:
+  - titulo: Arquitetura
+    texto: >-
+      Appium é uma ferramenta de código aberto para automatizar aplicativos
+      mobile (e outros). Seu teste, escrito com um cliente (WebdriverIO, Java,
+      Python e outros), fala com o servidor Appium pelo protocolo WebDriver.
+      O servidor usa um driver para cada plataforma: UiAutomator2 para
+      Android e XCUITest para iOS.
+  - titulo: Instalação e drivers
+    texto: >-
+      O servidor é instalado com npm (npm install -g appium) e os drivers
+      separadamente (appium driver install uiautomator2). Para Android você
+      precisa do Android SDK e de um emulador ou aparelho com depuração USB.
+      Para iOS, o driver XCUITest exige um Mac com Xcode.
+  - titulo: Capabilities
+    texto: >-
+      Ao abrir uma sessão, o teste envia capabilities dizendo o que quer:
+      platformName (Android ou iOS) e opções com o prefixo appium, como
+      appium:automationName (UiAutomator2), appium:deviceName e appium:app
+      (o caminho do aplicativo) ou browserName para testar o navegador do
+      celular.
+    exemplo: >-
+      platformName Android, appium:automationName UiAutomator2,
+      appium:deviceName emulator-5554, appium:app ./app-biblioteca.apk
+exercicios:
+  - id: i11-l2-driver
+    tipo: classifique
+    topico: appium
+    enunciado: Qual driver do Appium usar?
+    categorias: ["UiAutomator2", "XCUITest"]
+    itens:
+      - { texto: "App Android num emulador", categoria: "UiAutomator2" }
+      - { texto: "App iOS num simulador do Xcode", categoria: "XCUITest" }
+      - { texto: "Chrome num celular Android real", categoria: "UiAutomator2" }
+      - { texto: "Safari num iPhone conectado ao Mac", categoria: "XCUITest" }
+    explicacao: Um driver por plataforma.
+  - id: i11-l2-arquitetura
+    tipo: ordene
+    topico: appium
+    enunciado: Ordene o caminho de um comando de clique.
+    itens:
+      - "O teste chama o clique no cliente (ex.: WebdriverIO)"
+      - "O cliente envia o comando ao servidor Appium (WebDriver)"
+      - "O servidor repassa ao driver da plataforma"
+      - "O driver executa o clique no aparelho"
+    explicacao: Teste, cliente, servidor, driver, aparelho.
+  - id: i11-l2-ios
+    tipo: verdadeiro-falso
+    topico: appium
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Para automatizar um app iOS com o driver XCUITest, é preciso um Mac com Xcode.
+    resposta: true
+    explicacao: As ferramentas de automação do iOS só rodam no macOS. Sem Mac, use uma farm na nuvem.
+  - id: i11-l2-caps
+    tipo: multipla-escolha
+    topico: appium
+    enunciado: Qual capability diz ao Appium qual driver usar?
+    opcoes: ["appium:app", "appium:automationName", "appium:deviceName", "browserName"]
+    correta: 1
+    explicacao: automationName escolhe o driver (UiAutomator2, XCUITest).
+  - id: i11-l2-instalar
+    tipo: multipla-escolha
+    topico: appium
+    enunciado: Você instalou o Appium, mas a sessão Android falha dizendo que não há driver. O que falta?
+    opcoes:
+      - "Reinstalar o Node"
+      - "Instalar o driver, por exemplo com appium driver install uiautomator2"
+      - "Comprar uma licença"
+      - "Usar o Safari"
+    correta: 1
+    explicacao: O servidor vem sem drivers; cada um é instalado à parte.
+  - id: i11-l2-ache-bug
+    tipo: ache-o-bug
+    topico: appium
+    enunciado: Estas capabilities deveriam abrir um app Android num emulador. Qual linha está errada?
+    formato: codigo
+    linguagem: json
+    linhas:
+      - '{'
+      - '  "platformName": "Android",'
+      - '  "appium:automationName": "XCUITest",'
+      - '  "appium:deviceName": "emulator-5554",'
+      - '  "appium:app": "./app-biblioteca.apk"'
+      - '}'
+    linhaComBug: 2
+    explicacao: XCUITest é o driver do iOS. Para Android, use UiAutomator2.
+  - id: i11-l2-web
+    tipo: multipla-escolha
+    topico: appium
+    enunciado: Como usar o Appium para testar um site no Chrome de um celular Android, em vez de um app instalado?
+    opcoes:
+      - "Não é possível"
+      - "Usar a capability browserName com Chrome em vez de appium:app"
+      - "Converter o site em APK"
+      - "Usar o driver XCUITest"
+    correta: 1
+    explicacao: Com browserName, a sessão abre o navegador do aparelho.
+  - id: i11-l2-julgue
+    tipo: julgue-a-ia
+    topico: appium
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA um guia para começar com Appium.
+    prompt: "Como começo a automatizar meu app Android com Appium?"
+    saidaIA:
+      - texto: "Instale o Appium com npm e depois o driver UiAutomator2."
+        temErro: false
+        porque: Correto.
+      - texto: "Crie um emulador com o Android SDK ou conecte um aparelho com depuração USB."
+        temErro: false
+        porque: Correto.
+      - texto: "O Appium só funciona com testes escritos em Java."
+        temErro: true
+        porque: Há clientes em várias linguagens, como JavaScript (WebdriverIO) e Python.
+      - texto: "Coloque a chave da conta da loja de aplicativos nas capabilities para o Appium instalar o app."
+        temErro: true
+        porque: Não é necessário e expõe segredo. O app vem de um arquivo de build.
+    explicacao: Appium é aberto, multilinguagem e não precisa de segredos de publicação.

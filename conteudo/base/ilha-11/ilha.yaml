@@ -1,0 +1,49 @@
+# Ilha 11, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 11
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 11
+  titulo: "A Loja Bugada no celular"
+  contexto: >-
+    Metade dos clientes da Loja Bugada compra pelo celular, e o time vai
+    lançar um aplicativo. Antes disso, você precisa testar a loja no
+    navegador do celular e montar a estratégia de testes mobile. O público
+    principal é {{publico}}, e o cenário que mais preocupa é {{cenario}}.
+  requisitos:
+    - "Monte uma matriz de dispositivos para {{publico}}: liste as fontes de dados que você usaria para decidir (analytics da loja, pesquisas públicas com data) e escolha 3 combinações prioritárias de sistema, versão e tamanho de tela, justificando. Não invente números: se não tiver o dado, diga que é uma hipótese."
+    - "No repositório das Ilhas 6 a 10, crie testes Playwright com emulação de pelo menos 2 aparelhos (um Android e um iPhone, com devices do Playwright) para o fluxo de busca até o carrinho."
+    - "Teste {{cenario}} com o que o Playwright oferece (por exemplo, context.setOffline, viewport em paisagem, mock de rede lenta) e descreva o que o cliente vê."
+    - "Escreva uma comparação entre emulador, dispositivo real e farm na nuvem para o aplicativo futuro: o que cada um pega, o que não pega, e qual você usaria em cada etapa da pipeline. Para preços de farms, consulte a página oficial e anote a data, ou deixe sem preço."
+    - "Bônus: rode um fluxo com Appium (driver UiAutomator2) no Chrome de um emulador Android e registre os passos de instalação."
+  restricoes:
+    - "Defeitos encontrados devem ficar como falha esperada com a regra violada, como nas ilhas anteriores."
+    - "Não use contas pagas nem cadastre cartão para fazer a entrega. Nada de dado pessoal real."
+  entregaveis:
+    - "Um arquivo entrega-ilha-11.md com a matriz de dispositivos e suas fontes, os testes, o resultado do cenário pedido, a comparação entre emulador, dispositivo real e farm, e os defeitos encontrados."
+    - "Link do PR com a pipeline rodando os testes com emulação de celular."
+  criteriosAceite:
+    - "A matriz é justificada com dados ou hipóteses declaradas, não com gosto pessoal."
+    - "Os testes rodam nos 2 aparelhos emulados e passam de forma estável."
+    - "O cenário pedido foi testado e o comportamento visível está descrito com evidência."
+    - "A comparação reconhece o que a emulação no navegador NÃO prova sobre um aparelho real."
+  variaveis:
+    publico:
+      - "estudantes com celulares Android de entrada"
+      - "profissionais com iPhones recentes"
+      - "pessoas acima de 60 anos com fonte grande no celular"
+      - "clientes do interior com internet móvel instável"
+    cenario:
+      - "a internet caindo no meio da finalização da compra"
+      - "a tela girando de retrato para paisagem com o carrinho aberto"
+      - "uma tela pequena (320 px de largura) no cadastro"
+      - "uma rede muito lenta ao carregar os produtos"
+  perguntasDecisao:
+    - "Qual combinação da matriz você cortaria primeiro se o orçamento de testes caísse pela metade?"
+    - "O que a emulação no navegador não conseguiu provar e como você provaria?"
+    - "Em que etapa da pipeline você colocaria dispositivos reais, e por quê?"
+  rubrica: padrao

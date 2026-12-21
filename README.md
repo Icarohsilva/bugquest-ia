@@ -47,7 +47,7 @@ Abra **http://localhost:5173** no navegador. Em menos de 2 minutos você está n
 
 ## Como funciona
 
-- **18 ilhas em 4 temporadas**, uma ou duas por mês. As Ilhas 1 (Fundamentos de teste e qualidade), 2 (Fundamentos de IA generativa para QA), 3 (Requisitos e design de testes), 4 (Execução e testes exploratórios), 5 (Reporte e gestão de defeitos), 6 (Automação e CI), 7 (Testes de unidade, integração e componentes), 8 (Automação Web), 9 (Automação de API REST) e 10 (Testes de banco de dados) já vêm prontas: 63 lições e 506 exercícios.
+- **18 ilhas em 4 temporadas**, uma ou duas por mês. As Ilhas 1 (Fundamentos de teste e qualidade), 2 (Fundamentos de IA generativa para QA), 3 (Requisitos e design de testes), 4 (Execução e testes exploratórios), 5 (Reporte e gestão de defeitos), 6 (Automação e CI), 7 (Testes de unidade, integração e componentes), 8 (Automação Web), 9 (Automação de API REST), 10 (Testes de banco de dados) e 11 (Testes mobile) já vêm prontas: 69 lições e 554 exercícios.
 - **8 tipos de exercício**: múltipla escolha, verdadeiro ou falso, ache o bug, complete o Gherkin, ordene, classifique, julgue a IA e melhore o prompt. Os mini-desafios práticos ficam na Loja Bugada (o mini-desafio de código dentro do jogo está no [ROADMAP](ROADMAP.md)).
 - **Gamificação**: XP, 5 vidas por dia, ofensiva com congelamento, conquistas, liga semanal (você contra você da semana passada) e níveis de Estagiário(a) de QA até Arquiteto(a) de Qualidade com IA.
 - **Revisão espaçada**: o que você erra volta no momento certo.
@@ -60,7 +60,7 @@ Seus dados ficam **só no seu computador** (navegador + pasta `meu-progresso/`).
 
 ## Escolha como usar a IA
 
-As Ilhas 1 a 10 funcionam sem IA. A partir da Ilha 11, o conteúdo é gerado na hora com pesquisa atualizada. Você escolhe:
+As Ilhas 1 a 11 funcionam sem IA. A partir da Ilha 12, o conteúdo é gerado na hora com pesquisa atualizada. Você escolhe:
 
 ### Modo A: dentro do jogo
 
@@ -94,7 +94,7 @@ Sem chave dentro do jogo. Você conversa com o agente no terminal e ele cria os 
 | Comando | O que faz |
 | --- | --- |
 | `/comecar` | Confere a instalação e explica os primeiros passos |
-| `/proxima-ilha 11` | Pesquisa fontes e gera lições, exercícios e avaliação da ilha |
+| `/proxima-ilha 12` | Pesquisa fontes e gera lições, exercícios e avaliação da ilha |
 | `/avaliar 1` | Corrige sua avaliação prática com a rubrica pública |
 | `/atualizar-curadoria 2` | Refaz a pesquisa de fontes, respeitando seu orçamento |
 | `/certificado` | Lista seus certificados e ajuda a postar no LinkedIn |
@@ -163,7 +163,7 @@ Ranking e verificação de certificados: https://icarohsilva.github.io/bugquest-
 ```
 app/              o jogo (Vite + React + TypeScript + Tailwind + Zustand + Zod)
 app-referencia/   a Loja Bugada (Node, sem dependências além do SDK opcional)
-conteudo/         grade das 18 ilhas, Ilhas 1 a 10, rubricas e JSON Schemas
+conteudo/         grade das 18 ilhas, Ilhas 1 a 11, rubricas e JSON Schemas
 curadoria/        fontes externas verificadas
 alunos/           progresso público de quem participa do Modo comunidade
 comunidade/       pesquisas de fontes compartilhadas

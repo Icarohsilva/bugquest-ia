@@ -1,0 +1,124 @@
+id: cenarios-mobile
+ilha: 11
+numero: 6
+titulo: "Cenários típicos de mobile"
+resumo: Rede que cai, ligação que interrompe, tela que gira, permissão negada. O celular vive no mundo real.
+duracaoMin: 9
+teoria:
+  - titulo: Rede e interrupções
+    texto: >-
+      Teste o app sem internet, com rede lenta, trocando de Wi-Fi para dados
+      no meio de uma operação, e voltando. Teste interrupções: ligação,
+      notificação, ir para outro app e voltar, bloquear a tela. O app deve
+      manter o estado ou se recuperar sem perder o que a pessoa fez.
+  - titulo: Tela, entrada e acessibilidade
+    texto: >-
+      Gire de retrato para paisagem, teste telas pequenas e grandes, o
+      teclado cobrindo o campo, fonte do sistema no tamanho máximo, modo
+      escuro e leitor de tela (TalkBack, VoiceOver). Muitas pessoas usam o
+      celular com fonte grande, e o layout precisa aguentar.
+  - titulo: Permissões, ciclo de vida e atualização
+    texto: >-
+      Negue, permita só uma vez e revogue permissões (câmera, localização,
+      notificações) nas configurações. Teste o app sendo encerrado pelo
+      sistema por falta de memória, a bateria fraca com economia ligada, os
+      links que abrem o app (deep links) e a atualização de uma versão para
+      outra mantendo os dados da pessoa.
+    exemplo: >-
+      Num app de biblioteca fictícia, a leitora nega a câmera ao escanear o
+      código do livro. O esperado é uma mensagem explicando por que a câmera
+      é útil e uma forma de digitar o código à mão, não uma tela travada.
+exercicios:
+  - id: i11-l6-categoria
+    tipo: classifique
+    topico: cenarios-mobile
+    enunciado: A que grupo pertence cada cenário?
+    categorias: ["Rede", "Interrupção", "Permissão", "Tela e acessibilidade"]
+    itens:
+      - { texto: "Wi-Fi cai no meio do pagamento", categoria: "Rede" }
+      - { texto: "Chega uma ligação durante o cadastro", categoria: "Interrupção" }
+      - { texto: "A pessoa nega o acesso à câmera", categoria: "Permissão" }
+      - { texto: "Fonte do sistema no tamanho máximo", categoria: "Tela e acessibilidade" }
+    explicacao: Cada grupo pega um tipo diferente de defeito.
+  - id: i11-l6-permissao
+    tipo: multipla-escolha
+    topico: cenarios-mobile
+    enunciado: A pessoa negou a localização num app fictício de clínicas próximas. O que esperar?
+    opcoes:
+      - "O app fecha"
+      - "O app continua funcionando, permite buscar por cidade ou CEP e explica como ativar a localização se quiser"
+      - "O app pede a permissão em looping"
+      - "Tela em branco"
+    correta: 1
+    explicacao: Negar permissão é um caminho legítimo e precisa de alternativa.
+  - id: i11-l6-estado
+    tipo: verdadeiro-falso
+    topico: cenarios-mobile
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se a pessoa sai do app no meio de um formulário e volta minutos depois, o ideal é que o que ela digitou não se perca.
+    resposta: true
+    explicacao: O sistema pode pausar ou encerrar o app em segundo plano. Teste a volta.
+  - id: i11-l6-offline
+    tipo: multipla-escolha
+    topico: cenarios-mobile
+    enunciado: A internet cai depois que a pessoa toca em Pagar. Qual é o teste mais importante?
+    opcoes:
+      - "Ver se o ícone de Wi-Fi some"
+      - "Verificar que ela não é cobrada duas vezes ao tentar de novo e que o app mostra o estado real do pedido"
+      - "Ver se o app tem modo escuro"
+      - "Nenhum, sem internet nada acontece"
+    correta: 1
+    explicacao: A requisição pode ter chegado ao servidor. O app precisa conferir antes de repetir.
+  - id: i11-l6-ache-bug
+    tipo: ache-o-bug
+    topico: cenarios-mobile
+    enunciado: Qual resultado deste roteiro de testes de um app fictício de agenda é um defeito?
+    formato: texto
+    linhas:
+      - "Girar a tela com o formulário preenchido: os dados continuam lá."
+      - "Negar notificações: o app funciona e mostra os lembretes dentro dele."
+      - "Fonte do sistema no máximo: o botão Confirmar fica fora da tela e não há rolagem."
+      - "Voltar do segundo plano depois de 10 minutos: o app retoma na mesma tela."
+    linhaComBug: 2
+    explicacao: Com fonte grande, a pessoa não consegue confirmar. É um defeito de acessibilidade e de layout.
+  - id: i11-l6-playwright
+    tipo: multipla-escolha
+    topico: cenarios-mobile
+    enunciado: Testando um site no navegador do celular com Playwright, como simular a perda de internet?
+    opcoes:
+      - "Desligar o roteador do escritório"
+      - "context.setOffline(true) no meio do fluxo e depois setOffline(false)"
+      - "page.waitForTimeout(10000)"
+      - "Não é possível"
+    correta: 1
+    explicacao: O contexto do navegador pode ficar offline e voltar, dentro do teste.
+  - id: i11-l6-ordene
+    tipo: ordene
+    topico: cenarios-mobile
+    enunciado: Ordene o teste de interrupção durante um cadastro.
+    itens:
+      - "Preencher parte do formulário"
+      - "Mandar o app para segundo plano (ou simular uma ligação)"
+      - "Voltar ao app"
+      - "Verificar que os dados continuam e que dá para concluir o cadastro"
+    explicacao: Interromper no meio e conferir a recuperação.
+  - id: i11-l6-julgue
+    tipo: julgue-a-ia
+    topico: cenarios-mobile
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: Você pediu à IA uma lista de cenários mobile para um app fictício de biblioteca.
+    prompt: "Que cenários específicos de mobile devo testar?"
+    saidaIA:
+      - texto: "Rede caindo e voltando no meio de uma reserva."
+        temErro: false
+        porque: Cenário clássico.
+      - texto: "Leitor de tela (TalkBack e VoiceOver) nos fluxos principais."
+        temErro: false
+        porque: Acessibilidade importa.
+      - texto: "Não precisa testar permissão negada, porque todo mundo aceita."
+        temErro: true
+        porque: Muita gente nega, e o app precisa seguir funcionando.
+      - texto: "Atualização do app não precisa de teste, porque a loja de aplicativos cuida disso."
+        temErro: true
+        porque: A loja só instala. Migrar dados locais entre versões é responsabilidade do app.
+    explicacao: O mundo real do celular inclui recusas, quedas e atualizações.

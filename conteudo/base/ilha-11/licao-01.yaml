@@ -1,0 +1,128 @@
+id: estrategia-mobile
+ilha: 11
+numero: 1
+titulo: "Estratégia e matriz de dispositivos"
+resumo: Não dá para testar em todos os celulares. Escolha com dados quais importam.
+duracaoMin: 9
+teoria:
+  - titulo: Tipos de aplicativo
+    texto: >-
+      Aplicativo nativo é feito para Android ou iOS com as ferramentas de
+      cada plataforma. Híbrido ou multiplataforma usa uma base de código para
+      os dois (React Native, Flutter, ou uma página web dentro do app). Web
+      mobile é o site no navegador do celular. O tipo muda o que testar e
+      com quais ferramentas.
+  - titulo: A matriz de dispositivos
+    texto: >-
+      A matriz lista as combinações de sistema, versão, fabricante, tamanho
+      de tela e navegador em que você vai testar. Ela nasce de dados: o
+      analytics do seu produto (quem usa de verdade) e, para um produto novo,
+      pesquisas públicas com data. Priorize pela fatia de usuários e pelo
+      risco (por exemplo, versões antigas com mais problemas), e revise a
+      matriz de tempos em tempos.
+    exemplo: >-
+      Um app de biblioteca fictícia vê no analytics que a maioria usa Android
+      com telas pequenas e versões do sistema de alguns anos atrás. A matriz
+      prioriza essas combinações, e não o celular mais novo do time.
+  - titulo: Camadas
+    texto: >-
+      A pirâmide vale no mobile: muita lógica testada em unidade, a
+      integração com a API testada sem o aparelho, e poucos testes de
+      interface nos fluxos críticos, rodando na matriz. Testes de interface
+      em celular são ainda mais lentos e caros que no navegador.
+exercicios:
+  - id: i11-l1-tipo
+    tipo: classifique
+    topico: estrategia-mobile
+    enunciado: Que tipo de aplicativo é cada um?
+    categorias: ["Nativo", "Multiplataforma ou híbrido", "Web mobile"]
+    itens:
+      - { texto: "App feito em Kotlin só para Android", categoria: "Nativo" }
+      - { texto: "App em Flutter publicado nas duas lojas", categoria: "Multiplataforma ou híbrido" }
+      - { texto: "Site da loja aberto no Chrome do celular", categoria: "Web mobile" }
+      - { texto: "App em Swift só para iPhone", categoria: "Nativo" }
+    explicacao: O tipo define ferramentas e riscos.
+  - id: i11-l1-matriz
+    tipo: multipla-escolha
+    topico: estrategia-mobile
+    enunciado: Qual é a melhor base para montar a matriz de dispositivos?
+    opcoes:
+      - "Os celulares que o time tem na mesa"
+      - "Os dados de uso do produto (analytics) e, se o produto for novo, pesquisas públicas com data"
+      - "Só o celular mais caro do mercado"
+      - "Um sorteio"
+    correta: 1
+    explicacao: A matriz reflete quem usa, não quem testa.
+  - id: i11-l1-prioridade
+    tipo: multipla-escolha
+    topico: estrategia-mobile
+    enunciado: O analytics mostra que 4% dos usuários estão numa versão antiga do Android, mas ela concentra muitas reclamações de travamento. Ela entra na matriz?
+    opcoes:
+      - "Não, 4% é pouco"
+      - "Sim, porque risco também pesa, não só a fatia de usuários"
+      - "Só se o time tiver esse celular"
+      - "Não, versões antigas nunca entram"
+    correta: 1
+    explicacao: Fatia de uso e risco juntos definem a prioridade.
+  - id: i11-l1-revisar
+    tipo: verdadeiro-falso
+    topico: estrategia-mobile
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Uma vez montada, a matriz de dispositivos não precisa mais mudar.
+    resposta: false
+    explicacao: Usuários trocam de celular e sistemas são atualizados. Revise a matriz periodicamente.
+  - id: i11-l1-piramide
+    tipo: multipla-escolha
+    topico: estrategia-mobile
+    enunciado: Onde testar o cálculo da multa por atraso de um app de biblioteca?
+    opcoes:
+      - "Em testes de interface, em todos os celulares da matriz"
+      - "Em testes de unidade, uma vez, e na interface só um fluxo que mostra a multa"
+      - "Só manualmente"
+      - "Em lugar nenhum"
+    correta: 1
+    explicacao: Regras em unidade; a matriz fica para o que depende do aparelho.
+  - id: i11-l1-ordene
+    tipo: ordene
+    topico: estrategia-mobile
+    enunciado: Ordene a montagem de uma matriz.
+    itens:
+      - "Coletar dados de uso (ou pesquisas públicas com data)"
+      - "Agrupar por sistema, versão, fabricante e tamanho de tela"
+      - "Priorizar por fatia de usuários e risco"
+      - "Definir onde cada combinação roda (emulador, real ou farm)"
+      - "Agendar a revisão da matriz"
+    explicacao: Dados, agrupamento, prioridade, execução e revisão.
+  - id: i11-l1-ache-bug
+    tipo: ache-o-bug
+    topico: estrategia-mobile
+    enunciado: Qual linha deste plano de testes de um app fictício de agenda contradiz uma boa estratégia?
+    formato: texto
+    linhas:
+      - "Público: 70% Android, 30% iOS, segundo o analytics dos últimos 6 meses."
+      - "Matriz: 3 Android (versões e tamanhos mais usados) e 2 iPhones."
+      - "Regras de agendamento: testes de unidade."
+      - "Todos os 400 casos de teste rodam na interface em cada um dos 5 aparelhos, a cada commit."
+      - "Revisão da matriz: a cada trimestre."
+    linhaComBug: 3
+    explicacao: Rodar tudo na interface em todos os aparelhos a cada commit é lento e caro. Fluxos críticos na matriz; o resto em camadas mais baixas.
+  - id: i11-l1-julgue
+    tipo: julgue-a-ia
+    topico: estrategia-mobile
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA uma matriz de dispositivos para um app novo de clínica fictícia.
+    prompt: "Monte uma matriz de dispositivos para o meu app."
+    saidaIA:
+      - texto: "Comece pelos dados de uso, se houver, e por pesquisas públicas com data."
+        temErro: false
+        porque: Boa base.
+      - texto: "Inclua telas pequenas e configuração de fonte grande, pensando em pacientes idosos."
+        temErro: false
+        porque: Considera o público e acessibilidade.
+      - texto: "Segundo dados de 2026, exatamente 63,47% dos brasileiros usam o modelo X."
+        temErro: true
+        porque: Número preciso sem fonte. Pode ser inventado; verifique antes de usar.
+      - texto: "Teste só no iPhone mais novo; se funcionar lá, funciona em todos."
+        temErro: true
+        porque: Aparelhos e versões diferentes têm comportamentos diferentes.
+    explicacao: Desconfie de números sem fonte e de atalhos que ignoram a diversidade de aparelhos.

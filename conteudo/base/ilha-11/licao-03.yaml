@@ -1,0 +1,125 @@
+id: appium-localizadores
+ilha: 11
+numero: 3
+titulo: "Appium: localizadores e testes estáveis"
+resumo: Encontrar elementos no app sem depender da posição, e esperar sem dormir.
+duracaoMin: 9
+teoria:
+  - titulo: Estratégias de localização
+    texto: >-
+      A preferida é o accessibility id (o rótulo de acessibilidade: content
+      description no Android, accessibility identifier no iOS). Depois vem o
+      id do recurso (resource-id no Android). XPath funciona em tudo, mas é
+      lento e quebra fácil quando a tela muda. Como na web, um elemento sem
+      rótulo de acessibilidade também é um problema para quem usa leitor de
+      tela.
+    exemplo: >-
+      No WebdriverIO, $('~botao-emprestar') busca pelo accessibility id. O
+      mesmo rótulo é lido pelo TalkBack e pelo VoiceOver.
+  - titulo: Esperas
+    texto: >-
+      Apps mobile têm animações, carregamentos e transições. Espere por uma
+      condição (o elemento aparecer, ficar clicável, o texto mudar) com
+      espera explícita, como waitForDisplayed. Pausas fixas deixam o teste
+      lento e ainda falham no aparelho mais lento.
+  - titulo: Organização
+    texto: >-
+      Page Objects (ou Screen Objects) funcionam igual à web: cada tela vira
+      um objeto com localizadores e ações. Quando Android e iOS têm a mesma
+      tela, um objeto pode escolher o localizador conforme a plataforma. O
+      Appium Inspector ajuda a ver a árvore de elementos e testar
+      localizadores.
+exercicios:
+  - id: i11-l3-ordem
+    tipo: ordene
+    topico: appium
+    enunciado: Ordene as estratégias de localização da mais recomendada para a menos.
+    itens:
+      - "Accessibility id"
+      - "Id do recurso (resource-id)"
+      - "XPath"
+    explicacao: Rótulo de acessibilidade primeiro; XPath por último.
+  - id: i11-l3-fragil
+    tipo: classifique
+    topico: appium
+    enunciado: Localizador robusto ou frágil?
+    categorias: ["Robusto", "Frágil"]
+    itens:
+      - { texto: "~botao-reservar (accessibility id)", categoria: "Robusto" }
+      - { texto: "//android.widget.LinearLayout[2]/android.widget.Button[1]", categoria: "Frágil" }
+      - { texto: "id com.biblioteca:id/campo_busca", categoria: "Robusto" }
+      - { texto: "Clique na coordenada x 540, y 1200", categoria: "Frágil" }
+    explicacao: Coordenadas e caminhos por posição mudam com o aparelho e com o layout.
+  - id: i11-l3-a11y
+    tipo: verdadeiro-falso
+    topico: appium
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se você não consegue localizar um botão por accessibility id, provavelmente o leitor de tela também não consegue anunciá-lo direito.
+    resposta: true
+    explicacao: O mesmo rótulo serve ao teste e ao TalkBack ou VoiceOver. Registre como achado de acessibilidade.
+  - id: i11-l3-ache-bug
+    tipo: ache-o-bug
+    topico: appium
+    enunciado: Qual linha deixa este teste de um app fictício lento e instável?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "await $('~campo-busca').setValue('Dom Casmurro');"
+      - "await $('~botao-buscar').click();"
+      - "await driver.pause(8000);"
+      - "await expect($('~resultado-0')).toHaveText(expect.stringContaining('Dom Casmurro'));"
+    linhaComBug: 2
+    explicacao: Pausa fixa. Espere a condição, por exemplo com waitForDisplayed no primeiro resultado.
+  - id: i11-l3-coordenadas
+    tipo: multipla-escolha
+    topico: appium
+    enunciado: Por que clicar por coordenadas é má ideia?
+    opcoes:
+      - "Porque é proibido no Appium"
+      - "Porque o elemento muda de posição conforme o tamanho da tela, a fonte e a orientação"
+      - "Porque é mais lento que XPath"
+      - "Não é má ideia"
+    correta: 1
+    explicacao: O mesmo teste falha num celular com outra tela ou com fonte grande.
+  - id: i11-l3-inspector
+    tipo: multipla-escolha
+    topico: appium
+    enunciado: Para que serve o Appium Inspector?
+    opcoes:
+      - "Para publicar o app na loja"
+      - "Para ver a árvore de elementos da tela e testar localizadores"
+      - "Para medir a bateria"
+      - "Para gravar vídeos de marketing"
+    correta: 1
+    explicacao: Ele mostra os atributos de cada elemento, como accessibility id e resource-id.
+  - id: i11-l3-plataformas
+    tipo: multipla-escolha
+    topico: appium
+    enunciado: A tela de login existe no Android e no iOS. Como organizar os testes?
+    opcoes:
+      - "Duplicar todos os testes, um arquivo por plataforma"
+      - "Um Screen Object da tela de login que usa o mesmo accessibility id nas duas plataformas, ou escolhe o localizador conforme a plataforma"
+      - "Testar só no Android"
+      - "Usar coordenadas"
+    correta: 1
+    explicacao: O teste fica igual; o detalhe de cada plataforma fica no objeto da tela.
+  - id: i11-l3-julgue
+    tipo: julgue-a-ia
+    topico: appium
+    enunciado: Marque o que está ERRADO no teste gerado pela IA.
+    contexto: Você pediu à IA um teste Appium para o login de um app fictício de clínica.
+    prompt: "Escreva um teste de login com Appium e WebdriverIO."
+    saidaIA:
+      - texto: "Usa $('~campo-email') e $('~campo-senha') para localizar os campos."
+        temErro: false
+        porque: Accessibility id, a estratégia preferida.
+      - texto: "Espera a tela inicial com waitForDisplayed antes de verificar."
+        temErro: false
+        porque: Espera por condição.
+      - texto: "Usa o e-mail e a senha reais da médica responsável para garantir que a conta existe."
+        temErro: true
+        porque: Credencial real em teste. Use usuários de teste do ambiente de homologação.
+      - texto: "Localiza o botão Entrar com //android.widget.FrameLayout[1]/android.widget.Button[3]."
+        temErro: true
+        porque: XPath por posição é frágil. Use accessibility id.
+    explicacao: Os mesmos princípios da web valem no mobile.
