@@ -1,0 +1,129 @@
+id: transacoes
+ilha: 10
+numero: 2
+titulo: "Transações e concorrência"
+resumo: Ou tudo acontece, ou nada acontece. E duas pessoas ao mesmo tempo não podem pegar o último exemplar.
+duracaoMin: 9
+teoria:
+  - titulo: ACID
+    texto: >-
+      Uma transação agrupa várias escritas. Atomicidade: ou todas valem, ou
+      nenhuma. Consistência: o banco sai de um estado válido para outro
+      válido. Isolamento: transações simultâneas não veem as escritas pela
+      metade umas das outras. Durabilidade: depois do COMMIT, o dado não se
+      perde.
+    exemplo: >-
+      Emprestar um livro grava o empréstimo e diminui os exemplares
+      disponíveis. Se a segunda escrita falhar e a primeira ficar, o
+      acervo mostra um livro disponível que já saiu.
+  - titulo: Testando atomicidade
+    texto: >-
+      Provoque uma falha no meio da operação (um dado inválido na segunda
+      escrita, um erro simulado) e verifique que nada da primeira escrita
+      ficou. Teste o ROLLBACK, não só o caminho feliz.
+  - titulo: Concorrência
+    texto: >-
+      Duas requisições ao mesmo tempo podem ler o mesmo valor e escrever por
+      cima uma da outra (condição de corrida). Para testar, dispare as
+      operações em paralelo (Promise.all com várias chamadas) e confira o
+      estado final: com 1 exemplar disponível e 2 pedidos simultâneos, só um
+      empréstimo pode existir.
+exercicios:
+  - id: i10-l2-acid
+    tipo: classifique
+    topico: integridade-dados
+    enunciado: Qual propriedade ACID está em jogo?
+    categorias: ["Atomicidade", "Isolamento", "Durabilidade"]
+    itens:
+      - { texto: "A falha na segunda escrita desfaz a primeira", categoria: "Atomicidade" }
+      - { texto: "Uma consulta não enxerga o empréstimo que outra transação ainda não confirmou", categoria: "Isolamento" }
+      - { texto: "Depois do COMMIT, o servidor reinicia e o empréstimo continua lá", categoria: "Durabilidade" }
+    explicacao: Cada propriedade protege contra um tipo diferente de problema.
+  - id: i10-l2-ache-bug
+    tipo: ache-o-bug
+    topico: integridade-dados
+    enunciado: Qual linha deixa a transação pela metade quando a segunda escrita falha?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "db.exec('BEGIN');"
+      - "try {"
+      - "  db.prepare('INSERT INTO emprestimos (livro_id, leitora_id) VALUES (?, ?)').run(livro, leitora);"
+      - "  db.prepare('UPDATE livros SET disponiveis = disponiveis - 1 WHERE id = ?').run(livro);"
+      - "  db.exec('COMMIT');"
+      - "} catch (erro) {"
+      - "  db.exec('COMMIT');"
+      - "  throw erro;"
+      - "}"
+    linhaComBug: 6
+    explicacao: No erro, o certo é ROLLBACK. COMMIT grava o empréstimo sem baixar o estoque.
+  - id: i10-l2-corrida
+    tipo: multipla-escolha
+    topico: integridade-dados
+    enunciado: Como testar se dois pedidos simultâneos podem pegar o último exemplar?
+    opcoes:
+      - "Fazer um pedido, esperar e fazer outro"
+      - "Disparar os dois pedidos em paralelo e verificar que só um empréstimo foi criado e o estoque não ficou negativo"
+      - "Ler o código e confiar"
+      - "Testar só com um usuário"
+    correta: 1
+    explicacao: Condições de corrida só aparecem com operações realmente simultâneas.
+  - id: i10-l2-rollback
+    tipo: verdadeiro-falso
+    topico: integridade-dados
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um bom teste de transação provoca uma falha no meio da operação e confere que nenhuma das escritas ficou gravada.
+    resposta: true
+    explicacao: É o teste da atomicidade. Só o caminho feliz não prova nada sobre o ROLLBACK.
+  - id: i10-l2-estoque
+    tipo: multipla-escolha
+    topico: integridade-dados
+    enunciado: Qual proteção no banco impede de vez que o estoque fique negativo, mesmo com concorrência?
+    opcoes:
+      - "Uma mensagem de aviso na tela"
+      - "CHECK (disponiveis >= 0) na coluna, junto com a operação dentro de uma transação"
+      - "Um comentário no código"
+      - "Um log de auditoria"
+    correta: 1
+    explicacao: A restrição faz a escrita inválida falhar, e a transação desfaz o resto.
+  - id: i10-l2-ordene
+    tipo: ordene
+    topico: integridade-dados
+    enunciado: Ordene o teste de atomicidade de um empréstimo.
+    itens:
+      - "Preparar um livro com 1 exemplar e uma leitora"
+      - "Forçar a segunda escrita a falhar"
+      - "Executar a operação e capturar o erro"
+      - "Conferir que não há empréstimo e que o estoque continua 1"
+    explicacao: A prova está no estado final do banco.
+  - id: i10-l2-isolamento
+    tipo: multipla-escolha
+    topico: integridade-dados
+    enunciado: Os testes passam sozinhos, mas falham quando rodam juntos no mesmo banco. Qual é a causa mais provável?
+    opcoes:
+      - "Defeito no banco"
+      - "Os testes compartilham dados e um enxerga ou apaga o que o outro gravou"
+      - "Falta de memória"
+      - "O nome dos testes"
+    correta: 1
+    explicacao: Testes de banco precisam de isolamento, assunto da última lição desta ilha.
+  - id: i10-l2-julgue
+    tipo: julgue-a-ia
+    topico: integridade-dados
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você perguntou à IA como testar transações num sistema de agenda fictício.
+    prompt: "Como testo que o agendamento de consulta é atômico?"
+    saidaIA:
+      - texto: "Simule uma falha depois da primeira escrita e confira que nada ficou gravado."
+        temErro: false
+        porque: Correto.
+      - texto: "Teste dois agendamentos simultâneos para o mesmo horário."
+        temErro: false
+        porque: Correto, é o teste de concorrência.
+      - texto: "Se o teste passou uma vez com duas chamadas em paralelo, a condição de corrida está descartada."
+        temErro: true
+        porque: Corridas dependem de tempo. Repita muitas vezes e combine com restrições no banco.
+      - texto: "Transações só importam em bancos grandes; no SQLite não fazem diferença."
+        temErro: true
+        porque: SQLite tem transações e elas fazem diferença do mesmo jeito.
+    explicacao: Concorrência pede repetição e proteção no banco.

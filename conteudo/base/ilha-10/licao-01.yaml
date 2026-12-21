@@ -1,0 +1,129 @@
+id: integridade-dados
+ilha: 10
+numero: 1
+titulo: "Restrições de integridade"
+resumo: O banco pode recusar dados errados sozinho. Teste se ele está mesmo recusando.
+duracaoMin: 9
+teoria:
+  - titulo: As restrições
+    texto: >-
+      Chave primária (PRIMARY KEY) identifica cada linha. NOT NULL proíbe
+      campo vazio. UNIQUE proíbe repetição. CHECK impõe uma condição (por
+      exemplo, quantidade maior que zero). Chave estrangeira (FOREIGN KEY)
+      garante que uma linha aponta para algo que existe. Cada uma é uma regra
+      que vale para todo mundo que escreve no banco: a API, os scripts, a
+      pessoa no console.
+  - titulo: Por que testar no banco
+    texto: >-
+      A validação no código protege só o caminho que passa por aquele código.
+      Uma importação, um script de correção ou outro serviço podem gravar
+      direto. Testes de integridade tentam inserir dados inválidos e exigem
+      que o banco recuse. Se ele aceitar, a garantia depende só de todo mundo
+      lembrar.
+    exemplo: >-
+      Num banco de biblioteca fictícia, o teste tenta inserir um empréstimo
+      com livro_id 9999, que não existe. O esperado é erro de chave
+      estrangeira; se a linha entrar, há empréstimos apontando para o nada.
+  - titulo: Cuidados do SQLite
+    texto: >-
+      No SQLite, as chaves estrangeiras só são verificadas com PRAGMA
+      foreign_keys = ON em cada conexão, e os tipos das colunas são
+      flexíveis: uma coluna INTEGER pode receber texto se ninguém impedir.
+      Conheça as regras do banco que você usa antes de confiar nele.
+exercicios:
+  - id: i10-l1-restricao
+    tipo: classifique
+    topico: integridade-dados
+    enunciado: Qual restrição resolve cada problema?
+    categorias: ["NOT NULL", "UNIQUE", "CHECK", "FOREIGN KEY"]
+    itens:
+      - { texto: "Leitora sem nome cadastrada", categoria: "NOT NULL" }
+      - { texto: "Dois cadastros com o mesmo e-mail", categoria: "UNIQUE" }
+      - { texto: "Empréstimo com prazo de -3 dias", categoria: "CHECK" }
+      - { texto: "Empréstimo de um livro que não existe", categoria: "FOREIGN KEY" }
+    explicacao: Cada restrição é uma regra que o banco aplica a qualquer escrita.
+  - id: i10-l1-onde
+    tipo: multipla-escolha
+    topico: integridade-dados
+    enunciado: A API valida que o e-mail é único, mas o banco não tem UNIQUE. Qual é o risco?
+    opcoes:
+      - "Nenhum, a API já valida"
+      - "Duas requisições simultâneas, ou um script de importação, podem gravar e-mails repetidos"
+      - "O banco fica mais lento"
+      - "O e-mail fica em letras maiúsculas"
+    correta: 1
+    explicacao: A validação no código tem brechas (concorrência, outros caminhos). A restrição no banco fecha todas.
+  - id: i10-l1-ache-bug
+    tipo: ache-o-bug
+    topico: integridade-dados
+    enunciado: Este esquema de uma biblioteca fictícia deixa passar empréstimos de livros inexistentes. Qual linha é o problema?
+    formato: codigo
+    linguagem: sql
+    linhas:
+      - "CREATE TABLE livros (id INTEGER PRIMARY KEY, titulo TEXT NOT NULL);"
+      - "CREATE TABLE emprestimos ("
+      - "  id INTEGER PRIMARY KEY,"
+      - "  livro_id INTEGER NOT NULL,"
+      - "  dias INTEGER NOT NULL CHECK (dias BETWEEN 1 AND 30)"
+      - ");"
+    linhaComBug: 3
+    explicacao: livro_id não tem REFERENCES livros(id). Sem a chave estrangeira, qualquer número entra.
+  - id: i10-l1-teste
+    tipo: multipla-escolha
+    topico: integridade-dados
+    enunciado: Como deve ser um teste da restrição UNIQUE do e-mail?
+    opcoes:
+      - "Inserir uma leitora e verificar que ela existe"
+      - "Inserir uma leitora, tentar inserir outra com o mesmo e-mail e exigir que o banco recuse com erro"
+      - "Contar as tabelas do banco"
+      - "Ler o esquema e confiar"
+    correta: 1
+    explicacao: O teste tenta violar a regra e exige a recusa.
+  - id: i10-l1-sqlite
+    tipo: verdadeiro-falso
+    topico: integridade-dados
+    enunciado: Verdadeiro ou falso?
+    afirmacao: No SQLite, declarar REFERENCES numa coluna basta para o banco verificar a chave estrangeira, sem nenhuma configuração.
+    resposta: false
+    explicacao: É preciso ligar PRAGMA foreign_keys = ON em cada conexão.
+  - id: i10-l1-check
+    tipo: multipla-escolha
+    topico: integridade-dados
+    enunciado: "Qual CHECK impede reservas com data de devolução anterior à data de retirada?"
+    opcoes:
+      - "CHECK (devolucao IS NOT NULL)"
+      - "CHECK (devolucao >= retirada)"
+      - "CHECK (retirada > 0)"
+      - "CHECK (devolucao = retirada)"
+    correta: 1
+    explicacao: A regra compara as duas colunas da mesma linha.
+  - id: i10-l1-ordene
+    tipo: ordene
+    topico: integridade-dados
+    enunciado: Ordene um teste de integridade bem feito.
+    itens:
+      - "Criar um banco novo só para o teste"
+      - "Inserir os dados válidos de que o cenário precisa"
+      - "Tentar a escrita inválida"
+      - "Exigir o erro e conferir que nada foi gravado"
+    explicacao: Banco isolado, preparação, violação, verificação.
+  - id: i10-l1-julgue
+    tipo: julgue-a-ia
+    topico: integridade-dados
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA para revisar o esquema de uma clínica fictícia.
+    prompt: "Meu esquema de banco precisa de restrições se a API já valida tudo?"
+    saidaIA:
+      - texto: "Sim. Restrições no banco valem também para scripts e outros serviços."
+        temErro: false
+        porque: Correto.
+      - texto: "UNIQUE no banco evita duplicidade mesmo com requisições simultâneas."
+        temErro: false
+        porque: Correto.
+      - texto: "Restrições deixam o sistema lento demais, então o certo é remover todas."
+        temErro: true
+        porque: O custo costuma ser pequeno perto do custo de dados corrompidos. Meça antes de decidir.
+      - texto: "Para testar, use uma cópia do banco de produção com os dados dos pacientes."
+        temErro: true
+        porque: Dados de saúde reais em teste ferem a LGPD. Use dados fictícios.
+    explicacao: Integridade no banco é a última barreira, e os testes usam dados fictícios.

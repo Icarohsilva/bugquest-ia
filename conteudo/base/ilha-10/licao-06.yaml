@@ -1,0 +1,129 @@
+id: banco-efemero-ci
+ilha: 10
+numero: 6
+titulo: "Banco efêmero na pipeline"
+resumo: Um banco novo para cada execução, igual em toda máquina, que nasce e morre com os testes.
+duracaoMin: 9
+teoria:
+  - titulo: Por que efêmero
+    texto: >-
+      Um banco de teste compartilhado acumula lixo, muda sem aviso e faz um
+      teste quebrar o outro. Um banco efêmero é criado do zero para a
+      execução (ou para cada teste), recebe as migrações e os dados de que o
+      teste precisa, e é descartado no fim. O resultado não depende do que
+      aconteceu ontem.
+  - titulo: Opções
+    texto: >-
+      Banco em memória (como o SQLite com :memory:) é o mais rápido, mas pode
+      se comportar diferente do banco de produção. Serviços do GitHub Actions
+      sobem um contêiner (por exemplo, PostgreSQL) ao lado do job.
+      Bibliotecas como Testcontainers sobem contêineres a partir do próprio
+      código de teste. Use o mesmo tipo e a mesma versão do banco de
+      produção nos testes que dependem de comportamento do banco.
+    exemplo: >-
+      No workflow, a chave services define um contêiner postgres com
+      imagem, variáveis de ambiente, porta e um health check (pg_isready),
+      e o job só começa quando o banco está pronto.
+  - titulo: Isolamento entre testes
+    texto: >-
+      Opções comuns: um banco novo por teste (simples, ótimo com SQLite em
+      memória), uma transação por teste desfeita com ROLLBACK no fim, ou um
+      esquema separado por worker quando os testes rodam em paralelo. Escolha
+      a que mantém os testes independentes com o menor custo.
+exercicios:
+  - id: i10-l6-por-que
+    tipo: multipla-escolha
+    topico: banco-efemero-ci
+    enunciado: Os testes passam de manhã e falham à tarde, no banco de homologação que todo o time usa. O que resolve na raiz?
+    opcoes:
+      - "Rodar os testes só de manhã"
+      - "Usar um banco efêmero, criado do zero para cada execução, com os dados que o teste cria"
+      - "Pedir para o time não mexer no banco"
+      - "Aumentar os timeouts"
+    correta: 1
+    explicacao: Banco compartilhado muda sem aviso. O efêmero começa sempre igual.
+  - id: i10-l6-opcoes
+    tipo: classifique
+    topico: banco-efemero-ci
+    enunciado: Qual opção combina melhor com cada necessidade?
+    categorias: ["Banco em memória", "Contêiner do mesmo banco da produção"]
+    itens:
+      - { texto: "Testes de unidade de consultas simples, rodando milhares de vezes", categoria: "Banco em memória" }
+      - { texto: "Testar uma migração que usa recursos específicos do PostgreSQL", categoria: "Contêiner do mesmo banco da produção" }
+      - { texto: "Testar o comportamento de bloqueio entre transações do banco de produção", categoria: "Contêiner do mesmo banco da produção" }
+      - { texto: "Testar uma fábrica de dados localmente, de forma rápida", categoria: "Banco em memória" }
+    explicacao: Velocidade com o banco em memória; fidelidade com o mesmo banco da produção.
+  - id: i10-l6-health
+    tipo: multipla-escolha
+    topico: banco-efemero-ci
+    enunciado: Os testes falham de vez em quando na pipeline com "conexão recusada" logo no início. Qual é a causa provável?
+    opcoes:
+      - "O banco ainda não terminou de subir quando os testes começam; falta um health check ou espera de prontidão"
+      - "O banco está cheio"
+      - "A senha mudou sozinha"
+      - "O código está errado em todos os testes"
+    correta: 0
+    explicacao: O contêiner subiu, mas o banco ainda não aceita conexões. O health check resolve.
+  - id: i10-l6-rollback
+    tipo: verdadeiro-falso
+    topico: banco-efemero-ci
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Abrir uma transação no começo de cada teste e desfazer com ROLLBACK no fim é uma forma de manter os testes isolados.
+    resposta: true
+    explicacao: Funciona bem quando o código testado não precisa confirmar transações próprias.
+  - id: i10-l6-ache-bug
+    tipo: ache-o-bug
+    topico: banco-efemero-ci
+    enunciado: Qual linha faz os testes dependerem uns dos outros?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "import { criarBanco } from '../src/banco.js';"
+      - "const db = criarBanco();"
+      - "describe('leitoras', () => {"
+      - "  it('cadastra', () => { /* insere ana@teste.dev */ });"
+      - "  it('recusa e-mail repetido', () => { /* insere ana@teste.dev duas vezes */ });"
+      - "});"
+    linhaComBug: 1
+    explicacao: Um único banco para todos os testes. Crie o banco dentro de cada teste (ou num beforeEach) para que um não veja os dados do outro.
+  - id: i10-l6-ordene
+    tipo: ordene
+    topico: banco-efemero-ci
+    enunciado: Ordene o ciclo de um banco efêmero na pipeline.
+    itens:
+      - "Subir o banco (em memória ou contêiner) e esperar ficar pronto"
+      - "Aplicar as migrações"
+      - "Rodar os testes, cada um com seus dados"
+      - "Descartar o banco no fim do job"
+    explicacao: Criar, migrar, testar, descartar.
+  - id: i10-l6-paralelo
+    tipo: multipla-escolha
+    topico: banco-efemero-ci
+    enunciado: Os testes de banco rodam em 4 workers em paralelo. Como evitar que um worker atrapalhe o outro?
+    opcoes:
+      - "Desligar o paralelismo para sempre"
+      - "Dar a cada worker o próprio banco ou esquema"
+      - "Fazer todos usarem os mesmos registros"
+      - "Rodar os testes em ordem alfabética"
+    correta: 1
+    explicacao: Isolamento por worker mantém o paralelismo e a independência.
+  - id: i10-l6-julgue
+    tipo: julgue-a-ia
+    topico: banco-efemero-ci
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: Você pediu à IA um workflow do GitHub Actions com PostgreSQL para os testes de uma API fictícia.
+    prompt: "Monte o workflow com banco para os meus testes."
+    saidaIA:
+      - texto: "Use services com a imagem do postgres na mesma versão da produção e um health check."
+        temErro: false
+        porque: Boa configuração.
+      - texto: "Aplique as migrações antes de rodar os testes."
+        temErro: false
+        porque: O banco precisa do esquema atual.
+      - texto: "Aponte os testes para o banco de produção, que já tem dados e economiza tempo."
+        temErro: true
+        porque: Testes escrevem e apagam dados. Nunca em produção.
+      - texto: "Coloque a senha do banco de produção direto no arquivo do workflow."
+        temErro: true
+        porque: Segredo no repositório. O banco efêmero usa uma senha descartável; segredos reais ficam nos secrets.
+    explicacao: O banco de teste é descartável, isolado e longe da produção.

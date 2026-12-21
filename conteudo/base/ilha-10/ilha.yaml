@@ -1,0 +1,49 @@
+# Ilha 10, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 10
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 10
+  titulo: "O banco de dados da Loja Bugada"
+  contexto: >-
+    A Loja Bugada guarda tudo num banco SQLite em memória, criado pela função
+    criarBanco() em src/banco.js. O time quer confiança nos dados antes de
+    migrar para um banco de verdade. Você começa pela tabela "{{tabela}}", e
+    o time pediu atenção especial a {{foco}}.
+  requisitos:
+    - "No repositório das Ilhas 6 a 9, leia o esquema em src/banco.js e compare com a ESPECIFICACAO.md. Liste o que o banco garante sozinho e o que depende só do código."
+    - "Escreva pelo menos 5 testes de integridade para \"{{tabela}}\" usando criarBanco() (node:sqlite), um banco novo por teste: chaves, campos obrigatórios, unicidade e relações."
+    - "Escreva uma migração com ida e volta (up e down) que melhore a integridade de \"{{tabela}}\" (uma restrição, uma chave estrangeira ou uma mudança de tipo) e teste: aplica num banco com dados, desfaz, e os dados continuam íntegros."
+    - "Rode alguns fluxos pela API (cadastro, carrinho, pedido) e escreva pelo menos 4 regras de qualidade de dados em SQL que listam os registros que violam cada regra."
+    - "Rode os testes na pipeline com banco efêmero e isolado. Bônus: rode os mesmos testes de integridade num PostgreSQL como serviço do GitHub Actions."
+  restricoes:
+    - "Testes que revelarem problemas devem ficar como falha esperada (it.fails) com a regra ou o risco que eles mostram."
+    - "Use só dados fictícios. Nada de senha, CPF ou e-mail real nos testes ou nos dados de exemplo."
+  entregaveis:
+    - "Um arquivo entrega-ilha-10.md com: o que o banco garante e o que não garante, os testes de integridade, a migração (up e down) com o resultado dos testes, as regras de qualidade com quantas violações cada uma achou, e a configuração da pipeline."
+    - "Link do PR com a pipeline verde."
+  criteriosAceite:
+    - "Cada teste cria o próprio banco e não depende da ordem de execução."
+    - "A migração é testada nos dois sentidos e com dados, não só num banco vazio."
+    - "As regras de qualidade são objetivas (uma consulta que lista violações) e ligadas a uma regra da especificação ou a um risco."
+    - "Os problemas encontrados têm impacto descrito e sugestão de correção."
+  variaveis:
+    tabela:
+      - "clientes"
+      - "itens do carrinho"
+      - "pedidos"
+      - "produtos"
+    foco:
+      - "dados pessoais e LGPD"
+      - "valores e quantidades"
+      - "relações entre tabelas"
+      - "dados duplicados"
+  perguntasDecisao:
+    - "Que garantia você moveria primeiro do código para o banco, e por quê?"
+    - "Qual regra de qualidade achou o problema mais grave?"
+    - "Que risco a sua migração traria num banco com milhões de linhas, e como você reduziria esse risco?"
+  rubrica: padrao

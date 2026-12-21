@@ -1,0 +1,125 @@
+id: qualidade-de-dados
+ilha: 10
+numero: 4
+titulo: "Qualidade de dados"
+resumo: Transforme "os dados estão estranhos" em regras objetivas que contam violações.
+duracaoMin: 9
+teoria:
+  - titulo: Dimensões
+    texto: >-
+      Completude: o que deveria estar preenchido está? Unicidade: o que
+      deveria ser único é? Validade: os valores seguem o formato e o domínio
+      (data válida, status permitido)? Consistência: os dados concordam
+      entre si (total igual à soma dos itens)? Atualidade: estão em dia?
+      Exatidão: correspondem à realidade?
+  - titulo: Regras como consultas
+    texto: >-
+      Uma regra de qualidade é uma consulta que lista os registros que a
+      violam. Zero linhas significa regra cumprida. Assim a regra é
+      objetiva, repetível e pode rodar na pipeline ou todo dia, com um limite
+      aceitável combinado com o time.
+    exemplo: >-
+      Empréstimos devolvidos sem data de devolução, numa biblioteca
+      fictícia: SELECT id FROM emprestimos WHERE status = 'devolvido' AND
+      devolvido_em IS NULL;
+  - titulo: Da violação à causa
+    texto: >-
+      Uma violação é um sintoma. Investigue de onde veio (qual tela, qual
+      importação, qual versão) e corrija a origem, não só a linha. Muitas
+      vezes a correção certa é uma restrição nova no banco, para que o
+      problema não volte.
+exercicios:
+  - id: i10-l4-dimensao
+    tipo: classifique
+    topico: qualidade-de-dados
+    enunciado: Qual dimensão de qualidade cada regra mede?
+    categorias: ["Completude", "Unicidade", "Validade", "Consistência"]
+    itens:
+      - { texto: "Toda leitora tem e-mail preenchido", categoria: "Completude" }
+      - { texto: "Não há dois livros com o mesmo ISBN", categoria: "Unicidade" }
+      - { texto: "O status está entre ativo, devolvido e atrasado", categoria: "Validade" }
+      - { texto: "O total da multa é igual à soma das multas diárias", categoria: "Consistência" }
+    explicacao: Cada dimensão vira uma regra diferente.
+  - id: i10-l4-consulta
+    tipo: multipla-escolha
+    topico: qualidade-de-dados
+    enunciado: Qual consulta lista leitoras com e-mail repetido?
+    opcoes:
+      - "SELECT * FROM leitoras;"
+      - "SELECT email, COUNT(*) FROM leitoras GROUP BY email HAVING COUNT(*) > 1;"
+      - "SELECT COUNT(*) FROM leitoras;"
+      - "DELETE FROM leitoras;"
+    correta: 1
+    explicacao: Agrupar e filtrar grupos com mais de uma linha mostra as duplicatas.
+  - id: i10-l4-ache-bug
+    tipo: ache-o-bug
+    topico: qualidade-de-dados
+    enunciado: Esta regra deveria achar empréstimos sem livro correspondente. Qual linha faz ela nunca achar nada?
+    formato: codigo
+    linguagem: sql
+    linhas:
+      - "SELECT e.id"
+      - "FROM emprestimos e"
+      - "JOIN livros l ON l.id = e.livro_id"
+      - "WHERE l.id IS NULL;"
+    linhaComBug: 2
+    explicacao: Com JOIN, só entram empréstimos que têm livro. Deveria ser LEFT JOIN, para os órfãos aparecerem com l.id nulo.
+  - id: i10-l4-zero
+    tipo: verdadeiro-falso
+    topico: qualidade-de-dados
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Numa regra de qualidade escrita como consulta de violações, um resultado com zero linhas significa que a regra foi cumprida.
+    resposta: true
+    explicacao: A consulta lista o que está errado. Nada listado, nada errado para aquela regra.
+  - id: i10-l4-causa
+    tipo: multipla-escolha
+    topico: qualidade-de-dados
+    enunciado: A regra achou 300 consultas sem paciente. O que fazer primeiro?
+    opcoes:
+      - "Apagar as 300 linhas e seguir em frente"
+      - "Descobrir de onde vieram (qual fluxo, qual período, qual versão) para corrigir a origem"
+      - "Desligar a regra"
+      - "Aumentar o limite aceitável para 300"
+    correta: 1
+    explicacao: Sem corrigir a origem, as linhas voltam amanhã.
+  - id: i10-l4-limite
+    tipo: multipla-escolha
+    topico: qualidade-de-dados
+    enunciado: Para que serve combinar um limite aceitável para uma regra (por exemplo, até 0,1% de telefones inválidos)?
+    opcoes:
+      - "Para nunca precisar corrigir nada"
+      - "Para separar ruído tolerável de um problema que deve parar a pipeline ou abrir um alerta"
+      - "Para esconder os números"
+      - "Não serve para nada"
+    correta: 1
+    explicacao: Algumas regras são zero absoluto; outras têm tolerância. O limite torna a decisão objetiva.
+  - id: i10-l4-ordene
+    tipo: ordene
+    topico: qualidade-de-dados
+    enunciado: Ordene a criação de uma regra de qualidade.
+    itens:
+      - "Partir de uma regra de negócio ou de um risco"
+      - "Escrever a consulta que lista as violações"
+      - "Testar a consulta com dados que violam e que cumprem a regra"
+      - "Agendar a regra e definir o limite e quem é avisado"
+    explicacao: A consulta também é código e também precisa de teste.
+  - id: i10-l4-julgue
+    tipo: julgue-a-ia
+    topico: qualidade-de-dados
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: Você pediu à IA regras de qualidade para o banco de uma clínica fictícia.
+    prompt: "Sugira regras de qualidade de dados para a tabela de consultas."
+    saidaIA:
+      - texto: "Toda consulta tem paciente e médico que existem."
+        temErro: false
+        porque: Regra de consistência útil.
+      - texto: "Nenhuma consulta realizada tem data no futuro."
+        temErro: false
+        porque: Regra de validade útil.
+      - texto: "Para ver os erros, exporte a tabela com os nomes dos pacientes para uma planilha pública."
+        temErro: true
+        porque: Exposição de dados de saúde. Relate só ids e contagens.
+      - texto: "Se a regra encontrar violações, apague as linhas automaticamente, todo dia."
+        temErro: true
+        porque: Apagar esconde a causa e pode destruir dados legítimos.
+    explicacao: Regras medem e avisam; correções passam por análise.

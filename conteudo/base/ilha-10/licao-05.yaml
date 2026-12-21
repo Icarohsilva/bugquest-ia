@@ -1,0 +1,128 @@
+id: dados-de-teste
+ilha: 10
+numero: 5
+titulo: "Dados de teste e privacidade"
+resumo: Crie dados que exercitam os casos difíceis, sem copiar dados de pessoas reais.
+duracaoMin: 8
+teoria:
+  - titulo: Fábricas de dados
+    texto: >-
+      Em vez de um arquivo enorme compartilhado, use funções que criam o que
+      cada teste precisa (fábricas), com valores padrão e só o que importa
+      explícito no teste. Assim cada teste é independente e fica claro qual
+      dado faz diferença no cenário.
+    exemplo: >-
+      criarLeitora({ email: 'duplicado@teste.dev' }) cria uma leitora
+      completa e válida, mudando só o e-mail que interessa ao teste.
+  - titulo: Casos difíceis de propósito
+    texto: >-
+      Bons dados de teste incluem acentos e caracteres especiais (São João,
+      O'Brien), textos no tamanho máximo, nulos onde são permitidos, datas
+      de fronteira (29 de fevereiro, virada do ano), zeros à esquerda e
+      valores repetidos. Dados "bonitinhos" passam por todos os testes.
+  - titulo: Dados de produção e LGPD
+    texto: >-
+      Copiar a base de produção para teste espalha dados pessoais por
+      ambientes menos protegidos. Prefira dados sintéticos. Se precisar da
+      forma dos dados reais, anonimize de verdade: não basta trocar o nome se
+      CPF, data de nascimento e CEP juntos ainda identificam a pessoa.
+exercicios:
+  - id: i10-l5-fabrica
+    tipo: multipla-escolha
+    topico: qualidade-de-dados
+    enunciado: Qual é a vantagem de uma fábrica de dados sobre um arquivo único com todos os dados de teste?
+    opcoes:
+      - "Nenhuma"
+      - "Cada teste cria o que precisa, fica independente e mostra só o dado que importa"
+      - "Deixa os testes mais lentos de propósito"
+      - "Dispensa asserções"
+    correta: 1
+    explicacao: Arquivo compartilhado acopla testes; fábrica dá independência e clareza.
+  - id: i10-l5-dificeis
+    tipo: classifique
+    topico: qualidade-de-dados
+    enunciado: Dado de teste que exercita caso difícil ou dado comum?
+    categorias: ["Caso difícil", "Dado comum"]
+    itens:
+      - { texto: "Sobrenome D'Ávila com apóstrofo", categoria: "Caso difícil" }
+      - { texto: "Data de nascimento 29/02/2004", categoria: "Caso difícil" }
+      - { texto: "Nome Ana Silva", categoria: "Dado comum" }
+      - { texto: "Título de livro com o tamanho máximo permitido", categoria: "Caso difícil" }
+    explicacao: Casos difíceis encontram defeitos que dados comuns escondem.
+  - id: i10-l5-anonimizar
+    tipo: multipla-escolha
+    topico: qualidade-de-dados
+    enunciado: O time trocou só os nomes dos pacientes antes de copiar a base para teste. Isso basta?
+    opcoes:
+      - "Sim, sem nome ninguém é identificado"
+      - "Não. CPF, data de nascimento, CEP e outros dados juntos ainda podem identificar a pessoa"
+      - "Sim, se a base for pequena"
+      - "Sim, se o ambiente tiver senha"
+    correta: 1
+    explicacao: Anonimizar é impedir a identificação, não só esconder um campo.
+  - id: i10-l5-sintetico
+    tipo: verdadeiro-falso
+    topico: qualidade-de-dados
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Dados sintéticos, gerados para o teste, são a opção preferida para evitar dados pessoais em ambientes de teste.
+    resposta: true
+    explicacao: Sem pessoa real, não há dado pessoal a proteger.
+  - id: i10-l5-ache-bug
+    tipo: ache-o-bug
+    topico: qualidade-de-dados
+    enunciado: Qual linha desta fábrica de dados torna os testes dependentes uns dos outros?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "let contador = 0;"
+      - "export function criarLeitora(dados = {}) {"
+      - "  contador += 1;"
+      - "  return db.inserir('leitoras', {"
+      - "    nome: `Leitora ${contador}`,"
+      - "    email: 'leitora@teste.dev',"
+      - "    ...dados,"
+      - "  });"
+      - "}"
+    linhaComBug: 5
+    explicacao: Todas as leitoras recebem o mesmo e-mail. A segunda criação quebra o UNIQUE, e o resultado depende de quais testes rodaram antes. Use um e-mail único, como leitora-com-o-contador@teste.dev.
+  - id: i10-l5-ordene
+    tipo: ordene
+    topico: qualidade-de-dados
+    enunciado: Ordene a preparação de dados de um teste.
+    itens:
+      - "Chamar a fábrica com os valores padrão"
+      - "Sobrescrever só o campo que importa ao cenário"
+      - "Rodar a ação testada"
+      - "Limpar ou descartar o banco no fim"
+    explicacao: Padrão, exceção relevante, ação e limpeza.
+  - id: i10-l5-fronteira
+    tipo: multipla-escolha
+    topico: qualidade-de-dados
+    enunciado: Qual data de teste é melhor para um cálculo de prazo de devolução de 15 dias?
+    opcoes:
+      - "Uma data qualquer no meio do mês"
+      - "Datas que cruzam o fim de fevereiro e a virada do ano"
+      - "Só a data de hoje"
+      - "Nenhuma, prazos não precisam de teste"
+    correta: 1
+    explicacao: Fronteiras de calendário são onde as contas de data costumam errar.
+  - id: i10-l5-julgue
+    tipo: julgue-a-ia
+    topico: qualidade-de-dados
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: Você pediu à IA dados de teste para a tabela de leitoras de uma biblioteca fictícia.
+    prompt: "Gere dados de teste para a tabela de leitoras."
+    saidaIA:
+      - texto: "Inclua nomes com acento, apóstrofo e o tamanho máximo do campo."
+        temErro: false
+        porque: Casos difíceis úteis.
+      - texto: "Use domínios reservados para teste nos e-mails, como teste.dev ou example.com."
+        temErro: false
+        porque: Evita mandar e-mail para alguém de verdade.
+      - texto: "Use os CPFs dos seus colegas, que são válidos e fáceis de conseguir."
+        temErro: true
+        porque: Dado pessoal real sem necessidade. Gere CPFs fictícios com dígito válido.
+      - texto: "Coloque todos os dados num único arquivo compartilhado por todos os testes."
+        temErro: true
+        porque: Acopla os testes. Prefira fábricas.
+    explicacao: Dados fictícios, variados e criados por teste.

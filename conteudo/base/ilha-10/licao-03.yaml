@@ -1,0 +1,128 @@
+id: migracoes
+ilha: 10
+numero: 3
+titulo: "Migrações de esquema"
+resumo: Mudar o banco sem perder dados nem derrubar o sistema, e provar isso com testes.
+duracaoMin: 9
+teoria:
+  - titulo: O que é uma migração
+    texto: >-
+      Uma migração é um script versionado que muda o esquema (criar tabela,
+      adicionar coluna, criar índice, mudar tipo) e, às vezes, os dados. Ela
+      costuma ter ida (up) e volta (down). As migrações rodam em ordem e o
+      banco guarda quais já foram aplicadas.
+  - titulo: Como testar
+    texto: >-
+      Teste a migração num banco com dados parecidos com os reais (fictícios,
+      mas com casos difíceis: nulos, textos longos, valores repetidos).
+      Verifique: a ida roda sem erro, os dados continuam corretos e
+      completos, a volta desfaz sem perder nada que existia antes, e rodar a
+      ida de novo funciona. Um banco vazio esconde quase todos os problemas.
+    exemplo: >-
+      Ao adicionar UNIQUE no e-mail das leitoras, a migração falha se já
+      existirem e-mails repetidos. O teste com dados repetidos mostra que é
+      preciso um passo antes, para tratar as duplicatas.
+  - titulo: Expandir e contrair
+    texto: >-
+      Para mudar sem parar o sistema, divida a mudança: primeiro expanda
+      (crie a coluna nova, mantendo a antiga), depois migre os dados e passe
+      o código a usar a nova, e só por último contraia (remova a antiga).
+      Assim a versão antiga e a nova do aplicativo funcionam durante a
+      transição.
+exercicios:
+  - id: i10-l3-dados
+    tipo: multipla-escolha
+    topico: migracoes
+    enunciado: Por que testar a migração só num banco vazio é arriscado?
+    opcoes:
+      - "Porque banco vazio é mais lento"
+      - "Porque problemas como duplicatas, nulos e conversão de tipo só aparecem quando há dados"
+      - "Porque migrações não rodam em banco vazio"
+      - "Não é arriscado"
+    correta: 1
+    explicacao: Os dados existentes são o que a migração pode quebrar.
+  - id: i10-l3-ordene
+    tipo: ordene
+    topico: migracoes
+    enunciado: Ordene o teste de uma migração.
+    itens:
+      - "Criar o banco na versão anterior e inserir dados de teste com casos difíceis"
+      - "Aplicar a ida (up) e verificar esquema e dados"
+      - "Aplicar a volta (down) e verificar que os dados originais estão lá"
+      - "Aplicar a ida de novo e verificar que funciona"
+    explicacao: Ida, volta e ida de novo, sempre com dados.
+  - id: i10-l3-expandir
+    tipo: ordene
+    topico: migracoes
+    enunciado: "Ordene a troca da coluna nome_completo por duas colunas (nome e sobrenome) sem parar o sistema."
+    itens:
+      - "Criar as colunas nome e sobrenome, mantendo nome_completo"
+      - "Preencher as colunas novas a partir da antiga e gravar nas duas"
+      - "Passar o código a ler das colunas novas"
+      - "Remover nome_completo"
+    explicacao: Expandir, migrar, trocar e só então contrair.
+  - id: i10-l3-ache-bug
+    tipo: ache-o-bug
+    topico: migracoes
+    enunciado: Qual linha desta migração perde dados na volta?
+    formato: codigo
+    linguagem: sql
+    linhas:
+      - "-- up"
+      - "ALTER TABLE leitoras ADD COLUMN telefone TEXT;"
+      - "UPDATE leitoras SET telefone = contato;"
+      - "ALTER TABLE leitoras DROP COLUMN contato;"
+      - "-- down"
+      - "ALTER TABLE leitoras ADD COLUMN contato TEXT;"
+      - "ALTER TABLE leitoras DROP COLUMN telefone;"
+    linhaComBug: 6
+    explicacao: A volta apaga telefone sem copiar os dados para contato. Faltou um UPDATE leitoras SET contato = telefone antes.
+  - id: i10-l3-unique
+    tipo: multipla-escolha
+    topico: migracoes
+    enunciado: A migração que adiciona UNIQUE no e-mail falhou em homologação. O que provavelmente aconteceu?
+    opcoes:
+      - "O banco não aceita UNIQUE"
+      - "Já havia e-mails repetidos, e a migração precisa tratá-los antes"
+      - "O e-mail é longo demais"
+      - "Faltou internet"
+    correta: 1
+    explicacao: Restrição nova encontra dados antigos. Planeje a limpeza e teste com duplicatas.
+  - id: i10-l3-volta
+    tipo: verdadeiro-falso
+    topico: migracoes
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Toda migração pode ser desfeita sem perda; por isso não é preciso fazer backup antes de rodar em produção.
+    resposta: false
+    explicacao: Algumas mudanças destroem informação (apagar coluna, reduzir tipo). Backup e plano de volta são obrigatórios.
+  - id: i10-l3-classifique
+    tipo: classifique
+    topico: migracoes
+    enunciado: Risco baixo ou alto numa tabela grande em uso?
+    categorias: ["Risco baixo", "Risco alto"]
+    itens:
+      - { texto: "Adicionar uma coluna que aceita nulo", categoria: "Risco baixo" }
+      - { texto: "Apagar uma coluna que o código ainda lê", categoria: "Risco alto" }
+      - { texto: "Mudar o tipo de uma coluna com milhões de linhas", categoria: "Risco alto" }
+      - { texto: "Criar uma tabela nova", categoria: "Risco baixo" }
+    explicacao: Mudanças destrutivas ou que reescrevem a tabela pedem mais cuidado e testes.
+  - id: i10-l3-julgue
+    tipo: julgue-a-ia
+    topico: migracoes
+    enunciado: Marque o que está ERRADO na migração proposta pela IA.
+    contexto: Você pediu à IA uma migração para renomear a coluna fone para telefone numa agenda fictícia.
+    prompt: "Escreva a migração para renomear fone para telefone."
+    saidaIA:
+      - texto: "A ida usa ALTER TABLE pacientes RENAME COLUMN fone TO telefone."
+        temErro: false
+        porque: Comando adequado.
+      - texto: "A volta usa RENAME COLUMN telefone TO fone."
+        temErro: false
+        porque: Volta correta.
+      - texto: "Pode rodar direto em produção, junto com o código que já usa telefone, sem passo intermediário."
+        temErro: true
+        porque: Durante o deploy, a versão antiga do código ainda lê fone. Use expandir e contrair.
+      - texto: "Não precisa testar, porque renomear coluna nunca dá problema."
+        temErro: true
+        porque: Views, consultas e outros serviços podem depender do nome antigo.
+    explicacao: A migração é simples; a transição é que precisa de cuidado.
