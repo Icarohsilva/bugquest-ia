@@ -1,0 +1,136 @@
+id: plano-de-testes
+ilha: 18
+numero: 3
+titulo: "Plano de testes"
+resumo: Um documento curto que todo mundo lê e que muda quando o projeto muda.
+duracaoMin: 9
+teoria:
+  - titulo: Para que serve o plano
+    texto: >-
+      O plano de testes registra as decisões - o que vai ser testado, como,
+      por quem, onde, até quando e como saber que acabou. Ele serve para
+      alinhar o time e quem decide a entrega. Normas como a ISO/IEC/IEEE
+      29119 sugerem estruturas completas, mas um plano útil pode caber em
+      uma ou duas páginas.
+  - titulo: As seções que importam
+    texto: >-
+      Escopo e fora do escopo, riscos e como serão tratados, abordagem
+      (níveis, tipos, técnicas e automação), ambientes e dados, critérios de
+      entrada e de saída, papéis e responsabilidades, cronograma e entregas
+      do teste. O fora do escopo é tão importante quanto o escopo - evita
+      surpresas na hora da entrega.
+  - titulo: Critérios de entrada e de saída
+    texto: >-
+      Critério de entrada diz quando é possível começar a testar (ambiente
+      no ar, versão instalada, dados prontos). Critério de saída diz quando
+      é possível parar (riscos altos cobertos, nenhum defeito crítico aberto,
+      testes de regressão passando). Critérios mensuráveis evitam a
+      discussão de quando está bom o bastante.
+    exemplo: >-
+      Saída para a biblioteca fictícia - 100% dos riscos altos com testes
+      passando, nenhum defeito de severidade alta aberto e regressão
+      automática verde nas últimas três execuções.
+  - titulo: Plano vivo
+    texto: >-
+      O plano muda quando o escopo, os riscos ou o prazo mudam. Versione o
+      plano junto com o projeto e registre o que mudou e por quê. Um plano
+      que ninguém atualiza vira ficção.
+exercicios:
+  - id: i18-l3-secoes
+    tipo: classifique
+    topico: plano-de-testes
+    enunciado: Em que seção do plano de uma clínica fictícia entra cada informação?
+    categorias: ["Escopo", "Fora do escopo", "Critérios de saída", "Ambientes e dados"]
+    itens:
+      - { texto: "Agendamento e cancelamento de consultas", categoria: "Escopo" }
+      - { texto: "Módulo de faturamento, que não muda nesta entrega", categoria: "Fora do escopo" }
+      - { texto: "Nenhum defeito crítico aberto", categoria: "Critérios de saída" }
+      - { texto: "Homologação com massa sintética de 500 pacientes", categoria: "Ambientes e dados" }
+      - { texto: "Todos os riscos altos cobertos e passando", categoria: "Critérios de saída" }
+    explicacao: Cada seção responde a uma pergunta diferente sobre o teste.
+  - id: i18-l3-entrada
+    tipo: multipla-escolha
+    topico: plano-de-testes
+    enunciado: Qual destes é um critério de entrada?
+    opcoes:
+      - "Nenhum defeito crítico aberto"
+      - "A versão está instalada no ambiente de teste e os dados estão carregados"
+      - "Relatório final aprovado"
+      - "Todos os testes passando"
+    correta: 1
+    explicacao: Entrada diz quando dá para começar. Os outros são critérios de saída ou entregas.
+  - id: i18-l3-mensuravel
+    tipo: multipla-escolha
+    topico: plano-de-testes
+    enunciado: Qual critério de saída é mensurável?
+    opcoes:
+      - "O sistema está bom"
+      - "Todos os riscos altos com testes passando e nenhum defeito de severidade alta aberto"
+      - "O time se sente confiante"
+      - "Testamos bastante"
+    correta: 1
+    explicacao: Critério mensurável dá para conferir com dados, sem discussão.
+  - id: i18-l3-vf-fora
+    tipo: verdadeiro-falso
+    topico: plano-de-testes
+    enunciado: Verdadeiro ou falso?
+    afirmacao: A seção de fora do escopo pode ser omitida, porque tudo o que não está no escopo obviamente não será testado.
+    resposta: false
+    explicacao: O óbvio para o time não é óbvio para quem decide. Escrever evita surpresas.
+  - id: i18-l3-ache-bug
+    tipo: ache-o-bug
+    topico: plano-de-testes
+    enunciado: Qual linha deste plano de testes de uma livraria fictícia não dá para verificar?
+    formato: texto
+    linhas:
+      - "Escopo - carrinho, cupons e cálculo de frete"
+      - "Fora do escopo - catálogo, que não mudou nesta entrega"
+      - "Entrada - versão 3.2 instalada em homologação e massa carregada"
+      - "Saída - quando o sistema estiver estável"
+      - "Papéis - Rita escreve os testes de API, Davi revisa os de ponta a ponta"
+    linhaComBug: 3
+    explicacao: Estável é vago. Diga com números quando dá para parar.
+  - id: i18-l3-ordene
+    tipo: ordene
+    topico: plano-de-testes
+    enunciado: Ordene a escrita de um plano de testes enxuto.
+    itens:
+      - "Entender o objetivo da entrega e o que mudou"
+      - "Fazer a análise de riscos com o time"
+      - "Definir escopo, abordagem, ambientes e critérios a partir dos riscos"
+      - "Revisar o plano com quem decide a entrega e versionar"
+    explicacao: O plano nasce dos riscos e precisa ser acordado com quem decide.
+  - id: i18-l3-julgue
+    tipo: julgue-a-ia
+    topico: plano-de-testes
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: A IA gerou um rascunho de plano de testes para uma agenda fictícia.
+    prompt: "Escreva um plano de testes para a nova agenda."
+    saidaIA:
+      - texto: "Critério de saída - 100% de cobertura de código e nenhum defeito aberto de qualquer severidade."
+        temErro: true
+        porque: Meta irreal que trava a entrega sem ligar ao risco. Use critérios por nível de risco e severidade.
+      - texto: "Fora do escopo - integração com o sistema de convênios, que não mudou."
+        temErro: false
+        porque: Correto, registra o que não será testado e por quê.
+      - texto: "Este plano não precisa ser atualizado depois de aprovado."
+        temErro: true
+        porque: O plano acompanha as mudanças de escopo, risco e prazo.
+      - texto: "Ambiente - homologação com dados sintéticos."
+        temErro: false
+        porque: Correto.
+    explicacao: Rascunho da IA é ponto de partida. Ajuste critérios ao risco e mantenha o plano vivo.
+  - id: i18-l3-gherkin
+    tipo: complete-gherkin
+    topico: plano-de-testes
+    enunciado: Escreva o critério de saída como cenário verificável. Há um distrator.
+    funcionalidade: Liberação da versão da biblioteca
+    cenario: Versão liberada só com os riscos altos cobertos
+    passos:
+      - { palavra: Dado, texto: "que a análise de riscos lista 5 riscos altos" }
+      - { palavra: Quando, texto: "a regressão termina na homologação" }
+      - { palavra: Então, texto: "os testes dos 5 riscos altos estão passando" }
+      - { palavra: E, texto: "não há defeito de severidade alta aberto" }
+    distratores:
+      - { palavra: Então, texto: "o time sente que está tudo bem" }
+    explicacao: Critério de saída se verifica com dados, não com sensação.

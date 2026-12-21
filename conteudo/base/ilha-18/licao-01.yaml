@@ -1,0 +1,127 @@
+id: teste-baseado-em-risco
+ilha: 18
+numero: 1
+titulo: "Teste baseado em risco"
+resumo: O tempo nunca dá para testar tudo. O risco diz onde testar mais fundo.
+duracaoMin: 8
+teoria:
+  - titulo: O que é risco
+    texto: >-
+      Risco é um evento que pode acontecer e trazer consequência ruim. Ele
+      tem dois componentes - a probabilidade de acontecer e o impacto se
+      acontecer. No teste baseado em risco, o nível de risco decide a
+      prioridade e a profundidade dos testes - o que tem mais risco é testado
+      antes, com mais técnicas e mais cuidado.
+  - titulo: Risco de produto e risco de projeto
+    texto: >-
+      Risco de produto ameaça a qualidade do que é entregue (cálculo errado,
+      vazamento de dados, lentidão). Risco de projeto ameaça o trabalho
+      (prazo curto, ambiente instável, pessoa-chave de férias). O teste
+      reduz principalmente o risco de produto. O risco de projeto entra no
+      plano como algo a monitorar e mitigar.
+    exemplo: >-
+      Clínica fictícia - lembrete de consulta enviado para o paciente errado
+      é risco de produto. O ambiente de homologação que cai toda semana é
+      risco de projeto.
+  - titulo: A matriz de risco
+    texto: >-
+      Dê uma nota de probabilidade e outra de impacto (por exemplo, de 1 a 3)
+      e cruze as duas numa matriz. Alta probabilidade com alto impacto ganha
+      teste profundo e cedo. Baixo com baixo ganha teste leve ou nenhum, e
+      isso fica registrado. Teste reduz o risco, mas nunca zera - o que sobra
+      é o risco residual, que alguém precisa aceitar conscientemente.
+exercicios:
+  - id: i18-l1-componentes
+    tipo: multipla-escolha
+    topico: teste-baseado-em-risco
+    enunciado: Quais são os dois componentes do nível de risco?
+    opcoes:
+      - "Custo e prazo"
+      - "Probabilidade e impacto"
+      - "Severidade e prioridade"
+      - "Quantidade de testes e cobertura"
+    correta: 1
+    explicacao: O nível de risco combina a chance de acontecer com o tamanho do estrago.
+  - id: i18-l1-tipo
+    tipo: classifique
+    topico: teste-baseado-em-risco
+    enunciado: Risco de produto ou de projeto, numa biblioteca fictícia?
+    categorias: ["Risco de produto", "Risco de projeto"]
+    itens:
+      - { texto: "Multa por atraso calculada a mais", categoria: "Risco de produto" }
+      - { texto: "Dados das leitoras expostos na busca", categoria: "Risco de produto" }
+      - { texto: "Única pessoa que conhece o sistema vai sair do time", categoria: "Risco de projeto" }
+      - { texto: "Fornecedor atrasou a entrega da API de pagamento", categoria: "Risco de projeto" }
+      - { texto: "Tela de empréstimo inacessível por teclado", categoria: "Risco de produto" }
+    explicacao: Produto ameaça o que é entregue. Projeto ameaça o trabalho de entregar.
+  - id: i18-l1-prioridade
+    tipo: multipla-escolha
+    topico: teste-baseado-em-risco
+    enunciado: Numa livraria fictícia, qual destas áreas deve receber teste mais profundo primeiro?
+    opcoes:
+      - "A cor do rodapé (raramente muda, impacto baixo)"
+      - "O cálculo do total do pedido (muda sempre, erro custa dinheiro para cliente e loja)"
+      - "A página Quem somos"
+      - "O texto do e-mail de boas-vindas"
+    correta: 1
+    explicacao: Alta probabilidade de mudança e alto impacto pedem teste cedo e profundo.
+  - id: i18-l1-vf-zero
+    tipo: verdadeiro-falso
+    topico: teste-baseado-em-risco
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Depois de testar bem uma área de alto risco, o risco dela vai a zero.
+    resposta: false
+    explicacao: O teste reduz o risco. O que sobra é o risco residual, que precisa ser conhecido e aceito.
+  - id: i18-l1-matriz
+    tipo: classifique
+    topico: teste-baseado-em-risco
+    enunciado: Que tratamento cada risco de uma agenda fictícia recebe na matriz?
+    categorias: ["Teste profundo e cedo", "Teste moderado", "Teste leve ou aceitar"]
+    itens:
+      - { texto: "Probabilidade alta e impacto alto", categoria: "Teste profundo e cedo" }
+      - { texto: "Probabilidade média e impacto médio", categoria: "Teste moderado" }
+      - { texto: "Probabilidade baixa e impacto baixo", categoria: "Teste leve ou aceitar" }
+      - { texto: "Probabilidade baixa e impacto alto", categoria: "Teste moderado" }
+    explicacao: A matriz transforma o risco em profundidade de teste. Impacto alto com baixa chance ainda merece atenção.
+  - id: i18-l1-ordene
+    tipo: ordene
+    topico: teste-baseado-em-risco
+    enunciado: Ordene o ciclo do teste baseado em risco.
+    itens:
+      - "Identificar os riscos com o time"
+      - "Avaliar probabilidade e impacto de cada um"
+      - "Definir prioridade e profundidade dos testes por nível de risco"
+      - "Testar e reavaliar os riscos com o que foi aprendido"
+    explicacao: Identificar, avaliar, tratar e monitorar - e o ciclo recomeça.
+  - id: i18-l1-julgue
+    tipo: julgue-a-ia
+    topico: teste-baseado-em-risco
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA para explicar teste baseado em risco a um time novo.
+    prompt: "Explique teste baseado em risco em tópicos."
+    saidaIA:
+      - texto: "Áreas de maior risco são testadas antes e com mais profundidade."
+        temErro: false
+        porque: Correto.
+      - texto: "Áreas de baixo risco são esquecidas, sem precisar registrar."
+        temErro: true
+        porque: A decisão de testar pouco ou não testar precisa ficar registrada e aceita.
+      - texto: "Os riscos são definidos uma vez no começo e não mudam mais."
+        temErro: true
+        porque: Riscos mudam com cada entrega e cada defeito encontrado. Reavalie sempre.
+      - texto: "Impacto e probabilidade devem ser discutidos com o negócio, não só pelo time de teste."
+        temErro: false
+        porque: Correto, o impacto é uma visão do negócio.
+    explicacao: Risco é decisão compartilhada, registrada e revista.
+  - id: i18-l1-ache-bug
+    tipo: ache-o-bug
+    topico: teste-baseado-em-risco
+    enunciado: Qual linha desta matriz de riscos de uma clínica fictícia está incoerente?
+    formato: texto
+    linhas:
+      - "R1 - prescrição salva no paciente errado. Probabilidade 2, impacto 3, nível alto"
+      - "R2 - lentidão na tela de agenda. Probabilidade 3, impacto 2, nível alto"
+      - "R3 - erro de digitação no rodapé. Probabilidade 2, impacto 1, nível baixo"
+      - "R4 - vazamento de diagnósticos. Probabilidade 2, impacto 3, nível baixo"
+    linhaComBug: 3
+    explicacao: R4 tem as mesmas notas de R1 e impacto máximo em dados sensíveis, mas recebeu nível baixo.

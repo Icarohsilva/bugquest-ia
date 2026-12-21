@@ -1,0 +1,153 @@
+id: governanca-de-ia
+ilha: 18
+numero: 6
+titulo: "Governança de IA no time de qualidade"
+resumo: Regras claras para usar IA com segurança, qualidade e responsabilidade.
+duracaoMin: 10
+teoria:
+  - titulo: Por que uma política
+    texto: >-
+      Sem regras combinadas, cada pessoa usa IA de um jeito - uma cola dados
+      de clientes num chatbot qualquer, outra aceita testes gerados sem ler,
+      outra estoura o orçamento. Uma política curta deixa claro o que pode,
+      o que não pode e quem responde pelo resultado. Normas como a ISO/IEC
+      42001 tratam de sistemas de gestão de IA nas organizações e podem
+      servir de referência para empresas maiores.
+  - titulo: O que a política cobre
+    texto: >-
+      Dados - o que pode ir para cada ferramenta (sintético pode, pessoal e
+      segredo não, ou só em ferramenta aprovada com contrato adequado).
+      Ferramentas aprovadas e suas configurações. Revisão humana - toda
+      saída da IA que vira teste, relatório ou código é revisada por uma
+      pessoa, que responde por ela. Registro - indicar quando a IA ajudou
+      (por exemplo, no PR). Custo - orçamento e limites. Qualidade -
+      avaliações periódicas das saídas (evals e amostragem).
+  - titulo: Riscos específicos de agentes
+    texto: >-
+      Agentes de IA que executam comandos, abrem PRs ou acessam sistemas
+      precisam de permissão mínima, ambiente isolado e aprovação humana para
+      ações irreversíveis. Conteúdo externo lido pelo agente (páginas,
+      issues, documentos) pode trazer injeção de prompt, então o agente não
+      deve ter acesso a segredos de que não precisa.
+    exemplo: >-
+      Agente de testes de uma clínica fictícia - pode ler o código e rodar a
+      suíte na homologação, mas não tem acesso à produção nem às chaves de
+      deploy, e cada PR que abre passa por revisão humana.
+  - titulo: Política viva
+    texto: >-
+      Ferramentas, preços e riscos mudam rápido. Revise a política em datas
+      combinadas e depois de cada incidente, treine o time e prefira regras
+      curtas com exemplos a documentos longos que ninguém lê.
+exercicios:
+  - id: i18-l6-dados
+    tipo: classifique
+    topico: governanca-ia
+    enunciado: Pela política de uma livraria fictícia, o que pode ir para uma ferramenta de IA externa aprovada?
+    categorias: ["Pode", "Não pode"]
+    itens:
+      - { texto: "Massa sintética de clientes", categoria: "Pode" }
+      - { texto: "Código de teste sem segredos", categoria: "Pode" }
+      - { texto: "Descrição de um requisito do produto", categoria: "Pode" }
+      - { texto: "Exportação da tabela real de clientes", categoria: "Não pode" }
+      - { texto: "Arquivo .env com as chaves de API", categoria: "Não pode" }
+    explicacao: Sintético e código limpo podem. Dados pessoais reais e segredos não.
+  - id: i18-l6-responsavel
+    tipo: multipla-escolha
+    topico: governanca-ia
+    enunciado: Um teste gerado por IA foi para a main e deixava passar um defeito grave. Pela boa governança, quem responde?
+    opcoes:
+      - "A IA"
+      - "A pessoa que revisou e aprovou o teste, porque a revisão humana é obrigatória"
+      - "Ninguém"
+      - "O fornecedor do modelo"
+    correta: 1
+    explicacao: A IA é ferramenta. Quem aprova a saída responde por ela.
+  - id: i18-l6-vf-registro
+    tipo: verdadeiro-falso
+    topico: governanca-ia
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Registrar no PR que a IA ajudou a escrever os testes ajuda a revisão e a avaliar depois a qualidade desse uso.
+    resposta: true
+    explicacao: Transparência permite revisar com o cuidado certo e medir onde a IA ajuda ou atrapalha.
+  - id: i18-l6-agente
+    tipo: multipla-escolha
+    topico: governanca-ia
+    enunciado: Um agente de IA vai rodar testes e abrir PRs com correções. Qual configuração segue a boa governança?
+    opcoes:
+      - "Acesso total à produção, para resolver tudo mais rápido"
+      - "Permissão mínima, ambiente isolado, sem segredos desnecessários e revisão humana dos PRs"
+      - "Merge automático na main sem revisão"
+      - "As mesmas credenciais da pessoa administradora"
+    correta: 1
+    explicacao: Menor privilégio e humano no circuito para o que não tem volta.
+  - id: i18-l6-ache-bug
+    tipo: ache-o-bug
+    topico: governanca-ia
+    enunciado: Qual regra desta política de IA de uma clínica fictícia é perigosa?
+    formato: texto
+    linhas:
+      - "1. Use só as ferramentas de IA da lista aprovada"
+      - "2. Dados de pacientes reais podem ser colados no chat se o pedido for urgente"
+      - "3. Toda saída da IA que vira teste ou relatório passa por revisão humana"
+      - "4. Indique no PR quando a IA ajudou"
+      - "5. A política é revista a cada seis meses e depois de cada incidente"
+    linhaComBug: 1
+    explicacao: Urgência não tira a proteção de dados de saúde. A regra abre uma exceção que vira hábito.
+  - id: i18-l6-ordene
+    tipo: ordene
+    topico: governanca-ia
+    enunciado: Ordene a criação da política de IA do time.
+    itens:
+      - "Levantar como o time já usa IA hoje e os riscos"
+      - "Escrever regras curtas sobre dados, ferramentas, revisão, registro e custo"
+      - "Validar com segurança, jurídico e o time, e treinar as pessoas"
+      - "Medir o uso, revisar em datas combinadas e depois de incidentes"
+    explicacao: Diagnóstico, regras, alinhamento e melhoria contínua.
+  - id: i18-l6-melhore
+    tipo: melhore-o-prompt
+    topico: governanca-ia
+    enunciado: Melhore o prompt que pede à IA um rascunho de política de uso de IA para o time de qualidade.
+    promptOriginal: "Escreva uma política de IA pra minha empresa."
+    criterios:
+      - id: contexto
+        descricao: Dá o contexto do time e do tipo de dado tratado
+        palavrasChave: ["time", "qualidade", "testes", "dados", "contexto"]
+      - id: temas
+        descricao: Lista os temas que a política precisa cobrir
+        palavrasChave: ["revisão", "ferramentas", "registro", "custo", "dados pessoais", "segredos"]
+      - id: formato
+        descricao: Pede um formato curto e aplicável, com exemplos
+        palavrasChave: ["curta", "exemplo", "página", "regras", "pode", "não pode"]
+      - id: limites
+        descricao: Pede que a IA aponte o que precisa de validação jurídica ou de segurança
+        palavrasChave: ["jurídic", "valid", "segurança", "lgpd", "confirmar"]
+    exemploMelhorado: >-
+      Escreva o rascunho de uma política de uso de IA para um time de
+      qualidade de 6 pessoas que testa um sistema de agendamento de uma
+      clínica fictícia, com dados de saúde. Cubra dados permitidos (só
+      sintéticos, nada de dados pessoais nem segredos), ferramentas aprovadas,
+      revisão humana obrigatória, registro de uso no PR, orçamento de custo e
+      uso de agentes. Formato curto, no máximo uma página, com regras de pode
+      e não pode e um exemplo para cada. No fim, liste os pontos que precisam
+      de validação jurídica e de segurança, considerando a LGPD.
+    explicacao: Contexto, temas, formato aplicável e limites do que a IA pode afirmar.
+  - id: i18-l6-julgue
+    tipo: julgue-a-ia
+    topico: governanca-ia
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: A IA revisou a política de IA do time de qualidade de uma biblioteca fictícia.
+    prompt: "Revise nossa política de uso de IA."
+    saidaIA:
+      - texto: "Inclua um orçamento mensal e um alerta quando o gasto passar de 80%."
+        temErro: false
+        porque: Correto, controla o custo.
+      - texto: "Se a IA tiver alta taxa de acerto, a revisão humana pode ser dispensada."
+        temErro: true
+        porque: Acerto alto não elimina os erros que sobram, e alguém precisa responder pelo resultado.
+      - texto: "Defina avaliações periódicas das saídas da IA usadas pelo time."
+        temErro: false
+        porque: Correto, a qualidade precisa ser medida ao longo do tempo.
+      - texto: "Esta política segue toda a legislação aplicável, não precisa de validação jurídica."
+        temErro: true
+        porque: A IA não pode garantir conformidade legal. Validação jurídica é necessária.
+    explicacao: A IA ajuda a escrever a política, mas revisão humana e validação jurídica continuam obrigatórias.

@@ -1,0 +1,128 @@
+id: estimativa-e-acompanhamento
+ilha: 18
+numero: 4
+titulo: "Estimar e acompanhar o teste"
+resumo: Estimativa é uma faixa com premissas, e acompanhar é replanejar cedo.
+duracaoMin: 9
+teoria:
+  - titulo: Técnicas de estimativa
+    texto: >-
+      Por analogia - compare com um trabalho parecido já feito. Por
+      decomposição - quebre o trabalho em tarefas pequenas e some. Por
+      especialistas - várias pessoas estimam separadas e depois conversam
+      sobre as diferenças. Toda estimativa vem com premissas (ambiente
+      disponível, versão entregue no dia combinado) que precisam ficar
+      escritas.
+  - titulo: Três pontos
+    texto: >-
+      Peça três números - otimista (O), mais provável (M) e pessimista (P).
+      Uma forma comum de combinar é a média ponderada (O + 4M + P) / 6. A
+      distância entre O e P mostra a incerteza - quanto maior, mais folga e
+      mais atenção a tarefa merece.
+    exemplo: >-
+      Testar a nova busca de uma biblioteca fictícia - O = 2 dias, M = 4
+      dias, P = 12 dias. Estimativa (2 + 16 + 12) / 6 = 5 dias, com grande
+      incerteza por causa do pessimista alto.
+  - titulo: Acompanhar e replanejar
+    texto: >-
+      Acompanhe o progresso pelo que importa - riscos cobertos, testes
+      executados e passando, defeitos abertos por severidade - e não só por
+      horas gastas. Quando o progresso desvia do plano, avise cedo e mostre
+      as opções - cortar escopo de baixo risco, mover a data, adicionar
+      gente ou aceitar mais risco residual. Quem decide é quem é dono da
+      entrega, com dados na mão.
+exercicios:
+  - id: i18-l4-tres-pontos
+    tipo: multipla-escolha
+    topico: plano-de-testes
+    enunciado: Otimista 3 dias, mais provável 5 dias e pessimista 13 dias. Quanto dá a estimativa de três pontos (O + 4M + P) / 6?
+    opcoes:
+      - "5 dias"
+      - "6 dias"
+      - "7 dias"
+      - "13 dias"
+    correta: 1
+    explicacao: (3 + 20 + 13) / 6 = 36 / 6 = 6 dias.
+  - id: i18-l4-tecnicas
+    tipo: classifique
+    topico: plano-de-testes
+    enunciado: Qual técnica de estimativa está sendo usada?
+    categorias: ["Analogia", "Decomposição", "Especialistas"]
+    itens:
+      - { texto: "A última agenda parecida levou 8 dias de teste", categoria: "Analogia" }
+      - { texto: "Somar o tempo de cada tarefa - preparar dados, testes de API, ponta a ponta, regressão", categoria: "Decomposição" }
+      - { texto: "Três testadoras estimam em segredo e depois discutem as diferenças", categoria: "Especialistas" }
+      - { texto: "A migração do módulo de multas foi parecida com a de reservas", categoria: "Analogia" }
+    explicacao: Combinar técnicas dá uma estimativa mais confiável.
+  - id: i18-l4-premissa
+    tipo: multipla-escolha
+    topico: plano-de-testes
+    enunciado: A estimativa foi de 5 dias, mas a versão chegou 3 dias atrasada no ambiente. O que deveria ter evitado a discussão de quem errou?
+    opcoes:
+      - "Estimar o dobro sempre"
+      - "Ter escrito a premissa de que a versão chegaria no dia combinado, e avisar assim que ela falhou"
+      - "Não estimar"
+      - "Trabalhar no fim de semana"
+    correta: 1
+    explicacao: Premissas escritas deixam claro o que muda a estimativa quando algo não acontece.
+  - id: i18-l4-vf-horas
+    tipo: verdadeiro-falso
+    topico: plano-de-testes
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se 80% das horas planejadas foram gastas, 80% do teste está pronto.
+    resposta: false
+    explicacao: Horas gastas não medem progresso. Riscos cobertos e testes passando medem.
+  - id: i18-l4-incerteza
+    tipo: multipla-escolha
+    topico: plano-de-testes
+    enunciado: Duas tarefas têm a mesma estimativa de três pontos, mas uma tem otimista 4 e pessimista 6, e a outra otimista 1 e pessimista 15. O que isso indica?
+    opcoes:
+      - "Nada, a estimativa é igual"
+      - "A segunda é muito mais incerta e merece mais folga e acompanhamento"
+      - "A primeira está errada"
+      - "A segunda é mais fácil"
+    correta: 1
+    explicacao: A distância entre otimista e pessimista é a medida da incerteza.
+  - id: i18-l4-ordene
+    tipo: ordene
+    topico: plano-de-testes
+    enunciado: O progresso está atrasado. Ordene a resposta.
+    itens:
+      - "Medir o desvio com dados (riscos cobertos, testes passando)"
+      - "Avisar cedo o dono da entrega"
+      - "Apresentar opções - cortar escopo de baixo risco, mover a data ou aceitar mais risco"
+      - "Registrar a decisão e atualizar o plano"
+    explicacao: Dados, transparência, opções e registro.
+  - id: i18-l4-ache-bug
+    tipo: ache-o-bug
+    topico: plano-de-testes
+    enunciado: Qual linha deste relatório de progresso semanal de uma clínica fictícia não ajuda a decidir nada?
+    formato: texto
+    linhas:
+      - "Riscos altos cobertos - 7 de 9"
+      - "Testes executados - 140 de 180, 131 passando"
+      - "Defeitos abertos - 1 alta, 4 médias"
+      - "Horas registradas pelo time - 212"
+      - "Risco para a data - os 2 riscos altos restantes dependem da API de convênios, prevista para quinta"
+    linhaComBug: 3
+    explicacao: Horas registradas não dizem se a entrega está pronta nem o que falta.
+  - id: i18-l4-julgue
+    tipo: julgue-a-ia
+    topico: plano-de-testes
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: A IA ajudou a estimar o teste de uma nova funcionalidade de uma livraria fictícia.
+    prompt: "Quanto tempo leva para testar a nova lista de desejos?"
+    saidaIA:
+      - texto: "Leva exatamente 3 dias e 4 horas."
+        temErro: true
+        porque: Sem conhecer o time e o sistema, precisão assim é falsa. Estimativa é uma faixa com premissas.
+      - texto: "Quebre em tarefas - preparar dados, testes de API, interface e regressão."
+        temErro: false
+        porque: Correto, decomposição ajuda.
+      - texto: "Compare com funcionalidades parecidas que o time já testou."
+        temErro: false
+        porque: Correto, analogia usa dados do próprio time.
+      - texto: "Não precisa registrar premissas, a estimativa é suficiente."
+        temErro: true
+        porque: Sem premissas, ninguém sabe o que invalida a estimativa.
+    explicacao: A IA ajuda a decompor e lembrar tarefas. Os números vêm do histórico do time.

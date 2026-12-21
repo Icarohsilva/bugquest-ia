@@ -1,0 +1,134 @@
+id: paineis-de-qualidade
+ilha: 18
+numero: 5
+titulo: "Painéis e métricas de qualidade"
+resumo: Um bom painel responde a perguntas de decisão. O resto é enfeite.
+duracaoMin: 10
+teoria:
+  - titulo: Comece pela pergunta
+    texto: >-
+      Antes de escolher um gráfico, pergunte quem vai ler e que decisão vai
+      tomar. A diretoria quer saber se pode lançar e qual risco sobra. O time
+      quer saber onde está quebrando e o que atrapalha o fluxo. Cada
+      indicador do painel precisa responder a uma pergunta dessas. Se ninguém
+      muda de ideia por causa dele, saia do painel.
+  - titulo: Indicadores úteis
+    texto: >-
+      Cobertura dos riscos, defeitos escapados para produção (por severidade),
+      tempo para corrigir defeitos, taxa de testes instáveis, tempo da
+      pipeline e tendências ao longo das semanas. As métricas da pesquisa
+      DORA (frequência de deploy, tempo entre o commit e a produção, taxa de
+      mudanças que falham e tempo para se recuperar de uma falha) mostram a
+      saúde da entrega como um todo.
+  - titulo: Métricas que atrapalham
+    texto: >-
+      Quantidade de casos de teste, bugs achados por testador e percentual de
+      cobertura de código como meta viram números que as pessoas otimizam em
+      vez de melhorar a qualidade. É a lei de Goodhart - quando uma medida
+      vira meta, deixa de ser uma boa medida. Use métricas para aprender sobre
+      o sistema, nunca para ranquear pessoas.
+  - titulo: Contexto e tendência
+    texto: >-
+      Um número sozinho engana. Mostre a tendência (está melhorando ou
+      piorando?), o alvo combinado e uma linha de contexto (por que mudou).
+      Prefira poucos indicadores, atualizados automaticamente a partir da
+      pipeline, a muitos atualizados à mão.
+    exemplo: >-
+      Defeitos escapados - 3 neste mês (eram 9 há três meses). Queda depois
+      dos testes de contrato na API de reservas.
+exercicios:
+  - id: i18-l5-pergunta
+    tipo: multipla-escolha
+    topico: paineis-qualidade
+    enunciado: Qual é o primeiro passo para montar um painel de qualidade?
+    opcoes:
+      - "Escolher a ferramenta de gráficos"
+      - "Descobrir quem vai ler e que decisões precisa tomar"
+      - "Colocar todas as métricas disponíveis"
+      - "Copiar o painel de outra empresa"
+    correta: 1
+    explicacao: Indicador sem decisão por trás é enfeite.
+  - id: i18-l5-util
+    tipo: classifique
+    topico: paineis-qualidade
+    enunciado: Cada indicador apoia decisões ou tende a atrapalhar?
+    categorias: ["Apoia decisões", "Tende a atrapalhar"]
+    itens:
+      - { texto: "Defeitos escapados para produção por severidade, com tendência", categoria: "Apoia decisões" }
+      - { texto: "Riscos altos cobertos e passando", categoria: "Apoia decisões" }
+      - { texto: "Taxa de testes instáveis na pipeline", categoria: "Apoia decisões" }
+      - { texto: "Ranking de bugs achados por testador", categoria: "Tende a atrapalhar" }
+      - { texto: "Quantidade total de casos de teste escritos", categoria: "Tende a atrapalhar" }
+      - { texto: "Meta de 100% de cobertura de código", categoria: "Tende a atrapalhar" }
+    explicacao: Métricas que viram meta individual ou volume costumam ser manipuladas sem melhorar nada.
+  - id: i18-l5-goodhart
+    tipo: multipla-escolha
+    topico: paineis-qualidade
+    enunciado: O time passou a ser cobrado por quantidade de bugs registrados. Em um mês, os registros dobraram, mas a qualidade não mudou. O que aconteceu?
+    opcoes:
+      - "O sistema piorou de repente"
+      - "A medida virou meta e as pessoas passaram a dividir e registrar bugs pequenos para bater o número"
+      - "Os testadores ficaram mais competentes"
+      - "É coincidência"
+    correta: 1
+    explicacao: É a lei de Goodhart. Métrica para aprender, não para premiar ou punir.
+  - id: i18-l5-dora
+    tipo: classifique
+    topico: paineis-qualidade
+    enunciado: A métrica DORA mede velocidade ou estabilidade da entrega?
+    categorias: ["Velocidade", "Estabilidade"]
+    itens:
+      - { texto: "Frequência de deploy", categoria: "Velocidade" }
+      - { texto: "Tempo entre o commit e a produção", categoria: "Velocidade" }
+      - { texto: "Taxa de mudanças que falham em produção", categoria: "Estabilidade" }
+      - { texto: "Tempo para se recuperar de uma falha", categoria: "Estabilidade" }
+    explicacao: Times bons melhoram as duas juntas. Velocidade sem estabilidade só entrega bug mais rápido.
+  - id: i18-l5-vf-numero
+    tipo: verdadeiro-falso
+    topico: paineis-qualidade
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um indicador mostrado sem tendência, sem alvo e sem contexto já é suficiente para a diretoria decidir.
+    resposta: false
+    explicacao: Um número solto não diz se está bom, se está melhorando nem por quê.
+  - id: i18-l5-ache-bug
+    tipo: ache-o-bug
+    topico: paineis-qualidade
+    enunciado: Qual indicador deste painel de uma agenda fictícia, feito para a diretoria decidir o lançamento, deveria sair?
+    formato: texto
+    linhas:
+      - "Riscos altos cobertos e passando - 9 de 10 (o restante tem plano para quinta)"
+      - "Defeitos abertos de severidade alta - 0 (eram 3 na semana passada)"
+      - "Linhas de código de teste escritas no mês - 14.200"
+      - "Defeitos escapados no último lançamento - 2 médios, já corrigidos"
+    linhaComBug: 2
+    explicacao: Volume de código de teste não ajuda a decidir o lançamento e incentiva escrever mais, não melhor.
+  - id: i18-l5-ordene
+    tipo: ordene
+    topico: paineis-qualidade
+    enunciado: Ordene a criação de um painel de qualidade.
+    itens:
+      - "Listar quem vai ler e as decisões que toma"
+      - "Escolher poucos indicadores que respondem a essas decisões"
+      - "Automatizar a coleta a partir da pipeline e das ferramentas"
+      - "Mostrar tendência, alvo e contexto, e revisar o painel com quem lê"
+    explicacao: Pergunta, indicador, automação e revisão.
+  - id: i18-l5-julgue
+    tipo: julgue-a-ia
+    topico: paineis-qualidade
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: A IA sugeriu um painel de qualidade para o time de uma livraria fictícia.
+    prompt: "Sugira indicadores para o nosso painel de qualidade."
+    saidaIA:
+      - texto: "Mostre o tempo da pipeline e a taxa de testes instáveis, que afetam o dia a dia do time."
+        temErro: false
+        porque: Correto, apoiam decisões do time.
+      - texto: "Inclua um ranking de produtividade por testador para motivar o time."
+        temErro: true
+        porque: Ranquear pessoas distorce o comportamento e destrói a colaboração.
+      - texto: "Quanto mais indicadores, melhor o painel."
+        temErro: true
+        porque: Excesso esconde o que importa. Poucos indicadores ligados a decisões.
+      - texto: "Mostre a tendência das últimas semanas, não só o número de hoje."
+        temErro: false
+        porque: Correto.
+    explicacao: Painel bom é curto, ligado a decisões e nunca ranqueia pessoas.

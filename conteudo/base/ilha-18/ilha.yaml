@@ -1,0 +1,47 @@
+# Ilha 18, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 18
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 18
+  titulo: "A Central de Qualidade da Loja Bugada"
+  contexto: >-
+    A Loja Bugada se prepara para {{marco}}. Você assumiu a coordenação de
+    qualidade e precisa mostrar, com um plano baseado em risco, um painel e
+    uma política de IA, se a loja está pronta. O painel vai ser apresentado
+    para {{publico}}.
+  requisitos:
+    - "Faça a análise de riscos de {{marco}} usando a ESPECIFICACAO.md (RN01 a RN20) e o que você aprendeu nas ilhas anteriores. Dê probabilidade e impacto a cada risco e monte a matriz."
+    - "Escreva um plano de testes enxuto baseado nesses riscos - escopo, fora do escopo, abordagem por nível de risco, ambientes, critérios de entrada e de saída, papéis e cronograma."
+    - "Estime o esforço com a técnica de três pontos para as principais atividades e diga qual folga você reservou e por quê."
+    - "Monte um painel de qualidade para {{publico}} com no máximo seis indicadores, usando dados reais das suítes que você construiu nas ilhas anteriores (resultados da CI, testes instáveis, cobertura dos riscos, defeitos abertos por severidade)."
+    - "Escreva a política de uso de IA do time de qualidade da loja - dados permitidos, ferramentas, revisão humana, registro de uso, custo e avaliação das saídas."
+    - "Termine com uma recomendação clara - pronto, pronto com ressalvas ou não pronto - apoiada no painel e no risco residual."
+  restricoes:
+    - "Use só a sua cópia local da loja e dados sintéticos."
+    - "Nenhum indicador pode virar meta individual de pessoas (por exemplo, bugs achados por testador)."
+  entregaveis:
+    - "Um arquivo entrega-ilha-18.md com: a matriz de riscos, o plano de testes, a estimativa, a política de IA e a recomendação final."
+    - "O painel (HTML, planilha ou imagem gerada a partir dos dados) e o link do PR que gera os dados dele."
+  criteriosAceite:
+    - "Cada risco alto tem testes ligados a ele, e o plano diz o que não será testado e por quê."
+    - "Cada indicador do painel responde a uma pergunta de decisão de quem vai ler."
+    - "A política de IA é aplicável - diz o que pode, o que não pode e quem revisa."
+    - "A recomendação final é coerente com os dados e declara o risco residual."
+  variaveis:
+    marco:
+      - "o primeiro lançamento público"
+      - "a campanha de Black Friday"
+      - "a troca do modelo de IA que atende a assistente Bia"
+    publico:
+      - "a diretoria"
+      - "o time de desenvolvimento"
+  perguntasDecisao:
+    - "Qual risco você aceitou sem testar a fundo, e por quê?"
+    - "Qual indicador você tirou do painel por não ajudar em nenhuma decisão?"
+    - "Que uso de IA a sua política proíbe, e o que levaria você a rever essa regra?"
+  rubrica: padrao

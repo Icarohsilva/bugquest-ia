@@ -47,7 +47,7 @@ Abra **http://localhost:5173** no navegador. Em menos de 2 minutos você está n
 
 ## Como funciona
 
-- **18 ilhas em 4 temporadas**, uma ou duas por mês. As Ilhas 1 (Fundamentos de teste e qualidade), 2 (Fundamentos de IA generativa para QA), 3 (Requisitos e design de testes), 4 (Execução e testes exploratórios), 5 (Reporte e gestão de defeitos), 6 (Automação e CI), 7 (Testes de unidade, integração e componentes), 8 (Automação Web), 9 (Automação de API REST), 10 (Testes de banco de dados), 11 (Testes mobile), 12 (Acessibilidade), 13 (Testes de servidores MCP), 14 (Testes de aplicações com IA), 15 (Testes de performance), 16 (Testes de segurança) e 17 (Gestão de dados de teste) já vêm prontas: 105 lições e 842 exercícios.
+- **18 ilhas em 4 temporadas**, uma ou duas por mês. As Ilhas 1 (Fundamentos de teste e qualidade), 2 (Fundamentos de IA generativa para QA), 3 (Requisitos e design de testes), 4 (Execução e testes exploratórios), 5 (Reporte e gestão de defeitos), 6 (Automação e CI), 7 (Testes de unidade, integração e componentes), 8 (Automação Web), 9 (Automação de API REST), 10 (Testes de banco de dados), 11 (Testes mobile), 12 (Acessibilidade), 13 (Testes de servidores MCP), 14 (Testes de aplicações com IA), 15 (Testes de performance), 16 (Testes de segurança), 17 (Gestão de dados de teste) e 18 (Gestão de testes e qualidade) já vêm prontas: 111 lições e 890 exercícios.
 - **8 tipos de exercício**: múltipla escolha, verdadeiro ou falso, ache o bug, complete o Gherkin, ordene, classifique, julgue a IA e melhore o prompt. Os mini-desafios práticos ficam na Loja Bugada (o mini-desafio de código dentro do jogo está no [ROADMAP](ROADMAP.md)).
 - **Gamificação**: XP, 5 vidas por dia, ofensiva com congelamento, conquistas, liga semanal (você contra você da semana passada) e níveis de Estagiário(a) de QA até Arquiteto(a) de Qualidade com IA.
 - **Revisão espaçada**: o que você erra volta no momento certo.
@@ -60,13 +60,13 @@ Seus dados ficam **só no seu computador** (navegador + pasta `meu-progresso/`).
 
 ## Escolha como usar a IA
 
-As Ilhas 1 a 17 funcionam sem IA. A partir da Ilha 18, o conteúdo é gerado na hora com pesquisa atualizada. Você escolhe:
+As 18 ilhas já vêm prontas e funcionam sem IA. A IA é opcional: ela atualiza as fontes de estudo de cada ilha com pesquisa recente e corrige as avaliações práticas com a rubrica pública. Você escolhe:
 
 ### Modo A: dentro do jogo
 
 1. Abra **Configurações** e escolha “Modo A”.
 2. Escolha o provedor:
-   - **Anthropic (Claude)**: crie a chave em https://console.anthropic.com/settings/keys, copie e cole no campo “Chave de API”. Gerar uma ilha custa alguns centavos a poucos dólares, conforme o modelo. O jogo mostra a estimativa **antes** de gerar e registra o gasto no Mentor.
+   - **Anthropic (Claude)**: crie a chave em https://console.anthropic.com/settings/keys, copie e cole no campo “Chave de API”. Cada uso (atualizar fontes ou corrigir uma avaliação) custa de alguns centavos a poucos dólares, conforme o modelo. O jogo mostra a estimativa **antes** de gerar e registra o gasto no Mentor.
    - **Ollama (grátis, no seu computador)**: siga o passo a passo abaixo.
    - **OpenAI ou Gemini**: cole a chave e o nome exato do modelo, que aparece no painel do provedor.
 3. A chave fica só no seu navegador e só é enviada para o provedor escolhido.
@@ -94,7 +94,7 @@ Sem chave dentro do jogo. Você conversa com o agente no terminal e ele cria os 
 | Comando | O que faz |
 | --- | --- |
 | `/comecar` | Confere a instalação e explica os primeiros passos |
-| `/proxima-ilha 18` | Pesquisa fontes e gera lições, exercícios e avaliação da ilha |
+| `/proxima-ilha 2` | Gera uma versão própria da ilha em `meu-progresso/` (o jogo continua mostrando o conteúdo pronto da ilha) |
 | `/avaliar 1` | Corrige sua avaliação prática com a rubrica pública |
 | `/atualizar-curadoria 2` | Refaz a pesquisa de fontes, respeitando seu orçamento |
 | `/certificado` | Lista seus certificados e ajuda a postar no LinkedIn |
@@ -163,7 +163,7 @@ Ranking e verificação de certificados: https://icarohsilva.github.io/bugquest-
 ```
 app/              o jogo (Vite + React + TypeScript + Tailwind + Zustand + Zod)
 app-referencia/   a Loja Bugada (Node, sem dependências além do SDK opcional)
-conteudo/         grade das 18 ilhas, Ilhas 1 a 17, rubricas e JSON Schemas
+conteudo/         grade das 18 ilhas, Ilhas 1 a 18, rubricas e JSON Schemas
 curadoria/        fontes externas verificadas
 alunos/           progresso público de quem participa do Modo comunidade
 comunidade/       pesquisas de fontes compartilhadas

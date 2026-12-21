@@ -3,7 +3,7 @@
 ## ✅ Versão 0.1 (MVP, dezembro de 2026)
 
 - Jogo local: onboarding em 5 telas, mapa da trilha, 8 tipos de exercício, vidas, ofensiva com congelamento, conquistas, revisão espaçada, níveis e liga semanal.
-- Ilhas 1 a 17 completas (105 lições, 842 exercícios, avaliação prática e certificado em cada uma).
+- Ilhas 1 a 18 completas (111 lições, 890 exercícios, avaliação prática e certificado em cada uma).
 - Camada de IA: Anthropic (com pesquisa na web), Ollama, OpenAI e Gemini; Gerador da próxima ilha com estimativa de custo.
 - Modo B: `CLAUDE.md`, `AGENTS.md` e comandos em `.claude/commands/`.
 - Loja Bugada com 17 defeitos plantados e gabarito codificado.
@@ -13,7 +13,7 @@
 ## 🔜 Próximos passos
 
 ### Conteúdo
-1. Escrever pela comunidade as Ilhas 2 a 4 (Temporada 1 completa sem precisar de IA).
+1. Revisão humana das 18 ilhas, conferindo nas fontes oficiais os trechos escritos sem verificação (leis, normas e listas OWASP), e inclusão dessas fontes na curadoria.
 2. Mini-desafio de código executável no navegador (sandbox com Web Worker).
 3. Lição de reaquecimento personalizada por tópico fraco.
 4. Mais 2 apps de referência: uma API de banco fictício e um chatbot RAG com defeitos.

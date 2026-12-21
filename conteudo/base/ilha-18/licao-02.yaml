@@ -1,0 +1,130 @@
+id: analise-de-riscos
+ilha: 18
+numero: 2
+titulo: "Análise de riscos na prática"
+resumo: De onde vêm os riscos, como ligá-los aos testes e como usar a IA sem terceirizar o julgamento.
+duracaoMin: 9
+teoria:
+  - titulo: Onde procurar riscos
+    texto: >-
+      Bons sinais de probabilidade - código complexo, código que mudou
+      muito, tecnologia nova para o time, integrações com terceiros e
+      histórico de defeitos na área. Bons sinais de impacto - dinheiro,
+      dados pessoais, segurança, obrigação legal, quantidade de pessoas
+      afetadas e reputação. Junte pessoas de negócio, desenvolvimento,
+      suporte e teste numa conversa curta - cada uma enxerga riscos que as
+      outras não veem.
+  - titulo: Ligar risco a teste
+    texto: >-
+      Cada risco relevante precisa apontar para os testes que o reduzem, e
+      cada teste importante deve apontar para um risco ou requisito. Essa
+      rastreabilidade responde a pergunta que a gestão sempre faz - o que
+      ainda não foi coberto? Uma tabela simples (risco, nível, testes,
+      situação) costuma bastar.
+    exemplo: >-
+      Biblioteca fictícia - R1 (multa calculada errada, alto) liga a 6 testes
+      de unidade de fronteira, 1 teste de API e 1 cenário de ponta a ponta.
+      Situação - 8 de 8 passando.
+  - titulo: IA na análise de riscos
+    texto: >-
+      A IA é boa para fazer brainstorming de riscos a partir de uma descrição
+      e lembrar categorias esquecidas (acessibilidade, desempenho,
+      privacidade). Mas ela não conhece o seu negócio, o histórico de
+      defeitos nem as pessoas afetadas. Use a lista dela como ponto de
+      partida e decida as notas com o time.
+exercicios:
+  - id: i18-l2-sinais
+    tipo: classifique
+    topico: teste-baseado-em-risco
+    enunciado: Cada fator aumenta a probabilidade ou o impacto de um risco numa livraria fictícia?
+    categorias: ["Probabilidade", "Impacto"]
+    itens:
+      - { texto: "O módulo de frete foi reescrito este mês", categoria: "Probabilidade" }
+      - { texto: "A área teve 12 defeitos no último trimestre", categoria: "Probabilidade" }
+      - { texto: "Integração nova com um parceiro de entregas", categoria: "Probabilidade" }
+      - { texto: "Envolve cobrança no cartão do cliente", categoria: "Impacto" }
+      - { texto: "Mexe com dados pessoais dos clientes", categoria: "Impacto" }
+      - { texto: "Afeta todas as compras do site", categoria: "Impacto" }
+    explicacao: Mudança, complexidade e histórico indicam chance. Dinheiro, dados e alcance indicam estrago.
+  - id: i18-l2-quem
+    tipo: multipla-escolha
+    topico: teste-baseado-em-risco
+    enunciado: Quem deve participar da identificação de riscos?
+    opcoes:
+      - "Só a pessoa de teste"
+      - "Pessoas de negócio, desenvolvimento, suporte e teste, porque cada uma enxerga riscos diferentes"
+      - "Só a gerência"
+      - "Só a IA"
+    correta: 1
+    explicacao: Visões diferentes encontram riscos diferentes. O suporte, por exemplo, sabe o que os clientes mais reclamam.
+  - id: i18-l2-rastreio
+    tipo: multipla-escolha
+    topico: teste-baseado-em-risco
+    enunciado: Para que serve ligar cada risco aos testes que o reduzem?
+    opcoes:
+      - "Para gerar mais documentos"
+      - "Para responder com dados o que ainda não foi coberto e qual risco sobra antes de entregar"
+      - "Para medir a produtividade de cada testador"
+      - "Não serve para nada"
+    correta: 1
+    explicacao: A rastreabilidade mostra cobertura de risco e o risco residual.
+  - id: i18-l2-vf-ia
+    tipo: verdadeiro-falso
+    topico: teste-baseado-em-risco
+    enunciado: Verdadeiro ou falso?
+    afirmacao: A IA conhece o histórico de defeitos e as prioridades do seu negócio, então pode definir sozinha as notas de impacto.
+    resposta: false
+    explicacao: A IA ajuda a lembrar riscos, mas as notas dependem de contexto que só o time tem.
+  - id: i18-l2-ache-bug
+    tipo: ache-o-bug
+    topico: teste-baseado-em-risco
+    enunciado: Qual linha desta tabela de rastreabilidade de uma agenda fictícia mostra um problema de cobertura?
+    formato: texto
+    linhas:
+      - "R1 alto - consulta marcada em horário ocupado. Testes T1, T2, T5. 3 de 3 passando"
+      - "R2 alto - lembrete enviado ao paciente errado. Testes - nenhum. Sem situação"
+      - "R3 médio - cancelamento sem aviso ao médico. Testes T7. 1 de 1 passando"
+      - "R4 baixo - ícone desalinhado no celular. Teste - não planejado (aceito pela gestão)"
+    linhaComBug: 1
+    explicacao: Um risco alto sem nenhum teste é lacuna de cobertura. R4 sem teste é aceitável porque a decisão foi registrada.
+  - id: i18-l2-ordene
+    tipo: ordene
+    topico: teste-baseado-em-risco
+    enunciado: Ordene uma oficina de riscos de 1 hora.
+    itens:
+      - "Apresentar a mudança e o objetivo da entrega"
+      - "Cada pessoa lista riscos em silêncio por alguns minutos"
+      - "Juntar, agrupar e tirar os repetidos"
+      - "Dar notas de probabilidade e impacto e combinar os próximos passos"
+    explicacao: Contexto, ideias individuais, convergência e decisão.
+  - id: i18-l2-julgue
+    tipo: julgue-a-ia
+    topico: teste-baseado-em-risco
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: A IA sugeriu riscos para a nova tela de pagamento de uma livraria fictícia.
+    prompt: "Liste riscos para a nova tela de pagamento."
+    saidaIA:
+      - texto: "Cobrança duplicada se a pessoa clicar duas vezes em pagar."
+        temErro: false
+        porque: Risco plausível e de impacto alto.
+      - texto: "Leitor de tela não anuncia o erro de cartão recusado."
+        temErro: false
+        porque: Risco real de acessibilidade.
+      - texto: "Como é só uma tela, não há risco de segurança."
+        temErro: true
+        porque: Tela de pagamento lida com dados de cartão e é alvo de ataques.
+      - texto: "O impacto de todos esses riscos é alto para o seu negócio, com certeza."
+        temErro: true
+        porque: A IA não conhece o negócio. O impacto se decide com o time.
+    explicacao: Aproveite as ideias e corrija as certezas que a IA não tem como ter.
+  - id: i18-l2-residual
+    tipo: multipla-escolha
+    topico: teste-baseado-em-risco
+    enunciado: O prazo acabou e um risco médio ficou só com teste leve. O que fazer?
+    opcoes:
+      - "Esconder no relatório"
+      - "Declarar o risco residual, explicar o que não foi testado e pedir que o responsável aceite (ou adie a entrega)"
+      - "Marcar como testado"
+      - "Apagar o risco da lista"
+    correta: 1
+    explicacao: Quem decide a entrega precisa saber o risco que sobrou.
