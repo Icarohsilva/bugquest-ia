@@ -1,0 +1,121 @@
+id: tdd
+ilha: 7
+numero: 2
+titulo: "TDD: vermelho, verde, refatorar"
+resumo: Escrever o teste antes do código muda o jeito de pensar o código.
+duracaoMin: 9
+teoria:
+  - titulo: O ciclo
+    texto: >-
+      O TDD (desenvolvimento guiado por testes), difundido por Kent Beck,
+      repete três passos curtos. Vermelho: escreva um teste pequeno para um
+      comportamento que ainda não existe e veja-o falhar. Verde: escreva o
+      código mais simples que faz o teste passar. Refatorar: melhore o código
+      (e os testes) sem mudar o comportamento, com todos os testes verdes.
+  - titulo: Por que ver o vermelho
+    texto: >-
+      Ver o teste falhar primeiro prova que ele é capaz de falhar. Um teste
+      que nunca foi visto vermelho pode estar verificando a coisa errada, ou
+      nada. É a primeira proteção contra testes que passam sempre.
+  - titulo: Passos pequenos
+    texto: >-
+      Comece pelo caso mais simples (nenhum item, valor zero), depois avance:
+      um caso normal, depois limites, depois erros. Cada ciclo leva minutos.
+      O TDD costuma gerar código mais fácil de testar, com menos
+      dependências escondidas, mas não substitui outros testes, como os de
+      sistema e os exploratórios.
+    exemplo: >-
+      Ciclo 1: "carrinho vazio tem desconto 0" (vermelho → return 0 → verde).
+      Ciclo 2: "2 livros, sem desconto" (já verde: anote e siga). Ciclo 3:
+      "3 livros de R$ 40, desconto de R$ 6" (vermelho → regra → verde →
+      refatorar nomes).
+exercicios:
+  - id: i7-l2-ordem
+    tipo: ordene
+    topico: tdd
+    enunciado: Ordene o ciclo do TDD.
+    itens:
+      - "Escrever um teste pequeno para o próximo comportamento"
+      - "Rodar e ver o teste falhar"
+      - "Escrever o código mais simples que faz passar"
+      - "Rodar e ver todos os testes passarem"
+      - "Refatorar mantendo os testes verdes"
+    explicacao: Vermelho, verde, refatorar. E de novo.
+  - id: i7-l2-vermelho
+    tipo: multipla-escolha
+    topico: tdd
+    enunciado: Por que é importante ver o teste falhar antes de escrever o código?
+    opcoes:
+      - "Para deixar o processo mais demorado"
+      - "Para provar que o teste consegue detectar a ausência do comportamento"
+      - "Porque a ferramenta exige"
+      - "Para gerar cobertura"
+    correta: 1
+    explicacao: Um teste que nunca falhou pode estar verificando a coisa errada.
+  - id: i7-l2-simples
+    tipo: verdadeiro-falso
+    topico: tdd
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Na fase verde, vale escrever logo a solução completa e genérica, para adiantar os próximos ciclos.
+    resposta: false
+    explicacao: O código mais simples que passa mantém os passos pequenos. Os próximos testes forçam a generalização.
+  - id: i7-l2-refatorar
+    tipo: multipla-escolha
+    topico: tdd
+    enunciado: O que NÃO deve acontecer na fase de refatorar?
+    opcoes:
+      - "Renomear variáveis para ficarem mais claras"
+      - "Remover duplicação"
+      - "Mudar o comportamento e adicionar regras novas"
+      - "Rodar os testes depois de cada mudança"
+    correta: 2
+    explicacao: Refatorar muda a estrutura, não o comportamento. Comportamento novo começa com um teste novo.
+  - id: i7-l2-primeiro
+    tipo: multipla-escolha
+    topico: tdd
+    enunciado: "Regra: pontos de fidelidade, 1 ponto a cada R$ 10. Qual é um bom primeiro teste?"
+    opcoes:
+      - "Compra de R$ 1.234,56 em terça-feira com cupom"
+      - "Compra de R$ 0,00 gera 0 pontos"
+      - "Todas as combinações de uma vez"
+      - "O relatório anual de pontos"
+    correta: 1
+    explicacao: Comece pelo caso mais simples e avance em passos pequenos.
+  - id: i7-l2-classifique
+    tipo: classifique
+    topico: tdd
+    enunciado: Em que fase do ciclo cada ação acontece?
+    categorias: ["Vermelho", "Verde", "Refatorar"]
+    itens:
+      - { texto: "Escrever it('3 livros têm 5% de desconto') sem a regra existir", categoria: "Vermelho" }
+      - { texto: "Adicionar o if que faz o teste passar", categoria: "Verde" }
+      - { texto: "Extrair o número 3 para a constante MINIMO_LIVROS", categoria: "Refatorar" }
+      - { texto: "Ver a mensagem expected 6, received 0", categoria: "Vermelho" }
+    explicacao: Cada fase tem um objetivo diferente. Misturar fases deixa os passos grandes e arriscados.
+  - id: i7-l2-limite
+    tipo: verdadeiro-falso
+    topico: tdd
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Com TDD, não é mais preciso fazer testes de sistema nem testes exploratórios.
+    resposta: false
+    explicacao: O TDD cobre o que quem programa imaginou. Integrações, usabilidade e o inesperado pedem outros testes.
+  - id: i7-l2-julgue
+    tipo: julgue-a-ia
+    topico: tdd
+    enunciado: Marque os passos da IA que fogem do TDD.
+    contexto: Você pediu à IA para conduzir um ciclo de TDD para a regra de pontos de fidelidade.
+    prompt: "Vamos fazer TDD da função calcularPontos, passo a passo."
+    saidaIA:
+      - texto: "Teste 1: calcularPontos(0) deve ser 0. Rode e veja falhar."
+        temErro: false
+        porque: Bom começo, simples e vermelho.
+      - texto: "Agora vou escrever a função inteira com todas as regras e depois os 20 testes."
+        temErro: true
+        porque: Isso é escrever o código antes dos testes, em um passo enorme.
+      - texto: "Teste 2: calcularPontos(25) deve ser 2 (arredonda para baixo)."
+        temErro: false
+        porque: Próximo passo pequeno.
+      - texto: "Na refatoração, aproveite para adicionar os pontos dobrados de terça-feira."
+        temErro: true
+        porque: Regra nova não entra na refatoração. Ela começa com um teste vermelho.
+    explicacao: A IA pode ajudar no TDD, mas tende a pular etapas. Mantenha o ritmo dos passos pequenos.

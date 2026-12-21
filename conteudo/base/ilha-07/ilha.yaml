@@ -1,0 +1,52 @@
+# Ilha 7, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 7
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 7
+  titulo: "Uma regra nova com TDD na Loja Bugada"
+  contexto: >-
+    A Loja Bugada vai ganhar uma regra nova: "{{regra}}". Ela ainda não existe
+    no código. Você vai desenvolvê-la com TDD, no repositório que criou na
+    Ilha 6 (ou num novo, com a mesma cópia da loja), usando dublês onde
+    houver dependências e medindo a força dos seus testes com cobertura e
+    teste de mutação. O time pediu atenção especial a {{atencao}}.
+  requisitos:
+    - "Escreva a regra como função nova num arquivo próprio (ex.: src/regra-nova.js), sem alterar as regras existentes da loja."
+    - "Desenvolva com TDD: registre pelo menos 5 ciclos vermelho-verde-refatorar, com um commit por ciclo (ou anotações com o teste que falhou primeiro)."
+    - "Use pelo menos um dublê de teste (por exemplo, um relógio falso para a data ou um stub para um serviço) e explique por que escolheu esse tipo de dublê."
+    - "Gere o relatório de cobertura (ex.: vitest run --coverage) e comente o que a cobertura diz e o que ela não diz sobre os seus testes."
+    - "Rode um teste de mutação (ex.: Stryker Mutator) na função nova, informe o mutation score e mate pelo menos 1 mutante sobrevivente com um teste novo."
+    - "Escreva pelo menos 1 teste de integração que chame a regra nova junto com uma regra existente da loja (ex.: calcular o total com a regra nova e o frete), e explique o que ele verifica que os testes de unidade não verificam."
+  restricoes:
+    - "Não corrija os defeitos plantados da loja."
+    - "Nenhum segredo no repositório."
+  entregaveis:
+    - "Um arquivo entrega-ilha-07.md com: a regra, o histórico dos ciclos TDD, os dublês usados, a cobertura comentada, o resultado da mutação antes e depois, e o teste de integração."
+    - "O código e os testes no seu repositório, com a pipeline da Ilha 6 rodando."
+  criteriosAceite:
+    - "O histórico mostra testes escritos antes do código, em passos pequenos."
+    - "Os testes seguem o padrão preparar-agir-verificar, com nomes que descrevem o comportamento."
+    - "Os dublês isolam dependências sem amarrar o teste a detalhes de implementação."
+    - "A análise de cobertura e de mutação é correta e crítica, e o mutante sobrevivente foi morto com um teste significativo."
+    - "O teste de integração verifica a combinação de partes, e não repete um teste de unidade."
+  variaveis:
+    regra:
+      - "cupom ANIVERSARIO: 15% de desconto no mês de aniversário do cliente, uma vez por ano"
+      - "frete expresso: entrega em 1 dia útil para CEPs que começam com 0 ou 1, custando o dobro do frete normal, só até as 14h"
+      - "leve 3, pague 2: a cada 3 unidades do mesmo produto no carrinho, 1 unidade sai de graça, sem acumular com cupons percentuais"
+      - "pontos de fidelidade: 1 ponto a cada R$ 10,00 do subtotal, arredondado para baixo, com pontos dobrados às terças-feiras"
+    atencao:
+      - "datas e horários"
+      - "valores-limite"
+      - "combinação com cupons existentes"
+      - "arredondamento de centavos"
+  perguntasDecisao:
+    - "Qual teste você escreveu primeiro e por quê?"
+    - "Que mutante sobreviveu e o que ele revelou sobre os seus testes?"
+    - "Onde você decidiu NÃO usar dublê, e por quê?"
+  rubrica: padrao

@@ -1,0 +1,128 @@
+id: teste-de-mutacao
+ilha: 7
+numero: 5
+titulo: "Teste de mutação: quem testa os testes?"
+resumo: Uma ferramenta estraga o código de propósito e vê se os seus testes percebem.
+duracaoMin: 9
+teoria:
+  - titulo: A ideia
+    texto: >-
+      O teste de mutação cria várias cópias do código, cada uma com uma
+      pequena alteração (um mutante): trocar >= por >, + por -, true por
+      false, apagar uma linha, devolver uma string vazia. Depois roda a suíte
+      contra cada mutante. Se algum teste falha, o mutante foi "morto": seus
+      testes perceberam a mudança. Se todos passam, o mutante "sobreviveu":
+      existe um defeito possível que a suíte não pega.
+  - titulo: O placar
+    texto: >-
+      O mutation score é a proporção de mutantes mortos entre os mutantes
+      válidos: mortos ÷ (total - equivalentes). Mutantes equivalentes são
+      mudanças que não alteram o comportamento (por exemplo, trocar a ordem
+      de uma soma) e não podem ser mortos. Diferente da cobertura, o score
+      mede se os testes verificam, não só se executam.
+    exemplo: >-
+      40 mutantes, 2 equivalentes, 30 mortos: score = 30 ÷ 38 ≈ 79%.
+  - titulo: Na prática
+    texto: >-
+      Ferramentas como Stryker Mutator (JavaScript, TypeScript, C#, Scala) e
+      PIT (Java) automatizam o processo. A mutação é lenta, então rode nas
+      partes críticas ou só nos arquivos alterados do PR. Para cada mutante
+      sobrevivente, pergunte: falta um teste? Falta uma asserção? Ou é um
+      mutante equivalente?
+exercicios:
+  - id: i7-l5-definicao
+    tipo: multipla-escolha
+    topico: teste-de-mutacao
+    enunciado: O que significa um mutante sobrevivente?
+    opcoes:
+      - "Que o código tem um defeito"
+      - "Que uma mudança no código não foi detectada por nenhum teste"
+      - "Que a ferramenta travou"
+      - "Que o teste é lento"
+    correta: 1
+    explicacao: O mutante sobrevivente mostra um defeito possível que a suíte deixaria passar.
+  - id: i7-l5-score
+    tipo: multipla-escolha
+    topico: teste-de-mutacao
+    enunciado: "50 mutantes no total, 5 equivalentes e 36 mortos. Qual é o mutation score?"
+    opcoes:
+      - "72%"
+      - "80%"
+      - "90%"
+      - "36%"
+    correta: 1
+    explicacao: "36 ÷ (50 - 5) = 36 ÷ 45 = 0,80, ou 80%."
+  - id: i7-l5-matar
+    tipo: multipla-escolha
+    topico: teste-de-mutacao
+    enunciado: "Na regra da livraria (5% a partir de 3 livros), sobreviveu o mutante que troca quantidade >= 3 por quantidade > 3. Que teste o mata?"
+    opcoes:
+      - "Um teste com 10 livros"
+      - "Um teste com exatamente 3 livros esperando desconto"
+      - "Um teste com 0 livros"
+      - "Nenhum teste mata esse mutante"
+    correta: 1
+    explicacao: Só o valor-limite diferencia >= de >. A mutação e a análise de valor-limite (Ilha 3) se encontram aqui.
+  - id: i7-l5-operadores
+    tipo: classifique
+    topico: teste-de-mutacao
+    enunciado: Que tipo de mutação é cada alteração?
+    categorias: ["Operador relacional", "Operador aritmético", "Valor booleano", "Remoção de instrução"]
+    itens:
+      - { texto: "pontos >= 10 vira pontos < 10", categoria: "Operador relacional" }
+      - { texto: "total * 0.05 vira total / 0.05", categoria: "Operador aritmético" }
+      - { texto: "return true vira return false", categoria: "Valor booleano" }
+      - { texto: "A linha enviarEmail(cliente) é apagada", categoria: "Remoção de instrução" }
+    explicacao: Cada operador imita um tipo comum de erro humano.
+  - id: i7-l5-equivalente
+    tipo: verdadeiro-falso
+    topico: teste-de-mutacao
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Todo mutante sobrevivente indica que falta um teste.
+    resposta: false
+    explicacao: Alguns são equivalentes e não mudam o comportamento. Analise antes de escrever testes à toa.
+  - id: i7-l5-ache-bug
+    tipo: ache-o-bug
+    topico: teste-de-mutacao
+    enunciado: "O mutante que apaga a linha enviarEmail(cliente) sobreviveu a estes testes. Qual linha explica isso?"
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "it('confirma o pedido', async () => {"
+      - "  const email = { enviar: vi.fn() };"
+      - "  const r = await confirmarPedido(pedido, email);"
+      - "  expect(r.status).toBe('confirmado');"
+      - "});"
+    linhaComBug: 3
+    explicacao: O teste só verifica o status. Falta verificar que email.enviar foi chamado, por exemplo com expect(email.enviar).toHaveBeenCalledOnce().
+  - id: i7-l5-cobertura
+    tipo: multipla-escolha
+    topico: teste-de-mutacao
+    enunciado: Uma suíte tem 100% de cobertura e 40% de mutation score. O que isso indica?
+    opcoes:
+      - "Que a suíte é excelente"
+      - "Que os testes executam todo o código, mas verificam pouco"
+      - "Que a ferramenta de mutação está quebrada"
+      - "Que falta cobertura"
+    correta: 1
+    explicacao: É o sinal clássico de asserções fracas.
+  - id: i7-l5-julgue
+    tipo: julgue-a-ia
+    topico: teste-de-mutacao
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você pediu à IA para explicar o relatório de mutação ao time.
+    prompt: "Explique o teste de mutação e como usar o relatório."
+    saidaIA:
+      - texto: "Cada mutante é uma pequena alteração no código; se algum teste falha, ele foi morto."
+        temErro: false
+        porque: Correto.
+      - texto: "Para aumentar o score rápido, apague o código que gera mutantes sobreviventes."
+        temErro: true
+        porque: Isso remove comportamento do produto para enganar a métrica.
+      - texto: "Rode a mutação primeiro nas regras de negócio críticas, porque é um processo lento."
+        temErro: false
+        porque: Boa prática.
+      - texto: "Mutation score alto garante que o produto não tem defeitos."
+        temErro: true
+        porque: Mede a força dos testes contra mutações simples, não a ausência de defeitos.
+    explicacao: Toda métrica vira armadilha quando vira meta. Use a mutação para melhorar os testes.

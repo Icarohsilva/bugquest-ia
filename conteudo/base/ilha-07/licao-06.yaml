@@ -1,0 +1,132 @@
+id: componentes-e-integracao
+ilha: 7
+numero: 6
+titulo: "Testes de componentes e integração"
+resumo: As peças funcionam sozinhas. Agora, juntas.
+duracaoMin: 9
+teoria:
+  - titulo: Testes de integração
+    texto: >-
+      Testes de integração verificam se partes funcionam juntas: a API com o
+      banco, o cálculo do carrinho com o frete e os cupons, o sistema com um
+      serviço externo. Eles pegam problemas que os testes de unidade não
+      veem, como formatos diferentes entre módulos, ordem de chamadas e
+      configurações. Use dependências reais quando forem rápidas e
+      controláveis (um banco em memória, um servidor local) e dublês para o
+      que é externo.
+    exemplo: >-
+      A Loja Bugada tem testes de API que sobem o servidor numa porta livre,
+      fazem requisições HTTP e verificam as respostas, usando um banco
+      SQLite em memória.
+  - titulo: Testes de componentes de interface
+    texto: >-
+      Um componente (um botão de cupom, um formulário de cadastro) pode ser
+      testado sozinho, renderizado num ambiente de teste, sem subir o site
+      inteiro. Bibliotecas como a Testing Library incentivam buscar elementos
+      como o usuário buscaria (pelo papel e pelo nome acessível, como
+      getByRole('button', { name: 'Aplicar' })) e verificar o que aparece na
+      tela, não o estado interno do componente.
+  - titulo: Contratos
+    texto: >-
+      Quando dois sistemas conversam, um teste de contrato verifica se o
+      formato combinado (campos, tipos, códigos de status) continua valendo
+      dos dois lados. Assim, um stub usado nos testes de unidade não fica
+      diferente da API real sem ninguém perceber.
+exercicios:
+  - id: i7-l6-unidade-integracao
+    tipo: classifique
+    topico: testes-de-componentes
+    enunciado: Unidade ou integração?
+    categorias: ["Unidade", "Integração"]
+    itens:
+      - { texto: "calcularPontos(25) devolve 2", categoria: "Unidade" }
+      - { texto: "POST /api/pedidos grava no banco em memória e devolve 201", categoria: "Integração" }
+      - { texto: "O total do carrinho combina desconto do cupom e frete corretamente", categoria: "Integração" }
+      - { texto: "validarEmail('ana@') devolve false", categoria: "Unidade" }
+    explicacao: Integração verifica a combinação de partes, inclusive dados que passam de uma para outra.
+  - id: i7-l6-o-que-pega
+    tipo: multipla-escolha
+    topico: testes-de-componentes
+    enunciado: O módulo de frete devolve o valor em centavos (1500) e o carrinho espera reais (15.00). Que tipo de teste pega isso?
+    opcoes:
+      - "Teste de unidade do frete com stub do carrinho"
+      - "Teste de integração entre carrinho e frete"
+      - "Teste de usabilidade"
+      - "Nenhum"
+    correta: 1
+    explicacao: Cada módulo pode estar certo sozinho. O problema está na combinação.
+  - id: i7-l6-role
+    tipo: multipla-escolha
+    topico: testes-de-componentes
+    enunciado: Qual forma de encontrar o botão num teste de componente é mais robusta e acessível?
+    opcoes:
+      - "document.querySelector('.btn-azul-3')"
+      - "getByRole('button', { name: 'Aplicar cupom' })"
+      - "O terceiro botão da página"
+      - "O botão na posição x=320, y=410"
+    correta: 1
+    explicacao: Buscar pelo papel e pelo nome acessível imita o usuário e ainda falha se o botão perder o nome acessível.
+  - id: i7-l6-ache-bug
+    tipo: ache-o-bug
+    topico: testes-de-componentes
+    enunciado: Qual linha deixa este teste de componente acoplado à implementação?
+    formato: codigo
+    linguagem: typescript
+    linhas:
+      - "it('mostra o desconto após aplicar o cupom', async () => {"
+      - "  render(<CampoCupom total={100} />);"
+      - "  await user.type(screen.getByLabelText('Cupom'), 'BEMVINDO10');"
+      - "  await user.click(screen.getByRole('button', { name: 'Aplicar' }));"
+      - "  expect(componente.state.descontoInterno).toBe(10);"
+      - "});"
+    linhaComBug: 4
+    explicacao: "O teste olha o estado interno. Se a implementação mudar, quebra sem motivo. Verifique o que o usuário vê, como o texto Desconto R$ 10,00 na tela."
+  - id: i7-l6-contrato
+    tipo: verdadeiro-falso
+    topico: testes-de-componentes
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um teste de contrato ajuda a garantir que o stub usado nos testes continua igual ao formato da API real.
+    resposta: true
+    explicacao: Sem isso, os testes de unidade podem passar com um formato que a API não usa mais.
+  - id: i7-l6-real-ou-duble
+    tipo: classifique
+    topico: testes-de-componentes
+    enunciado: Num teste de integração da API da loja, use a dependência real ou um dublê?
+    categorias: ["Real (controlada)", "Dublê"]
+    itens:
+      - { texto: "Banco SQLite em memória", categoria: "Real (controlada)" }
+      - { texto: "Gateway de pagamento de terceiros", categoria: "Dublê" }
+      - { texto: "Servidor HTTP da própria loja numa porta local", categoria: "Real (controlada)" }
+      - { texto: "Serviço de envio de e-mails para clientes", categoria: "Dublê" }
+    explicacao: Use o real quando ele é rápido e controlável. Faça dublê do que é externo, caro ou tem efeitos no mundo real.
+  - id: i7-l6-ordene
+    tipo: ordene
+    topico: testes-de-componentes
+    enunciado: Ordene um teste de integração da API.
+    itens:
+      - "Subir o servidor numa porta livre com banco em memória"
+      - "Preparar os dados necessários pela própria API"
+      - "Fazer a requisição que está sendo testada"
+      - "Verificar status e corpo da resposta"
+      - "Desligar o servidor no fim"
+    explicacao: Cada execução começa limpa e termina limpa, o que evita testes instáveis.
+  - id: i7-l6-julgue
+    tipo: julgue-a-ia
+    topico: testes-de-componentes
+    enunciado: Marque as recomendações da IA que têm ERRO.
+    contexto: Você pediu uma estratégia para testar o formulário de cadastro.
+    prompt: "Como testar o componente de formulário de cadastro?"
+    saidaIA:
+      - texto: "Busque os campos pelo rótulo, como getByLabelText('E-mail')."
+        temErro: false
+        porque: Boa prática, e ainda verifica que o campo tem rótulo.
+      - texto: "Verifique a mensagem de erro que aparece para e-mail inválido."
+        temErro: false
+        porque: Verifica o que o usuário vê.
+      - texto: "Use seletores pela classe CSS, porque são os mais estáveis."
+        temErro: true
+        porque: Classes mudam com o visual. Papel, rótulo e texto são mais estáveis e acessíveis.
+      - texto: "Teste o componente sempre pelo site completo no navegador, nunca isolado."
+        temErro: true
+        porque: Testar isolado é mais rápido e focado. O fluxo completo fica para poucos testes ponta a ponta.
+    explicacao: Testes de componente bons imitam o usuário e ficam na camada certa da pirâmide.

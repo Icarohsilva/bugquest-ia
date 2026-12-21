@@ -1,0 +1,140 @@
+id: teste-de-unidade
+ilha: 7
+numero: 1
+titulo: "Testes de unidade legíveis"
+resumo: Um bom teste de unidade é curto, rápido e conta uma história que qualquer pessoa entende.
+duracaoMin: 8
+teoria:
+  - titulo: O que é uma unidade
+    texto: >-
+      Uma unidade é a menor parte que faz sentido testar sozinha: uma função,
+      uma classe, um módulo pequeno. Testes de unidade rodam em milissegundos,
+      não usam rede nem banco de verdade e apontam exatamente onde está o
+      problema quando falham.
+  - titulo: Preparar, agir, verificar
+    texto: >-
+      O padrão AAA (Arrange, Act, Assert) organiza o teste em três blocos:
+      preparar os dados, executar a ação e verificar o resultado. Um teste
+      verifica um comportamento. Se você precisa de "e" no nome ("calcula o
+      desconto e envia e-mail"), provavelmente são dois testes.
+    exemplo: >-
+      it('dá 5% de desconto a partir de 3 livros'): preparar carrinho com 3
+      livros de R$ 40; agir calculando o desconto; verificar que o desconto é
+      R$ 6,00.
+  - titulo: Propriedades de um bom teste
+    texto: >-
+      Rápido; independente (não depende de outro teste nem da ordem);
+      repetível (mesmo resultado em qualquer máquina e horário);
+      autoverificável (passa ou falha sozinho, sem alguém conferir o log);
+      e escrito no momento certo, perto do código. O nome descreve o
+      comportamento esperado, não o nome da função.
+exercicios:
+  - id: i7-l1-aaa
+    tipo: ordene
+    topico: tdd
+    enunciado: Ordene as linhas no padrão preparar-agir-verificar.
+    itens:
+      - "const carrinho = criarCarrinho([{ preco: 40, quantidade: 3 }]);"
+      - "const desconto = calcularDesconto(carrinho);"
+      - "expect(desconto).toBe(6);"
+    explicacao: Preparar, agir, verificar. Cada bloco com um papel claro.
+  - id: i7-l1-nome
+    tipo: multipla-escolha
+    topico: tdd
+    enunciado: Qual é o melhor nome de teste?
+    opcoes:
+      - "test1"
+      - "calcularDesconto"
+      - "dá 5% de desconto a partir de 3 livros"
+      - "testa tudo do desconto"
+    correta: 2
+    explicacao: O nome descreve a regra. Quando falhar, o relatório já diz o que quebrou.
+  - id: i7-l1-propriedades
+    tipo: classifique
+    topico: tdd
+    enunciado: Qual propriedade cada teste viola?
+    categorias: ["Rápido", "Independente", "Repetível", "Autoverificável"]
+    itens:
+      - { texto: "Chama uma API real de CEP e leva 4 segundos", categoria: "Rápido" }
+      - { texto: "Usa o carrinho criado pelo teste anterior", categoria: "Independente" }
+      - { texto: "Depende de hoje ser dia útil", categoria: "Repetível" }
+      - { texto: "Só imprime o resultado no console para alguém conferir", categoria: "Autoverificável" }
+    explicacao: Cada violação tem uma correção típica, como dublês, fábricas de dados e relógio fixo.
+  - id: i7-l1-um-comportamento
+    tipo: verdadeiro-falso
+    topico: tdd
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Um teste de unidade que verifica cinco regras diferentes é mais eficiente que cinco testes pequenos.
+    resposta: false
+    explicacao: Quando ele falha, você não sabe qual regra quebrou, e a primeira falha esconde as outras.
+  - id: i7-l1-ache-bug
+    tipo: ache-o-bug
+    topico: tdd
+    enunciado: Qual linha deixa este teste não repetível?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "it('cupom de Natal vale em dezembro', () => {"
+      - "  const hoje = new Date();"
+      - "  const r = validarCupomNatal('NATAL', hoje);"
+      - "  expect(r.valido).toBe(true);"
+      - "});"
+    linhaComBug: 1
+    explicacao: Com a data real, o teste só passa em dezembro. Use uma data fixa, como new Date(2026, 11, 10).
+  - id: i7-l1-assercao
+    tipo: multipla-escolha
+    topico: tdd
+    enunciado: "Qual asserção é mais precisa para \"o desconto é de R$ 6,00\"?"
+    opcoes:
+      - "expect(desconto).toBeTruthy()"
+      - "expect(desconto).toBeGreaterThan(0)"
+      - "expect(desconto).toBe(6)"
+      - "expect(typeof desconto).toBe('number')"
+    correta: 2
+    explicacao: As outras passariam com descontos errados, como 1 ou 600.
+  - id: i7-l1-julgue
+    tipo: julgue-a-ia
+    topico: tdd
+    enunciado: Marque os testes gerados pela IA que têm ERRO.
+    contexto: "Regra: 5% de desconto a partir de 3 livros (livraria fictícia)."
+    prompt: "Escreva testes de unidade para calcularDesconto."
+    saidaIA:
+      - texto: "it('sem desconto com 2 livros de R$ 40') → espera 0"
+        temErro: false
+        porque: Correto, abaixo do limite.
+      - texto: "it('5% com 3 livros de R$ 40') → espera 6"
+        temErro: false
+        porque: Correto, 5% de 120 = 6.
+      - texto: "it('5% com 4 livros de R$ 40') → espera 6"
+        temErro: true
+        porque: 5% de 160 = 8.
+      - texto: "it('desconto funciona') → expect(calcularDesconto).toBeDefined()"
+        temErro: true
+        porque: Só verifica que a função existe. Não testa comportamento nenhum.
+    explicacao: Recalcule os valores esperados e desconfie de asserções que não verificam nada.
+  - id: i7-l1-melhore
+    tipo: melhore-o-prompt
+    topico: tdd
+    enunciado: Melhore o pedido para a IA gerar testes de unidade.
+    promptOriginal: "faz testes pra essa função"
+    criterios:
+      - id: regra
+        descricao: Inclui a regra de negócio esperada
+        palavrasChave: ["regra", "a partir de", "desconto", "%", "requisito"]
+      - id: framework
+        descricao: Diz o framework e o estilo
+        palavrasChave: ["vitest", "jest", "aaa", "preparar", "describe", "it("]
+      - id: limites
+        descricao: Pede casos de limite e negativos
+        palavrasChave: ["limite", "negativ", "inválid", "invalid", "borda"]
+      - id: oraculo
+        descricao: Pede valores esperados calculados a partir da regra, não do código
+        palavrasChave: ["regra, não", "não do código", "nao do codigo", "esperado", "calculad"]
+    exemploMelhorado: >-
+      Escreva testes de unidade em Vitest, no padrão preparar-agir-verificar,
+      para calcularDesconto. Regra: 5% de desconto a partir de 3 livros.
+      Inclua casos de limite (2, 3 e 4 livros) e entradas inválidas
+      (quantidade negativa). Calcule os valores esperados a partir da regra,
+      não do código. Um comportamento por teste, com nomes que descrevem a
+      regra.
+    explicacao: Se a IA deriva o esperado do código, o teste confirma o defeito em vez de pegá-lo.

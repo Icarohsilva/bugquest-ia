@@ -1,0 +1,133 @@
+id: dubles-de-teste
+ilha: 7
+numero: 3
+titulo: "Mocks, stubs e fakes"
+resumo: Dublês substituem o que é lento, caro ou imprevisível. Usados demais, amarram o teste ao código.
+duracaoMin: 9
+teoria:
+  - titulo: Por que dublês
+    texto: >-
+      Uma função pode depender de rede, banco, relógio, e-mail ou pagamento.
+      Num teste de unidade, essas dependências deixam o teste lento,
+      instável ou caro. Um dublê de teste ocupa o lugar da dependência real.
+      O nome vem dos dublês de cinema, e a classificação mais usada foi
+      organizada por Gerard Meszaros.
+  - titulo: Os tipos
+    texto: >-
+      Dummy: só preenche um parâmetro que não é usado. Stub: devolve respostas
+      prontas ("a API de CEP responde região Sudeste"). Spy: registra como
+      foi chamado, para verificar depois. Mock: vem com expectativas sobre as
+      chamadas ("enviarEmail deve ser chamado uma vez com este endereço").
+      Fake: uma implementação simples que funciona de verdade, como um banco
+      em memória ou um relógio controlável.
+    exemplo: >-
+      Para a regra "frete expresso só até as 14h", um relógio fake permite
+      testar 13h59 e 14h00 em qualquer hora do dia.
+  - titulo: Não exagere
+    texto: >-
+      Teste o resultado (estado) sempre que puder, e use verificação de
+      chamadas (mocks) quando a chamada é o próprio comportamento, como
+      "enviar o e-mail de confirmação". Mockar tudo amarra o teste à forma
+      como o código foi escrito: qualquer refatoração quebra os testes, mesmo
+      sem mudar o comportamento. E não faça dublê do que você está testando.
+exercicios:
+  - id: i7-l3-tipos
+    tipo: classifique
+    topico: dubles-de-teste
+    enunciado: Que tipo de dublê é cada um?
+    categorias: ["Dummy", "Stub", "Spy", "Mock", "Fake"]
+    itens:
+      - { texto: "Objeto vazio passado só porque o parâmetro é obrigatório", categoria: "Dummy" }
+      - { texto: "Função que sempre devolve { regiao: 'Sudeste' } para qualquer CEP", categoria: "Stub" }
+      - { texto: "Registra quantas vezes o log foi chamado, para conferir no fim", categoria: "Spy" }
+      - { texto: "Falha o teste se enviarEmail não for chamado exatamente uma vez", categoria: "Mock" }
+      - { texto: "Banco de dados em memória que guarda e busca de verdade", categoria: "Fake" }
+    explicacao: Os nomes ajudam o time a falar a mesma língua. Muitas bibliotecas chamam tudo de mock, mas a intenção muda.
+  - id: i7-l3-quando
+    tipo: multipla-escolha
+    topico: dubles-de-teste
+    enunciado: Em qual situação um dublê é mais indicado num teste de unidade?
+    opcoes:
+      - "Para substituir a própria função que está sendo testada"
+      - "Para substituir a API de pagamento real, que cobra a cada chamada"
+      - "Para substituir uma soma de dois números"
+      - "Para não precisar de asserções"
+    correta: 1
+    explicacao: Dependências caras, lentas ou imprevisíveis são as candidatas naturais.
+  - id: i7-l3-relogio
+    tipo: multipla-escolha
+    topico: dubles-de-teste
+    enunciado: "Regra: frete expresso só até as 14h. Como testar 13h59 e 14h00 em qualquer horário?"
+    opcoes:
+      - "Rodar o teste em horários diferentes do dia"
+      - "Injetar um relógio controlável (fake) ou usar o relógio falso do framework"
+      - "Testar só depois das 14h"
+      - "Apagar a regra de horário"
+    correta: 1
+    explicacao: No Vitest, por exemplo, há temporizadores falsos que permitem fixar a hora. Ou passe a hora como parâmetro.
+  - id: i7-l3-excesso
+    tipo: verdadeiro-falso
+    topico: dubles-de-teste
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Mockar todas as funções internas deixa os testes mais robustos a refatorações.
+    resposta: false
+    explicacao: É o contrário. Os testes passam a depender de como o código foi escrito e quebram a cada refatoração.
+  - id: i7-l3-ache-bug
+    tipo: ache-o-bug
+    topico: dubles-de-teste
+    enunciado: Qual linha faz o teste não testar nada de verdade?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "import * as regras from './pontos.js';"
+      - "it('dá 2 pontos para R$ 25', () => {"
+      - "  vi.spyOn(regras, 'calcularPontos').mockReturnValue(2);"
+      - "  expect(regras.calcularPontos(25)).toBe(2);"
+      - "});"
+    linhaComBug: 2
+    explicacao: O teste substitui a própria função que deveria testar. Ele passa mesmo que a regra esteja errada.
+  - id: i7-l3-estado-ou-chamada
+    tipo: classifique
+    topico: dubles-de-teste
+    enunciado: É melhor verificar o resultado (estado) ou a chamada (mock)?
+    categorias: ["Verificar o resultado", "Verificar a chamada"]
+    itens:
+      - { texto: "O total do carrinho depois do desconto", categoria: "Verificar o resultado" }
+      - { texto: "O e-mail de confirmação foi enviado uma vez para o cliente", categoria: "Verificar a chamada" }
+      - { texto: "Os pontos calculados para uma compra", categoria: "Verificar o resultado" }
+      - { texto: "O gateway de pagamento foi chamado com o valor certo", categoria: "Verificar a chamada" }
+    explicacao: Quando o efeito é falar com outro sistema, a chamada é o comportamento. No resto, prefira o resultado.
+  - id: i7-l3-gherkin
+    tipo: complete-gherkin
+    topico: dubles-de-teste
+    enunciado: Monte o cenário que usa um relógio controlado. Há um distrator.
+    funcionalidade: Frete expresso
+    cenario: Pedido às 14h em ponto não tem frete expresso
+    passos:
+      - { palavra: Dado, texto: "que o relógio da loja marca 14:00" }
+      - { palavra: E, texto: "o CEP de entrega começa com 0" }
+      - { palavra: Quando, texto: "consulto as opções de frete" }
+      - { palavra: Então, texto: "o frete expresso não aparece" }
+    distratores:
+      - { palavra: Dado, texto: "que espero até as 14h para rodar o teste" }
+    explicacao: Esperar o horário real torna o teste não repetível. O relógio controlado resolve.
+  - id: i7-l3-julgue
+    tipo: julgue-a-ia
+    topico: dubles-de-teste
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: Você pediu ajuda para testar a função que calcula frete chamando uma API externa de CEP.
+    prompt: "Como testar esta função sem depender da API real?"
+    saidaIA:
+      - texto: "Use um stub da API de CEP que devolve respostas fixas para cada caso."
+        temErro: false
+        porque: Boa escolha.
+      - texto: "Crie também um stub para a própria função de frete, para o teste ficar rápido."
+        temErro: true
+        porque: Fazer dublê do que está sendo testado anula o teste.
+      - texto: "Teste também o que acontece quando a API de CEP responde erro ou demora."
+        temErro: false
+        porque: Stubs facilitam testar falhas difíceis de provocar na API real.
+      - texto: "Com o stub, você não precisa de nenhum teste de integração com a API real."
+        temErro: true
+        porque: O stub pode divergir da API real. Algum teste de integração ou de contrato continua necessário.
+    explicacao: Dublês isolam; testes de integração confirmam que o isolamento não esconde surpresas.

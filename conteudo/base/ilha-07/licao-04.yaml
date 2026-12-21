@@ -1,0 +1,127 @@
+id: cobertura
+ilha: 7
+numero: 4
+titulo: "Cobertura de código com senso crítico"
+resumo: Cobertura diz o que os testes executaram. Não diz o que eles verificaram.
+duracaoMin: 8
+teoria:
+  - titulo: Tipos de cobertura
+    texto: >-
+      Cobertura de linhas (ou de instruções): quanto do código foi executado.
+      Cobertura de funções: quantas funções foram chamadas. Cobertura de
+      ramos (branches): quantos caminhos de cada decisão foram seguidos, como
+      o lado verdadeiro e o falso de um if. Ferramentas como o Vitest geram
+      esses números com uma opção de cobertura e mostram as linhas não
+      executadas em vermelho.
+  - titulo: Linha não é ramo
+    texto: >-
+      Um if numa linha só pode ficar com 100% de linhas cobertas mesmo que
+      só o lado verdadeiro tenha sido testado. A cobertura de ramos revela
+      isso. Por isso ela costuma ser mais útil para quem testa.
+    exemplo: >-
+      return quantidade >= 3 ? total * 0.05 : 0; com um único teste de 3
+      livros, a linha está coberta, mas o ramo "0" nunca foi verificado.
+  - titulo: Para que usar
+    texto: >-
+      Use cobertura para achar o que NUNCA foi testado (as linhas vermelhas
+      são perguntas: precisa de teste? é código morto?). Não use como prova
+      de qualidade: dá para executar tudo sem nenhuma asserção. Metas de
+      cobertura muito altas incentivam testes vazios.
+exercicios:
+  - id: i7-l4-tipos
+    tipo: multipla-escolha
+    topico: cobertura
+    enunciado: "No código return quantidade >= 3 ? total * 0.05 : 0, existe só um teste, com 3 livros. O que acontece?"
+    opcoes:
+      - "100% de linhas e 100% de ramos"
+      - "100% de linhas e 50% de ramos"
+      - "50% de linhas e 100% de ramos"
+      - "0% de tudo"
+    correta: 1
+    explicacao: A linha foi executada, mas só um dos dois caminhos da decisão.
+  - id: i7-l4-prova
+    tipo: verdadeiro-falso
+    topico: cobertura
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Uma suíte com 95% de cobertura de linhas tem, necessariamente, testes melhores que uma com 70%.
+    resposta: false
+    explicacao: A suíte de 95% pode ter asserções fracas ou nenhuma. A de 70% pode verificar com rigor as regras críticas.
+  - id: i7-l4-vermelho
+    tipo: multipla-escolha
+    topico: cobertura
+    enunciado: O relatório mostra em vermelho o bloco que trata cupom vencido. Qual é a melhor leitura?
+    opcoes:
+      - "Problema de estilo"
+      - "Ninguém testou o caso de cupom vencido; vale escrever um teste ou confirmar se o código é usado"
+      - "O código está errado"
+      - "A ferramenta está com defeito"
+    correta: 1
+    explicacao: Linha vermelha é uma pergunta, não um veredito.
+  - id: i7-l4-ache-bug
+    tipo: ache-o-bug
+    topico: cobertura
+    enunciado: Este teste gera 100% de cobertura de calcularPontos. Qual linha mostra o problema?
+    formato: codigo
+    linguagem: javascript
+    linhas:
+      - "it('calcula pontos', () => {"
+      - "  calcularPontos(0);"
+      - "  calcularPontos(25);"
+      - "  calcularPontos(100, { terca: true });"
+      - "  expect(true).toBe(true);"
+      - "});"
+    linhaComBug: 4
+    explicacao: A asserção não verifica nenhum resultado. A cobertura sobe e nada é testado.
+  - id: i7-l4-classifique
+    tipo: classifique
+    topico: cobertura
+    enunciado: Uso saudável ou perigoso da cobertura?
+    categorias: ["Saudável", "Perigoso"]
+    itens:
+      - { texto: "Revisar as linhas vermelhas das regras de negócio a cada PR", categoria: "Saudável" }
+      - { texto: "Bônus para quem aumentar a cobertura", categoria: "Perigoso" }
+      - { texto: "Exigir que a cobertura das regras de negócio não caia num PR", categoria: "Saudável" }
+      - { texto: "Exigir 100% em todos os arquivos, inclusive configurações", categoria: "Perigoso" }
+    explicacao: Cobertura é boa para achar lacunas. Como meta absoluta, gera testes vazios.
+  - id: i7-l4-ordene
+    tipo: ordene
+    topico: cobertura
+    enunciado: Ordene um uso crítico do relatório de cobertura.
+    itens:
+      - "Rodar os testes com cobertura"
+      - "Olhar os ramos e linhas não executados nas regras importantes"
+      - "Decidir: falta teste ou é código morto?"
+      - "Escrever os testes que faltam, com asserções fortes"
+      - "Confirmar a força dos testes com teste de mutação"
+    explicacao: O último passo responde o que a cobertura não responde, e é o tema da próxima lição.
+  - id: i7-l4-julgue
+    tipo: julgue-a-ia
+    topico: cobertura
+    enunciado: Marque as conclusões da IA que têm ERRO.
+    contexto: "Relatório: linhas 92%, ramos 61%, funções 100%."
+    prompt: "O que este relatório de cobertura diz sobre a suíte?"
+    saidaIA:
+      - texto: "Todas as funções foram chamadas pelo menos uma vez."
+        temErro: false
+        porque: É o que 100% de funções significa.
+      - texto: "Muitos caminhos de decisões (como o lado falso de ifs) não foram exercitados."
+        temErro: false
+        porque: Ramos em 61% indicam isso.
+      - texto: "Com 92% de linhas, a suíte encontra 92% dos defeitos."
+        temErro: true
+        porque: Cobertura não mede capacidade de encontrar defeitos.
+      - texto: "Como as funções estão em 100%, os testes verificam todas as regras."
+        temErro: true
+        porque: Chamar uma função não é verificar seu resultado.
+    explicacao: Cobertura mede execução. Força dos testes se mede de outro jeito.
+  - id: i7-l4-meta
+    tipo: multipla-escolha
+    topico: cobertura
+    enunciado: O time quer um gate de cobertura. Qual proposta é mais sensata?
+    opcoes:
+      - "100% de linhas em tudo"
+      - "A cobertura de ramos das regras de negócio não pode cair em relação à main"
+      - "Nenhum gate, cobertura não serve para nada"
+      - "Cobertura mínima de 10%"
+    correta: 1
+    explicacao: Focar nas regras de negócio e impedir que piore evita metas artificiais.
