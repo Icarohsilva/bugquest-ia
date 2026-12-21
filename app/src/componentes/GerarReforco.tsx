@@ -2,7 +2,7 @@
  * Reforço com IA: 1 lição extra por tópico escolhido (máximo 2), ao lado do conteúdo oficial.
  * Mostra a estimativa de custo ANTES de gerar e registra o gasto real depois.
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { grade, ilhasBase } from '../conteudo/repositorio';
 import { useJogo } from '../estado/loja';
 import { conteudoDaIlha, useConteudoLocal } from '../estado/seletores';
@@ -29,6 +29,8 @@ export function GerarReforco({ ilha }: { ilha: number }) {
   const [status, setStatus] = useState('');
   const [erro, setErro] = useState('');
   const abortar = useRef<AbortController | null>(null);
+  // Ao sair da tela no meio da geração, cancela o pedido em andamento.
+  useEffect(() => () => abortar.current?.abort(), []);
   const oficial = conteudoDaIlha(ilha, progresso, locais);
   if (!ilhaGrade || !perfil || !oficial) return null;
 
@@ -58,7 +60,8 @@ export function GerarReforco({ ilha }: { ilha: number }) {
     if (!oficial) return;
     setEtapa('gerando');
     setErro('');
-    abortar.current = new AbortController();
+    const controle = new AbortController();
+    abortar.current = controle;
     try {
       const provedor = criarProvedor({ provedor: config.provedor, modelo: config.modelo, chave: segredos.chaves[config.provedor], urlOllama: config.urlOllama });
       setStatus('✍️ Escrevendo as lições de reforço… (pode levar alguns minutos)');
@@ -71,13 +74,15 @@ export function GerarReforco({ ilha }: { ilha: number }) {
         perfil: nivel,
         hoje,
         exemploLicao,
-        sinal: abortar.current.signal,
+        sinal: controle.signal,
         aoTentar: (n) => n > 1 && setStatus(`🔧 Corrigindo o formato (tentativa ${n} de 3)…`),
       });
+      if (controle.signal.aborted) return;
       registrar('reforco', respostas);
       salvar(reforco);
       setEtapa('ok');
     } catch (e) {
+      if (controle.signal.aborted) return; // cancelado de propósito: sem mensagem de erro
       setErro(e instanceof ErroIA || e instanceof Error ? e.message : String(e));
       setEtapa('erro');
     }
@@ -110,7 +115,10 @@ export function GerarReforco({ ilha }: { ilha: number }) {
           </button>
         </>
       )}
-      {etapa === 'gerando' && <EstadoGerando status={status} aoCancelar={() => abortar.current?.abort()} />}
+      {etapa === 'gerando' && <EstadoGerando status={status} aoCancelar={() => {
+          abortar.current?.abort();
+          setEtapa('inicio');
+        }} />}
       {etapa === 'erro' && <EstadoErro erro={erro} aoTentarDeNovo={() => setEtapa('inicio')} />}
       {etapa === 'ok' && (
         <>

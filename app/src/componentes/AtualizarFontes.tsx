@@ -2,7 +2,7 @@
  * Atualiza só a curadoria de fontes de uma ilha (Modo A) ou explica o Modo B.
  * Mostra a estimativa de custo ANTES de gerar e registra o gasto real depois.
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fontesConhecidas, grade } from '../conteudo/repositorio';
 import { useJogo } from '../estado/loja';
 import { diaLocal } from '../jogo/datas';
@@ -22,6 +22,8 @@ export function AtualizarFontes({ ilha, aoTerminar }: { ilha: number; aoTerminar
   const [status, setStatus] = useState('');
   const [erro, setErro] = useState('');
   const abortar = useRef<AbortController | null>(null);
+  // Ao sair da tela no meio da geração, cancela o pedido em andamento.
+  useEffect(() => () => abortar.current?.abort(), []);
   const ilhaGrade = grade.ilhas.find((i) => i.numero === ilha);
   if (!ilhaGrade) return null;
 
@@ -37,16 +39,19 @@ export function AtualizarFontes({ ilha, aoTerminar }: { ilha: number; aoTerminar
   async function atualizar() {
     setEtapa('gerando');
     setErro('');
-    abortar.current = new AbortController();
+    const controle = new AbortController();
+    abortar.current = controle;
     try {
       const provedor = criarProvedor({ provedor: config.provedor, modelo: config.modelo, chave: segredos.chaves[config.provedor], urlOllama: config.urlOllama });
       setStatus(provedor.suportaPesquisaWeb ? '🔎 O Curador está pesquisando fontes atuais na web…' : '📚 Separando as fontes verificadas pela comunidade (Ollama não pesquisa na web)…');
-      const { fontes, respostas } = await curarFontes({ provedor, templates: TEMPLATES, grade, ilha, prefs, fontesConhecidas: fontesConhecidas(), hoje, sinal: abortar.current.signal });
+      const { fontes, respostas } = await curarFontes({ provedor, templates: TEMPLATES, grade, ilha, prefs, fontesConhecidas: fontesConhecidas(), hoje, sinal: controle.signal });
+      if (controle.signal.aborted) return;
       registrar('curadoria', respostas);
       salvar(ilha, fontes);
       setEtapa('ok');
       aoTerminar?.();
     } catch (e) {
+      if (controle.signal.aborted) return; // cancelado de propósito: sem mensagem de erro
       setErro(e instanceof ErroIA || e instanceof Error ? e.message : String(e));
       setEtapa('erro');
     }
@@ -64,7 +69,10 @@ export function AtualizarFontes({ ilha, aoTerminar }: { ilha: number; aoTerminar
           </button>
         </>
       )}
-      {etapa === 'gerando' && <EstadoGerando status={status} aoCancelar={() => abortar.current?.abort()} />}
+      {etapa === 'gerando' && <EstadoGerando status={status} aoCancelar={() => {
+          abortar.current?.abort();
+          setEtapa('inicio');
+        }} />}
       {etapa === 'erro' && <EstadoErro erro={erro} aoTentarDeNovo={() => setEtapa('inicio')} />}
       {etapa === 'ok' && <p className="font-bold text-limao-700 dark:text-limao-300">Pronto! Fontes atualizadas. 🎉</p>}
     </div>

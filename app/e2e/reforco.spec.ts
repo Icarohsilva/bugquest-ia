@@ -108,3 +108,41 @@ test('gera um reforço com IA (Ollama simulado) e abre a lição', async ({ page
   await page.getByRole('button', { name: /Começar exercícios/ }).click();
   await expect(page.getByText('O sistema da biblioteca falhou no caso 1')).toBeVisible();
 });
+
+test('cancelar a geração volta ao início sem mostrar erro', async ({ page }) => {
+  await fazerOnboarding(page);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolver, rejeitar) => {
+        const abrir = indexedDB.open('keyval-store');
+        abrir.onerror = () => rejeitar(abrir.error);
+        abrir.onsuccess = () => {
+          const loja = abrir.result.transaction('keyval', 'readwrite').objectStore('keyval');
+          const ler = loja.get('bugquest-ia');
+          ler.onsuccess = () => {
+            const bruto = JSON.parse(ler.result);
+            bruto.state.config = { ...bruto.state.config, modoIA: 'chave-propria', provedor: 'ollama', modelo: 'teste' };
+            const gravar = loja.put(JSON.stringify(bruto), 'bugquest-ia');
+            gravar.onsuccess = () => resolver();
+            gravar.onerror = () => rejeitar(gravar.error);
+          };
+        };
+      }),
+  );
+  await page.route('**/__bugquest/arquivo*', (rota) => (rota.request().method() === 'PUT' ? rota.fulfill({ status: 200, body: 'ok' }) : rota.continue()));
+  await page.route('http://localhost:11434/api/chat', async (rota) => {
+    await new Promise((r) => setTimeout(r, 5000));
+    await rota.fulfill({ json: { message: { content: '```json\n' + JSON.stringify(reforcoValido) + '\n```' }, prompt_eval_count: 10, eval_count: 20 } }).catch(() => {});
+  });
+  await page.goto('/#/ilha/1');
+  await page.reload();
+
+  const secao = page.locator('section[aria-labelledby="reforco"]');
+  await secao.getByRole('checkbox').first().check();
+  await secao.getByRole('button', { name: 'Gerar reforço' }).click();
+  await secao.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(secao.getByRole('button', { name: 'Gerar reforço' })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(secao.getByRole('alert')).toHaveCount(0);
+  await expect(secao.getByText(/Pronto!/)).toHaveCount(0);
+});
