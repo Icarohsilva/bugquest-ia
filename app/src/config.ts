@@ -16,8 +16,6 @@ export const URL_PAGES = `https://${DONO_REPO.toLowerCase()}.github.io/${NOME_RE
 export const CONFIG_GISCUS = {
   repo: `${DONO_REPO}/${NOME_REPO}`,
   repoId: 'R_kgDOWb3BwQ',
-  // Categoria "General" por enquanto. Para trocar por "Dúvidas por ilha",
-  // crie a categoria nas Discussions e copie o novo ID em https://giscus.app.
-  categoria: 'General',
-  categoriaId: 'DIC_kwDOWb3Bwc4DOCgu',
+  categoria: 'Dúvidas por ilha',
+  categoriaId: 'DIC_kwDOWb3Bwc4DOClL',
 };
