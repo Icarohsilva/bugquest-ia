@@ -1,0 +1,127 @@
+id: mock-de-rede
+ilha: 8
+numero: 4
+titulo: "Mock de rede"
+resumo: Simule a API para testar erros, lentidão e casos raros sem depender do servidor.
+duracaoMin: 9
+teoria:
+  - titulo: Interceptar requisições
+    texto: >-
+      Com page.route você intercepta requisições do navegador e decide a
+      resposta: route.fulfill devolve um status e um corpo que você escolhe,
+      route.abort simula falha de rede e route.continue deixa passar. Assim
+      dá para testar a tela com a API fora do ar, lenta ou devolvendo dados
+      estranhos, coisas difíceis de provocar no servidor real.
+    exemplo: >-
+      await page.route('**/api/livros', route => route.fulfill({ status: 500,
+      body: 'erro' })); await page.goto('/'); await
+      expect(page.getByRole('alert')).toHaveText('Não foi possível carregar os
+      livros');
+  - titulo: O cuidado com o mock
+    texto: >-
+      O mock testa a tela, não a integração. Se o formato da API real mudar,
+      o teste com mock continua passando. Por isso, mantenha poucos testes E2E
+      com a API real nos fluxos críticos, use mocks para os casos de borda e
+      tenha testes de contrato (Ilha 9) para pegar mudanças no formato.
+  - titulo: Esperar e observar a rede
+    texto: >-
+      page.waitForResponse espera uma resposta específica, e o evento
+      "request" deixa você verificar o que o front enviou (por exemplo, se o
+      filtro foi mandado na URL). Isso ajuda a separar defeito de tela de
+      defeito de API.
+exercicios:
+  - id: i8-l4-quando
+    tipo: classifique
+    topico: mock-de-rede
+    enunciado: Mock de rede ou API real?
+    categorias: ["Mock de rede", "API real"]
+    itens:
+      - { texto: "A mensagem que aparece quando a API devolve erro 500", categoria: "Mock de rede" }
+      - { texto: "O indicador de carregamento quando a API demora 10 segundos", categoria: "Mock de rede" }
+      - { texto: "O fluxo de compra principal funcionando de ponta a ponta", categoria: "API real" }
+      - { texto: "A tela com uma lista vazia de resultados", categoria: "Mock de rede" }
+    explicacao: Mocks para casos difíceis de provocar; API real para provar que tudo está ligado.
+  - id: i8-l4-erro
+    tipo: multipla-escolha
+    topico: mock-de-rede
+    enunciado: Como simular a API de livros devolvendo erro 500?
+    opcoes:
+      - "Desligar o servidor de produção"
+      - "page.route('**/api/livros', route => route.fulfill({ status: 500 }))"
+      - "Apagar o banco de dados"
+      - "page.waitForTimeout(500)"
+    correta: 1
+    explicacao: route.fulfill devolve a resposta que você escolher, sem afetar ninguém.
+  - id: i8-l4-abort
+    tipo: multipla-escolha
+    topico: mock-de-rede
+    enunciado: Qual chamada simula a pessoa sem internet no meio da compra?
+    opcoes:
+      - "route.continue()"
+      - "route.abort()"
+      - "route.fulfill({ status: 200 })"
+      - "page.reload()"
+    correta: 1
+    explicacao: route.abort faz a requisição falhar como uma queda de rede.
+  - id: i8-l4-limite
+    tipo: verdadeiro-falso
+    topico: mock-de-rede
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Se todos os testes E2E usam mock, uma mudança no formato da API real pode passar despercebida.
+    resposta: true
+    explicacao: O mock congela o formato antigo. Equilibre com testes na API real e testes de contrato.
+  - id: i8-l4-ache-bug
+    tipo: ache-o-bug
+    topico: mock-de-rede
+    enunciado: O teste quer verificar a mensagem de erro, mas passa mesmo quando a tela não mostra nada. Qual linha é o problema?
+    formato: codigo
+    linguagem: typescript
+    linhas:
+      - "test('API fora do ar', async ({ page }) => {"
+      - "  await page.goto('/');"
+      - "  await page.route('**/api/livros', r => r.fulfill({ status: 500 }));"
+      - "  await expect(page.getByRole('alert')).toBeVisible();"
+      - "});"
+    linhaComBug: 2
+    explicacao: A rota é registrada depois que a página já carregou os livros. O mock precisa vir antes do page.goto.
+  - id: i8-l4-ordene
+    tipo: ordene
+    topico: mock-de-rede
+    enunciado: Ordene um teste com mock de rede.
+    itens:
+      - "Registrar a rota com a resposta simulada"
+      - "Abrir a página"
+      - "Fazer a ação que dispara a requisição"
+      - "Verificar o que a pessoa vê na tela"
+    explicacao: O mock vem antes de tudo que faz a requisição.
+  - id: i8-l4-observar
+    tipo: multipla-escolha
+    topico: mock-de-rede
+    enunciado: O filtro por categoria não funciona. Como descobrir se o defeito é da tela ou da API?
+    opcoes:
+      - "Chutar e abrir para os dois times"
+      - "Observar a requisição enviada (URL e parâmetros): se o filtro não foi enviado, é a tela; se foi e a resposta veio errada, é a API"
+      - "Rodar o teste 10 vezes"
+      - "Testar só no celular"
+    correta: 1
+    explicacao: Olhar a rede separa as responsabilidades e deixa o relatório de defeito mais preciso.
+  - id: i8-l4-julgue
+    tipo: julgue-a-ia
+    topico: mock-de-rede
+    enunciado: Marque as afirmações da IA que têm ERRO.
+    contexto: Você perguntou sobre mocks de rede numa agenda de consultas fictícia.
+    prompt: "Devo usar mock de rede nos meus testes E2E?"
+    saidaIA:
+      - texto: "Use mocks para simular erros, lentidão e listas vazias."
+        temErro: false
+        porque: Uso correto.
+      - texto: "Mocks deixam os testes mais rápidos e previsíveis."
+        temErro: false
+        porque: Benefício real.
+      - texto: "Com mocks em todos os testes, você nunca mais precisa testar a integração com a API."
+        temErro: true
+        porque: O mock não prova que a API real funciona nem que o formato não mudou.
+      - texto: "Copie respostas da produção com dados de pacientes reais para os mocks."
+        temErro: true
+        porque: Dados pessoais e de saúde no repositório ferem a LGPD. Use dados fictícios.
+    explicacao: Mock é ferramenta para a tela; integração e privacidade continuam sendo responsabilidade sua.

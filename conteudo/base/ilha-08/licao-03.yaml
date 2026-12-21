@@ -1,0 +1,130 @@
+id: page-objects
+ilha: 8
+numero: 3
+titulo: "Page Objects e organização da suíte"
+resumo: Esconda os detalhes da tela para que o teste leia como um cenário de negócio.
+duracaoMin: 9
+teoria:
+  - titulo: O padrão
+    texto: >-
+      Um Page Object é uma classe (ou módulo) que representa uma página ou
+      parte dela. Ele guarda os seletores e oferece ações com nomes de
+      negócio, como buscar(termo) ou aplicarCupom(codigo). O teste chama essas
+      ações e faz as verificações. Quando a tela muda, você corrige um lugar
+      só.
+    exemplo: >-
+      class PaginaBusca { constructor(page) { this.campo =
+      page.getByLabel('Buscar'); this.botao = page.getByRole('button', {
+      name: 'Buscar' }); } async buscar(termo) { await
+      this.campo.fill(termo); await this.botao.click(); } }
+  - titulo: O que não colocar no Page Object
+    texto: >-
+      Deixe as asserções no teste, para que fique claro o que está sendo
+      verificado. Não crie métodos gigantes que fazem o fluxo inteiro
+      ("comprarTudo()"); prefira ações pequenas que se combinam. E não
+      transforme o Page Object num depósito de tudo: componentes repetidos,
+      como o cabeçalho, podem virar objetos próprios.
+  - titulo: Fixtures
+    texto: >-
+      No Playwright, fixtures preparam o que cada teste precisa (uma página
+      logada, um Page Object pronto) e limpam depois. Com test.extend você cria
+      fixtures próprias e os testes recebem tudo pronto como parâmetro, sem
+      repetir código de preparação.
+exercicios:
+  - id: i8-l3-beneficio
+    tipo: multipla-escolha
+    topico: page-objects
+    enunciado: O rótulo do campo de busca mudou de "Buscar" para "Pesquisar" e 40 testes quebraram. Com Page Objects, o que mudaria?
+    opcoes:
+      - "Nada, os 40 testes quebrariam do mesmo jeito e precisariam de 40 correções"
+      - "Você corrigiria o seletor num lugar só, no Page Object da busca"
+      - "Os testes passariam a ignorar o campo"
+      - "O rótulo não poderia mais mudar"
+    correta: 1
+    explicacao: O Page Object concentra os seletores. Uma mudança na tela vira uma correção.
+  - id: i8-l3-assercao
+    tipo: verdadeiro-falso
+    topico: page-objects
+    enunciado: Verdadeiro ou falso?
+    afirmacao: É boa prática deixar as asserções principais no teste, e não escondidas dentro dos métodos do Page Object.
+    resposta: true
+    explicacao: Quem lê o teste precisa ver o que está sendo verificado.
+  - id: i8-l3-onde
+    tipo: classifique
+    topico: page-objects
+    enunciado: Isso fica no Page Object ou no teste?
+    categorias: ["Page Object", "Teste"]
+    itens:
+      - { texto: "O seletor do campo de cupom", categoria: "Page Object" }
+      - { texto: "A ação aplicarCupom(codigo)", categoria: "Page Object" }
+      - { texto: "Verificar que o total ficou R$ 90,00", categoria: "Teste" }
+      - { texto: "Escolher qual cupom usar no cenário", categoria: "Teste" }
+    explicacao: O Page Object sabe como a tela funciona; o teste sabe o que o cenário quer provar.
+  - id: i8-l3-ache-bug
+    tipo: ache-o-bug
+    topico: page-objects
+    enunciado: Qual linha deste teste ignora o Page Object e repete um detalhe da tela?
+    formato: codigo
+    linguagem: typescript
+    linhas:
+      - "test('cupom de primeira compra', async ({ page }) => {"
+      - "  const sacola = new PaginaSacola(page);"
+      - "  await sacola.abrir();"
+      - "  await page.locator('#cupom-input').fill('PRIMEIRA');"
+      - "  await sacola.clicarAplicar();"
+      - "  await expect(sacola.total).toHaveText('R$ 45,00');"
+      - "});"
+    linhaComBug: 3
+    explicacao: O seletor do cupom vazou para o teste. Deveria ser algo como sacola.preencherCupom('PRIMEIRA').
+  - id: i8-l3-gigante
+    tipo: multipla-escolha
+    topico: page-objects
+    enunciado: Um colega criou o método fazerCompraCompleta(), que busca, adiciona, aplica cupom, calcula frete e finaliza. Qual é o problema?
+    opcoes:
+      - "Nenhum, quanto maior o método, melhor"
+      - "Fica difícil testar variações (sem cupom, com outro frete) e entender o que falhou"
+      - "Métodos não podem chamar outros métodos"
+      - "O Playwright não aceita métodos com mais de 3 linhas"
+    correta: 1
+    explicacao: Ações pequenas se combinam em vários cenários. Um método que faz tudo engessa os testes.
+  - id: i8-l3-fixture
+    tipo: multipla-escolha
+    topico: page-objects
+    enunciado: Para que serve uma fixture como test.extend com uma "paginaLogada"?
+    opcoes:
+      - "Para pular a verificação dos testes"
+      - "Para entregar a cada teste uma página já preparada (logada), sem repetir a preparação"
+      - "Para rodar os testes só no Chrome"
+      - "Para guardar senhas no repositório"
+    correta: 1
+    explicacao: A fixture centraliza a preparação e a limpeza, e cada teste recebe o que precisa.
+  - id: i8-l3-ordene
+    tipo: ordene
+    topico: page-objects
+    enunciado: Ordene a refatoração de uma suíte sem Page Objects.
+    itens:
+      - "Identificar seletores repetidos em vários testes"
+      - "Criar o Page Object com esses seletores e ações de negócio"
+      - "Trocar os testes para usar o Page Object, um por vez"
+      - "Rodar a suíte e confirmar que tudo continua passando"
+    explicacao: Refatorar em passos pequenos, sempre com a suíte verde.
+  - id: i8-l3-julgue
+    tipo: julgue-a-ia
+    topico: page-objects
+    enunciado: Marque o que está ERRADO no Page Object gerado pela IA.
+    contexto: Você pediu à IA um Page Object para a tela de login de um sistema fictício.
+    prompt: "Crie um Page Object em Playwright para a tela de login."
+    saidaIA:
+      - texto: "Os seletores usam getByLabel('E-mail') e getByLabel('Senha')."
+        temErro: false
+        porque: Seletores acessíveis.
+      - texto: "O método entrar(email, senha) preenche os campos e clica em Entrar."
+        temErro: false
+        porque: Ação de negócio pequena.
+      - texto: "O método entrar já verifica com expect que a tela inicial apareceu, então o teste não precisa verificar nada."
+        temErro: true
+        porque: A verificação some do teste e o método não serve para cenários de login inválido.
+      - texto: "A senha real do administrador fica fixa no Page Object."
+        temErro: true
+        porque: Segredo no repositório. Use variáveis de ambiente e usuários de teste.
+    explicacao: Revise o código da IA com as mesmas regras do time.

@@ -1,0 +1,128 @@
+id: e2e-fundamentos
+ilha: 8
+numero: 1
+titulo: "Fundamentos de testes E2E"
+resumo: Testar como o usuário usa, sem herdar a lentidão e a fragilidade de sempre.
+duracaoMin: 9
+teoria:
+  - titulo: O que é E2E
+    texto: >-
+      Um teste ponta a ponta (E2E) usa o sistema como o usuário: abre o
+      navegador, clica, digita e verifica o que aparece, passando por
+      interface, API e banco. Ele dá muita confiança nos fluxos críticos, mas
+      é o tipo mais lento e mais sujeito a instabilidade. Por isso fica no
+      topo da pirâmide: poucos e bem escolhidos.
+  - titulo: Ferramentas modernas
+    texto: >-
+      Ferramentas como Playwright e Cypress controlam navegadores reais.
+      O Playwright, usado neste jogo, espera automaticamente que o elemento
+      esteja visível e habilitado antes de clicar, e tem asserções que
+      esperam ("web-first"), como await expect(locator).toHaveText('...').
+      Isso elimina a maioria das esperas fixas.
+    exemplo: >-
+      await page.goto('/'); await page.getByRole('button', { name: 'Buscar'
+      }).click(); await expect(page.getByRole('listitem')).toHaveCount(3);
+  - titulo: Testes independentes
+    texto: >-
+      Cada teste começa num estado conhecido: contexto de navegador novo,
+      dados criados pelo próprio teste (de preferência pela API, que é mais
+      rápida que a tela) e nada herdado de outro teste. Use o trace viewer
+      ou as gravações para investigar falhas em vez de rodar de novo e torcer.
+exercicios:
+  - id: i8-l1-quando
+    tipo: classifique
+    topico: e2e-fundamentos
+    enunciado: Vale um teste E2E ou é melhor testar numa camada mais baixa?
+    categorias: ["Teste E2E", "Camada mais baixa"]
+    itens:
+      - { texto: "O cliente consegue buscar, comprar e ver o número do pedido", categoria: "Teste E2E" }
+      - { texto: "Todas as 30 combinações da regra de desconto", categoria: "Camada mais baixa" }
+      - { texto: "O login funciona do começo ao fim no navegador", categoria: "Teste E2E" }
+      - { texto: "A validação do formato do CEP", categoria: "Camada mais baixa" }
+    explicacao: E2E para os fluxos críticos; regras e combinações em unidade e API.
+  - id: i8-l1-espera
+    tipo: ache-o-bug
+    topico: e2e-fundamentos
+    enunciado: Qual linha deixa este teste lento e instável?
+    formato: codigo
+    linguagem: typescript
+    linhas:
+      - "test('busca por autor', async ({ page }) => {"
+      - "  await page.goto('/');"
+      - "  await page.getByLabel('Buscar').fill('Machado');"
+      - "  await page.getByRole('button', { name: 'Buscar' }).click();"
+      - "  await page.waitForTimeout(5000);"
+      - "  await expect(page.getByRole('listitem')).toHaveCount(4);"
+      - "});"
+    linhaComBug: 4
+    explicacao: A asserção da linha seguinte já espera a lista. A espera fixa só adiciona 5 segundos e não garante nada.
+  - id: i8-l1-web-first
+    tipo: multipla-escolha
+    topico: e2e-fundamentos
+    enunciado: Qual verificação espera o texto aparecer antes de falhar?
+    opcoes:
+      - "expect(await page.locator('#total').textContent()).toBe('R$ 90,00')"
+      - "await expect(page.locator('#total')).toHaveText('R$ 90,00')"
+      - "console.log(await page.locator('#total').textContent())"
+      - "if (page.locator('#total')) return true"
+    correta: 1
+    explicacao: A asserção web-first tenta de novo até o tempo limite. A primeira lê o texto uma vez só, mesmo que ele ainda esteja carregando.
+  - id: i8-l1-dados
+    tipo: multipla-escolha
+    topico: e2e-fundamentos
+    enunciado: O teste de "finalizar compra" precisa de um cliente cadastrado. Qual é a melhor forma de prepará-lo?
+    opcoes:
+      - "Usar um cliente criado por outro teste"
+      - "Criar o cliente pela API no início do próprio teste e só usar a tela no que está sendo testado"
+      - "Cadastrar pela tela em todos os testes"
+      - "Usar o cadastro real de uma pessoa da equipe"
+    correta: 1
+    explicacao: Preparar pela API é mais rápido e mais estável. A tela fica para o comportamento que interessa.
+  - id: i8-l1-piramide
+    tipo: verdadeiro-falso
+    topico: e2e-fundamentos
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Como o E2E testa tudo junto, uma suíte só de E2E é a estratégia mais eficiente.
+    resposta: false
+    explicacao: Seria lenta, cara e instável. Os testes E2E complementam as camadas de baixo.
+  - id: i8-l1-trace
+    tipo: multipla-escolha
+    topico: e2e-fundamentos
+    enunciado: Um teste E2E falhou na pipeline e passa na sua máquina. Qual é o melhor primeiro passo?
+    opcoes:
+      - "Rodar de novo até passar"
+      - "Abrir o trace ou a gravação da execução da pipeline para ver o que aconteceu"
+      - "Apagar o teste"
+      - "Aumentar todos os timeouts"
+    correta: 1
+    explicacao: O trace mostra cada passo, a tela, a rede e o console. Investigue a evidência antes de mexer.
+  - id: i8-l1-ordene
+    tipo: ordene
+    topico: e2e-fundamentos
+    enunciado: Ordene um teste E2E bem estruturado.
+    itens:
+      - "Preparar os dados pela API"
+      - "Abrir a página no estado inicial"
+      - "Fazer as ações do usuário"
+      - "Verificar o resultado visível com asserções que esperam"
+    explicacao: Preparar, agir, verificar, também no E2E.
+  - id: i8-l1-julgue
+    tipo: julgue-a-ia
+    topico: e2e-fundamentos
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: Você pediu dicas para estabilizar uma suíte E2E.
+    prompt: "Como deixar meus testes E2E mais estáveis?"
+    saidaIA:
+      - texto: "Troque waitForTimeout por asserções que esperam o estado esperado."
+        temErro: false
+        porque: Boa prática.
+      - texto: "Faça cada teste criar seus próprios dados."
+        temErro: false
+        porque: Boa prática.
+      - texto: "Encadeie os testes: o segundo continua de onde o primeiro parou, para economizar tempo."
+        temErro: true
+        porque: Isso cria dependência entre testes e quebra o paralelismo.
+      - texto: "Configure retries infinitos para nunca ter falha."
+        temErro: true
+        porque: Esconde problemas e defeitos reais.
+    explicacao: Estabilidade vem de independência e de boas esperas, não de repetir até passar.

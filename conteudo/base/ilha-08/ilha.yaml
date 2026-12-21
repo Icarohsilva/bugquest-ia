@@ -1,0 +1,51 @@
+# Ilha 8, escrita e revisada pela comunidade. Licença: CC BY-SA 4.0.
+# As lições ficam em licao-XX.yaml. As fontes externas ficam em
+# curadoria/fontes-verificadas.yaml (campo "ilhas").
+ilha: 8
+versao: "1.0.0"
+geradoEm: "2026-12-21"
+origem: comunidade
+novidades: []
+avaliacao:
+  ilha: 8
+  titulo: "Suíte E2E da Loja Bugada"
+  contexto: >-
+    O time quer uma suíte de testes ponta a ponta para a interface da Loja
+    Bugada, começando por "{{fluxo}}". Ela precisa ser estável, fácil de
+    manter e rápida na pipeline. O cenário que mais preocupa é {{cenario}}.
+  requisitos:
+    - "No repositório das Ilhas 6 e 7, instale o Playwright (npm init playwright@latest) e configure o webServer para subir a loja (npm start) antes dos testes."
+    - "Escreva pelo menos 5 testes E2E para \"{{fluxo}}\", a partir da ESPECIFICACAO.md, usando asserções que esperam (ex.: await expect(...).toHaveText(...))."
+    - "Use seletores acessíveis (getByRole, getByLabel) sempre que possível. Quando não der, explique por quê e registre isso como achado de acessibilidade."
+    - "Organize os testes com Page Objects (ou funções de apoio equivalentes): nenhum seletor repetido em mais de um teste."
+    - "Crie pelo menos 1 teste com mock de rede (page.route) para simular {{cenario}} e verifique o que o cliente vê."
+    - "Crie pelo menos 1 teste de regressão visual de uma parte da página, mascarando o que muda sozinho, e explique onde as imagens de referência são geradas."
+    - "Rode a suíte em paralelo e com sharding na pipeline do GitHub Actions (ex.: matriz com --shard=1/2 e --shard=2/2) e compare o tempo antes e depois."
+  restricoes:
+    - "Testes que revelarem defeitos plantados devem ser marcados como falha esperada (test.fail) com o ID do defeito, como na Ilha 6."
+    - "Nenhum segredo no repositório; nenhum dado pessoal real nos testes."
+  entregaveis:
+    - "Um arquivo entrega-ilha-08.md com: lista de testes, estrutura dos Page Objects, o teste com mock de rede, o teste visual (com as imagens), a configuração de sharding com tempos, e os achados (defeitos e problemas de acessibilidade)."
+    - "Link do PR com a pipeline verde, com os relatórios do Playwright guardados como artefato."
+  criteriosAceite:
+    - "Os testes não têm esperas fixas e passam de forma consistente (rode 5 vezes e informe o resultado)."
+    - "Os seletores seguem a ordem de preferência e as exceções estão justificadas."
+    - "Os Page Objects escondem os detalhes da tela e os testes leem como cenários de negócio."
+    - "O mock de rede simula o cenário pedido e verifica o comportamento visível."
+    - "O teste visual é estável (área dinâmica mascarada, referências geradas no mesmo ambiente da pipeline) e o sharding funciona."
+  variaveis:
+    fluxo:
+      - "busca e filtro de produtos"
+      - "carrinho com cupom e frete"
+      - "cadastro de cliente"
+      - "conversa com a Bia"
+    cenario:
+      - "a API de produtos fora do ar (erro 500)"
+      - "a API de frete demorando 10 segundos"
+      - "uma lista de produtos vazia"
+      - "uma resposta da API com um produto de nome muito longo"
+  perguntasDecisao:
+    - "Qual seletor você não conseguiu fazer acessível e o que isso diz sobre a loja?"
+    - "Por que você escolheu mascarar essa parte no teste visual?"
+    - "Quanto tempo o sharding economizou e quando ele deixaria de valer a pena?"
+  rubrica: padrao

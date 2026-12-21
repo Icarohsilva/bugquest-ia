@@ -1,0 +1,125 @@
+id: regressao-visual
+ilha: 8
+numero: 5
+titulo: "Regressão visual"
+resumo: Compare a tela com uma imagem de referência e pegue mudanças que nenhuma asserção pegaria.
+duracaoMin: 8
+teoria:
+  - titulo: Como funciona
+    texto: >-
+      Na primeira execução, await expect(page).toHaveScreenshot() salva uma
+      imagem de referência. Nas seguintes, compara a tela com ela, pixel a
+      pixel, e falha se a diferença passar do limite. Pega botão sumido,
+      texto cortado, sobreposição e quebra de layout, que asserções de texto
+      não veem.
+  - titulo: Estabilidade
+    texto: >-
+      Imagens mudam por motivos que não são defeito: data e hora, anúncios,
+      animações, fontes diferentes entre sistemas operacionais. Mascare as
+      áreas dinâmicas (opção mask), desligue animações, tire foto só de um
+      componente (locator.toHaveScreenshot) e gere as referências no mesmo
+      ambiente da pipeline, por exemplo num contêiner.
+    exemplo: >-
+      await expect(page.getByTestId('vitrine')).toHaveScreenshot('vitrine.png',
+      { mask: [page.getByTestId('relogio')], maxDiffPixelRatio: 0.01 });
+  - titulo: Atualizar a referência
+    texto: >-
+      Quando a mudança é intencional, atualize as imagens com
+      --update-snapshots e revise a diferença no PR como revisaria código.
+      Atualizar sem olhar transforma o teste visual em carimbo.
+exercicios:
+  - id: i8-l5-pega
+    tipo: classifique
+    topico: regressao-visual
+    enunciado: Quem pega melhor cada problema?
+    categorias: ["Teste visual", "Asserção funcional"]
+    itens:
+      - { texto: "O botão Comprar ficou escondido atrás do rodapé", categoria: "Teste visual" }
+      - { texto: "O total calculado está errado", categoria: "Asserção funcional" }
+      - { texto: "O título do livro ficou cortado no meio", categoria: "Teste visual" }
+      - { texto: "A busca não retorna o livro esperado", categoria: "Asserção funcional" }
+    explicacao: O teste visual vê a aparência; a asserção funcional verifica a regra.
+  - id: i8-l5-instavel
+    tipo: multipla-escolha
+    topico: regressao-visual
+    enunciado: O teste visual da página inicial falha todo dia, porque ela mostra a data de hoje. O que fazer?
+    opcoes:
+      - "Desligar o teste"
+      - "Mascarar a área da data (mask) ou fixar o relógio no teste"
+      - "Atualizar a referência todo dia"
+      - "Aumentar o limite de diferença para 50%"
+    correta: 1
+    explicacao: Esconda o que muda sozinho e mantenha a comparação sensível no resto.
+  - id: i8-l5-ambiente
+    tipo: verdadeiro-falso
+    topico: regressao-visual
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Uma referência gerada no Mac pode falhar no Linux da pipeline, mesmo sem nenhuma mudança na tela, por causa das fontes e da renderização.
+    resposta: true
+    explicacao: Gere e compare as imagens no mesmo ambiente, por exemplo no contêiner da pipeline.
+  - id: i8-l5-atualizar
+    tipo: multipla-escolha
+    topico: regressao-visual
+    enunciado: O time mudou o tom de azul dos botões de propósito e os testes visuais falharam. Qual é o passo certo?
+    opcoes:
+      - "Apagar as imagens de referência"
+      - "Rodar com --update-snapshots, revisar as novas imagens e incluir a mudança no PR"
+      - "Marcar todos os testes como pulados"
+      - "Ignorar a falha"
+    correta: 1
+    explicacao: A mudança intencional atualiza a referência, com revisão.
+  - id: i8-l5-ache-bug
+    tipo: ache-o-bug
+    topico: regressao-visual
+    enunciado: Qual opção deste teste visual o deixa praticamente inútil?
+    formato: codigo
+    linguagem: typescript
+    linhas:
+      - "await page.goto('/livro/42');"
+      - "await expect(page.getByTestId('ficha-livro')).toHaveScreenshot('ficha.png', {"
+      - "  mask: [page.getByTestId('contador-visitas')],"
+      - "  maxDiffPixelRatio: 0.6,"
+      - "});"
+    linhaComBug: 3
+    explicacao: Aceitar 60% de pixels diferentes deixa passar quase qualquer quebra. Mantenha o limite baixo e mascare o que é dinâmico.
+  - id: i8-l5-componente
+    tipo: multipla-escolha
+    topico: regressao-visual
+    enunciado: Por que tirar foto de um componente (locator) em vez da página inteira?
+    opcoes:
+      - "Porque a página inteira não pode ser fotografada"
+      - "Porque a falha fica mais localizada e mudanças em outras partes da página não quebram o teste"
+      - "Porque componentes nunca mudam"
+      - "Porque é obrigatório no Playwright"
+    correta: 1
+    explicacao: Fotos menores dão falhas mais claras e menos ruído.
+  - id: i8-l5-ordene
+    tipo: ordene
+    topico: regressao-visual
+    enunciado: Ordene o ciclo de um teste visual.
+    itens:
+      - "Gerar a imagem de referência no ambiente da pipeline"
+      - "Versionar a referência junto com o código"
+      - "Comparar a cada execução e falhar se passar do limite"
+      - "Revisar a diferença e decidir: defeito ou mudança intencional"
+    explicacao: A referência é parte do código e passa por revisão.
+  - id: i8-l5-julgue
+    tipo: julgue-a-ia
+    topico: regressao-visual
+    enunciado: Marque as recomendações da IA que têm ERRO.
+    contexto: Você pediu à IA para analisar uma falha de teste visual numa livraria fictícia.
+    prompt: "Meu teste visual falhou. O que faço?"
+    saidaIA:
+      - texto: "Abra o relatório e compare a imagem esperada, a atual e a diferença."
+        temErro: false
+        porque: Primeiro passo correto.
+      - texto: "Se a mudança for intencional, atualize a referência e revise no PR."
+        temErro: false
+        porque: Correto.
+      - texto: "Rode sempre com --update-snapshots na pipeline, assim o teste nunca falha."
+        temErro: true
+        porque: O teste nunca mais pegaria regressão nenhuma.
+      - texto: "Testes visuais substituem os testes de acessibilidade."
+        temErro: true
+        porque: A imagem não mostra nome acessível, foco, nem leitura por leitor de tela.
+    explicacao: O teste visual é um complemento, com referências revisadas.

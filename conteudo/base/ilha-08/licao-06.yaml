@@ -1,0 +1,128 @@
+id: sharding-paralelismo
+ilha: 8
+numero: 6
+titulo: "Paralelismo e sharding"
+resumo: Uma suíte E2E rápida precisa de testes independentes e da carga dividida entre workers e máquinas.
+duracaoMin: 8
+teoria:
+  - titulo: Workers
+    texto: >-
+      O Playwright roda arquivos de teste em paralelo, em processos chamados
+      workers. Com fullyParallel: true, até os testes do mesmo arquivo rodam
+      em paralelo. Isso só funciona se os testes forem independentes: cada um
+      com seus dados e seu contexto de navegador.
+  - titulo: Sharding
+    texto: >-
+      Sharding divide a suíte entre várias máquinas. Com --shard=1/4 a
+      máquina roda o primeiro quarto dos testes; numa matriz do GitHub
+      Actions, quatro jobs rodam ao mesmo tempo. Depois, os relatórios de
+      cada parte podem ser juntados (merge-reports) num relatório só.
+    exemplo: >-
+      Na matriz do GitHub Actions, a lista shard: [1/4, 2/4, 3/4, 4/4] cria
+      4 jobs, e cada um roda npx playwright test --shard com o seu valor
+      (o primeiro roda --shard=1/4, o segundo --shard=2/4 e assim por diante).
+  - titulo: O custo
+    texto: >-
+      Mais paralelismo não é de graça: cada máquina precisa instalar
+      dependências e subir o app, e o servidor de teste pode não aguentar a
+      carga. Meça o tempo total e o gasto em minutos de CI, e pare de dividir
+      quando o ganho ficar pequeno.
+exercicios:
+  - id: i8-l6-independencia
+    tipo: multipla-escolha
+    topico: sharding-paralelismo
+    enunciado: Ao ligar o fullyParallel, testes que passavam começaram a falhar de vez em quando. Qual é a causa mais provável?
+    opcoes:
+      - "O Playwright tem defeito no paralelismo"
+      - "Os testes compartilham dados (mesmo usuário, mesmo carrinho) e um atrapalha o outro"
+      - "O navegador ficou mais lento"
+      - "A internet caiu"
+    correta: 1
+    explicacao: Testes que dependem de estado compartilhado quebram quando rodam ao mesmo tempo.
+  - id: i8-l6-shard
+    tipo: multipla-escolha
+    topico: sharding-paralelismo
+    enunciado: O que faz npx playwright test --shard=2/3?
+    opcoes:
+      - "Roda os testes 3 vezes"
+      - "Roda a segunda de três partes da suíte"
+      - "Roda com 2 workers e 3 tentativas"
+      - "Roda só os testes que falharam"
+    correta: 1
+    explicacao: Cada máquina roda uma parte. Juntas, as três cobrem a suíte toda.
+  - id: i8-l6-conceitos
+    tipo: classifique
+    topico: sharding-paralelismo
+    enunciado: Paralelismo dentro da máquina ou sharding entre máquinas?
+    categorias: ["Workers (mesma máquina)", "Sharding (várias máquinas)"]
+    itens:
+      - { texto: "Opção workers: 4 no playwright.config", categoria: "Workers (mesma máquina)" }
+      - { texto: "Matriz com 4 jobs no GitHub Actions", categoria: "Sharding (várias máquinas)" }
+      - { texto: "fullyParallel: true", categoria: "Workers (mesma máquina)" }
+      - { texto: "--shard=3/4", categoria: "Sharding (várias máquinas)" }
+    explicacao: As duas coisas se combinam; cada shard também pode ter vários workers.
+  - id: i8-l6-custo
+    tipo: verdadeiro-falso
+    topico: sharding-paralelismo
+    enunciado: Verdadeiro ou falso?
+    afirmacao: Dobrar o número de shards sempre corta o tempo total pela metade.
+    resposta: false
+    explicacao: Cada shard tem o custo fixo de instalar e subir o app, e os testes não se dividem por igual.
+  - id: i8-l6-ache-bug
+    tipo: ache-o-bug
+    topico: sharding-paralelismo
+    enunciado: Estes testes vão quebrar quando rodarem em paralelo. Qual linha causa isso?
+    formato: codigo
+    linguagem: typescript
+    linhas:
+      - "test.beforeEach(async ({ request }) => {"
+      - "  await request.post('/api/teste/limpar-reservas');"
+      - "});"
+      - "test('reserva um livro', async ({ page }) => {"
+      - "  await page.goto('/livro/7');"
+      - "  await page.getByRole('button', { name: 'Reservar' }).click();"
+      - "  await expect(page.getByText('Reserva confirmada')).toBeVisible();"
+      - "});"
+    linhaComBug: 1
+    explicacao: Limpar todas as reservas apaga os dados dos testes que rodam ao mesmo tempo. Cada teste deveria criar e limpar só os próprios dados.
+  - id: i8-l6-ordene
+    tipo: ordene
+    topico: sharding-paralelismo
+    enunciado: Ordene a adoção de sharding numa pipeline.
+    itens:
+      - "Medir o tempo atual da suíte"
+      - "Garantir que os testes são independentes"
+      - "Configurar a matriz com --shard e juntar os relatórios"
+      - "Medir de novo e comparar tempo e minutos de CI"
+    explicacao: Medir, preparar, mudar e medir de novo.
+  - id: i8-l6-relatorio
+    tipo: multipla-escolha
+    topico: sharding-paralelismo
+    enunciado: Com 4 shards, cada job gera seu próprio relatório. Como ver o resultado da suíte inteira?
+    opcoes:
+      - "Abrir os 4 relatórios um por um sempre"
+      - "Salvar os relatórios como artefatos (formato blob) e juntar num job final com merge-reports"
+      - "Olhar só o primeiro shard"
+      - "Não é possível"
+    correta: 1
+    explicacao: Um job final junta as partes num relatório único.
+  - id: i8-l6-julgue
+    tipo: julgue-a-ia
+    topico: sharding-paralelismo
+    enunciado: Marque as sugestões da IA que têm ERRO.
+    contexto: A suíte E2E leva 40 minutos e você pediu ideias à IA.
+    prompt: "Como acelerar minha suíte E2E de 40 minutos?"
+    saidaIA:
+      - texto: "Dividir a suíte em shards numa matriz do GitHub Actions."
+        temErro: false
+        porque: Boa ideia, se os testes forem independentes.
+      - texto: "Mover regras e combinações para testes de unidade e manter só os fluxos críticos no E2E."
+        temErro: false
+        porque: Ataca a causa.
+      - texto: "Colocar 64 workers numa máquina de 2 núcleos."
+        temErro: true
+        porque: A máquina fica sobrecarregada e os testes ficam mais lentos e instáveis.
+      - texto: "Fazer todos os testes usarem a mesma conta logada para economizar o login."
+        temErro: true
+        porque: Estado compartilhado causa conflitos em paralelo. Reaproveite o login com estado salvo por worker, sem dados em comum.
+    explicacao: Velocidade vem de testes independentes, da camada certa e de paralelismo dimensionado.

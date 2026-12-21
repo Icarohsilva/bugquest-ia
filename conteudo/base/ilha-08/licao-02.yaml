@@ -1,0 +1,123 @@
+id: seletores
+ilha: 8
+numero: 2
+titulo: "Estratégia de seletores"
+resumo: Encontre os elementos como uma pessoa encontraria. De bônus, você testa a acessibilidade.
+duracaoMin: 8
+teoria:
+  - titulo: Ordem de preferência
+    texto: >-
+      1) Papel e nome acessível: getByRole('button', { name: 'Comprar' }).
+      2) Rótulo do campo: getByLabel('E-mail'). 3) Texto visível:
+      getByText('Pedido confirmado'). 4) Identificador de teste combinado com
+      o time: getByTestId('total'). 5) Por último, CSS ou XPath. Quanto mais
+      perto do que o usuário percebe, mais estável e significativo.
+  - titulo: Por que evitar CSS frágil
+    texto: >-
+      Seletores como div > div:nth-child(3) > span.btn-azul quebram quando
+      alguém muda o visual ou a ordem dos elementos, mesmo sem mudar o
+      comportamento. Classes de estilo existem para o visual, não para o
+      teste.
+  - titulo: Seletor que falha é informação
+    texto: >-
+      Se você não consegue encontrar um botão pelo papel e pelo nome, talvez
+      ele não tenha nome acessível, e um leitor de tela também não o
+      encontraria. Registre isso como achado de acessibilidade antes de
+      partir para um seletor alternativo.
+exercicios:
+  - id: i8-l2-ordene
+    tipo: ordene
+    topico: seletores
+    enunciado: Ordene os seletores do mais recomendado para o menos recomendado.
+    itens:
+      - "getByRole('button', { name: 'Comprar' })"
+      - "getByLabel('E-mail')"
+      - "getByText('Pedido confirmado')"
+      - "getByTestId('total')"
+      - "locator('div > div:nth-child(3) > span')"
+    explicacao: Do que o usuário percebe para o que só o código conhece.
+  - id: i8-l2-melhor
+    tipo: multipla-escolha
+    topico: seletores
+    enunciado: Qual é o melhor seletor para o campo de e-mail do cadastro?
+    opcoes:
+      - "locator('#form > input:nth-of-type(2)')"
+      - "getByLabel('E-mail')"
+      - "locator('.campo-azul')"
+      - "locator('input').nth(1)"
+    correta: 1
+    explicacao: Pelo rótulo, como o usuário identifica o campo. E ainda verifica que o rótulo existe.
+  - id: i8-l2-fragil
+    tipo: classifique
+    topico: seletores
+    enunciado: Robusto ou frágil?
+    categorias: ["Robusto", "Frágil"]
+    itens:
+      - { texto: "getByRole('link', { name: 'Minha conta' })", categoria: "Robusto" }
+      - { texto: "locator('.MuiButton-root.css-1x2y3z')", categoria: "Frágil" }
+      - { texto: "getByLabel('CPF')", categoria: "Robusto" }
+      - { texto: "locator('//div[3]/div[2]/button[1]')", categoria: "Frágil" }
+      - { texto: "getByTestId('resumo-pedido')", categoria: "Robusto" }
+    explicacao: Classes geradas e caminhos por posição mudam com o visual. Papéis, rótulos e test ids combinados com o time, não.
+  - id: i8-l2-achado
+    tipo: multipla-escolha
+    topico: seletores
+    enunciado: "Numa livraria fictícia, getByRole('button', { name: 'Sacola' }) não encontra o ícone da sacola de compras, que é uma imagem clicável sem texto. O que fazer?"
+    opcoes:
+      - "Usar CSS e não comentar nada"
+      - "Registrar o achado de acessibilidade (controle sem papel nem nome acessível) e, enquanto não corrigem, usar um seletor alternativo documentado"
+      - "Desistir do teste"
+      - "Clicar pela posição na tela"
+    correta: 1
+    explicacao: O seletor que falha revelou um defeito real para quem usa leitor de tela ou teclado.
+  - id: i8-l2-testid
+    tipo: verdadeiro-falso
+    topico: seletores
+    enunciado: Verdadeiro ou falso?
+    afirmacao: data-testid é uma boa opção para elementos sem papel ou texto estável, desde que combinado com o time de desenvolvimento.
+    resposta: true
+    explicacao: É um contrato explícito entre código e teste. Só não deve substituir os seletores acessíveis quando eles são possíveis.
+  - id: i8-l2-ache-bug
+    tipo: ache-o-bug
+    topico: seletores
+    enunciado: Qual linha usa o seletor mais frágil?
+    formato: codigo
+    linguagem: typescript
+    linhas:
+      - "await page.getByLabel('Cupom').fill('LIVRO10');"
+      - "await page.getByRole('button', { name: 'Aplicar' }).click();"
+      - "await expect(page.locator('section > div:nth-child(4) > p.verde')).toHaveText('Cupom aplicado');"
+      - "await expect(page.getByTestId('total')).toHaveText('R$ 90,00');"
+    linhaComBug: 2
+    explicacao: Depende da estrutura e da cor. Melhor algo como page.getByRole('status') ou page.getByText('Cupom aplicado').
+  - id: i8-l2-texto
+    tipo: multipla-escolha
+    topico: seletores
+    enunciado: Quando getByText pode ser uma escolha ruim?
+    opcoes:
+      - "Quando o texto é uma mensagem estável do produto"
+      - "Quando o mesmo texto aparece em vários lugares da página ou muda com frequência"
+      - "Quando o texto é o título da página"
+      - "Nunca"
+    correta: 1
+    explicacao: Texto repetido gera ambiguidade; texto instável quebra o teste. Combine com o papel ou limite a busca a uma região.
+  - id: i8-l2-julgue
+    tipo: julgue-a-ia
+    topico: seletores
+    enunciado: Marque os seletores sugeridos pela IA que você deveria trocar.
+    contexto: Você pediu à IA seletores para a tela de cadastro de uma livraria fictícia.
+    prompt: "Sugira seletores Playwright para o formulário de cadastro."
+    saidaIA:
+      - texto: "Nome: page.getByLabel('Nome')"
+        temErro: false
+        porque: Seletor acessível.
+      - texto: "Senha: page.locator('input').nth(3)"
+        temErro: true
+        porque: Depende da ordem dos campos. Use getByLabel('Senha').
+      - texto: "Botão: page.getByRole('button', { name: 'Cadastrar' })"
+        temErro: false
+        porque: Seletor acessível.
+      - texto: "Mensagem: page.locator('.css-a8f3k2')"
+        temErro: true
+        porque: Classe gerada muda a cada build. Use o texto ou o papel da mensagem.
+    explicacao: A IA muitas vezes copia seletores do HTML que viu. Reescreva com a estratégia do time.
