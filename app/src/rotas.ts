@@ -10,7 +10,8 @@ export type Rota =
   | { tela: 'certificados' }
   | { tela: 'mentor' }
   | { tela: 'praca' }
-  | { tela: 'config' };
+  | { tela: 'config' }
+  | { tela: 'bug-do-dia' };
 
 export function lerRota(hash: string): Rota {
   const partes = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -28,6 +29,7 @@ export function lerRota(hash: string): Rota {
     case 'mentor':
     case 'praca':
     case 'config':
+    case 'bug-do-dia':
       return { tela: partes[0] };
     default:
       return { tela: 'mapa' };

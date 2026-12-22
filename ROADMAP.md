@@ -10,6 +10,8 @@
 - Loja Bugada com 17 defeitos plantados e gabarito codificado.
 - Modo comunidade: sincronização por PR, merge automático validado, placar e verificação de certificados no GitHub Pages, Praça.
 - CI com lint, testes unitários, e2e e acessibilidade (axe-core).
+- Versão web no GitHub Pages (`/jogar/`), sem instalar, com prévia de link para redes sociais.
+- Bug do Dia: 5 desafios diários iguais para todo mundo, sem cadastro, com resultado para compartilhar.
 
 ## 🔜 Próximos passos
 
@@ -28,10 +30,22 @@
 8. Mentoria entre alunos (quem terminou a temporada ajuda quem está começando).
 9. Tradução para espanhol.
 
+### Engajamento (do brainstorm de dezembro de 2026)
+10. Lição de 3 minutos antes do cadastro, para quem chega pelo link.
+11. Caçada na Loja Bugada com placar de bugs achados (os que faltam aparecem como “???”, sem spoiler).
+12. Bugs escondidos no próprio BugQuest que viram conquistas secretas.
+13. Cartão de conquista em imagem para postar.
+14. Chefão no fim de cada ilha (cada acerto tira vida do chefão).
+15. Novos exercícios: testar um mini app dentro da lição, montar tabela de decisão e “chat com IA mentirosa”.
+16. Modo relâmpago: 60 segundos de verdadeiro ou falso.
+17. Mapa vivo: caminho animado, cenário por ilha e mascote que evolui.
+18. Duelo por link com um amigo, sem servidor.
+19. Ligas semanais opcionais por temporada no placar.
+
 ### Plataforma
-10. Instalar como PWA (funcionar offline e com notificações).
-11. Tema de alto contraste e modo dislexia.
-12. Exportar o portfólio do aluno como site estático.
+20. Instalar como PWA (funcionar offline e com notificações).
+21. Tema de alto contraste e modo dislexia.
+22. Exportar o portfólio do aluno como site estático.
 
 ## Ideias em aberto
 

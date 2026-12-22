@@ -8,6 +8,8 @@ import { ilhaDesbloqueada } from '../estado/seletores';
 import type { IdProvedor } from '../estado/tipos';
 import { formatarBRL, MODELOS_ANTHROPIC } from '../ia/custo';
 import { PROVEDORES } from '../ia/provedores';
+import { AvisoWeb } from '../componentes/AvisoWeb';
+import { MODO_WEB } from '../config';
 import { mapaDeDominio } from '../jogo/dominio';
 import { URL_REPO } from '../config';
 
@@ -129,12 +131,12 @@ export function TelaConfiguracoes() {
           {(
             [
               ['chave-propria', 'Modo A: usar minha chave de API (ou o Ollama grátis) dentro do jogo'],
-              ['claude-code', 'Modo B: usar o Claude Code no terminal (sem chave no jogo)'],
+              ['claude-code', MODO_WEB ? 'Modo B: usar o Claude Code no terminal (só na versão instalada)' : 'Modo B: usar o Claude Code no terminal (sem chave no jogo)'],
               ['depois', 'Decidir depois (a Ilha 1 funciona sem IA)'],
             ] as const
           ).map(([v, r]) => (
             <label key={v} className="flex items-center gap-2">
-              <input type="radio" name="modo-ia" className="size-5 accent-uva-600" checked={config.modoIA === v} onChange={() => atualizarConfig({ modoIA: v })} />
+              <input type="radio" name="modo-ia" className="size-5 accent-uva-600" checked={config.modoIA === v} disabled={MODO_WEB && v === 'claude-code'} onChange={() => atualizarConfig({ modoIA: v })} />
               {r}
             </label>
           ))}
@@ -178,10 +180,13 @@ export function TelaConfiguracoes() {
                 </span>
               </label>
             ) : (
+              <>
               <label className="grid gap-1 md:col-span-2">
                 <span className="rotulo">Endereço do Ollama</span>
                 <input className="campo" value={config.urlOllama} onChange={(e) => atualizarConfig({ urlOllama: e.target.value })} />
               </label>
+              <AvisoWeb tipo="ollama" />
+              </>
             )}
             <label className="grid gap-1">
               <span className="rotulo">Cotação do dólar (R$)</span>

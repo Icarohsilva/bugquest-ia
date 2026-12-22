@@ -1,6 +1,10 @@
 # 🐞🔍 BugQuest.IA
 
-**Aprenda Testes de Software com IA em 12 meses, jogando.** Um jogo local no estilo Duolingo, gratuito e open source, todo em português do Brasil.
+**Aprenda Testes de Software com IA em 12 meses, jogando.** Um jogo no estilo Duolingo, gratuito e open source, todo em português do Brasil.
+
+### ▶ [Jogar agora no navegador](https://icarohsilva.github.io/bugquest-ia/jogar/) · 🐞 [Bug do Dia](https://icarohsilva.github.io/bugquest-ia/jogar/#/bug-do-dia)
+
+Sem instalar e sem cadastro para o Bug do Dia: 5 desafios em 2 minutos, iguais para todo mundo no mesmo dia, com resultado para compartilhar. Seu progresso fica salvo no seu navegador. Para a Loja Bugada e o Claude Code (Modo B), instale no computador (abaixo).
 
 > ⚠️ **Importante:** o BugQuest.IA é uma **trilha comunitária de estudos**. **Não é pós-graduação**, não é especialização nem curso lato sensu, e **não tem reconhecimento do MEC**. O certificado do jogo é um *certificado de conclusão de trilha comunitária, sem valor de pós-graduação*.
 
@@ -50,6 +54,7 @@ Abra **http://localhost:5173** no navegador. Em menos de 2 minutos você está n
 - **18 ilhas em 4 temporadas**, uma ou duas por mês. As Ilhas 1 (Fundamentos de teste e qualidade), 2 (Fundamentos de IA generativa para QA), 3 (Requisitos e design de testes), 4 (Execução e testes exploratórios), 5 (Reporte e gestão de defeitos), 6 (Automação e CI), 7 (Testes de unidade, integração e componentes), 8 (Automação Web), 9 (Automação de API REST), 10 (Testes de banco de dados), 11 (Testes mobile), 12 (Acessibilidade), 13 (Testes de servidores MCP), 14 (Testes de aplicações com IA), 15 (Testes de performance), 16 (Testes de segurança), 17 (Gestão de dados de teste) e 18 (Gestão de testes e qualidade) já vêm prontas: 111 lições e 890 exercícios.
 - **8 tipos de exercício**: múltipla escolha, verdadeiro ou falso, ache o bug, complete o Gherkin, ordene, classifique, julgue a IA e melhore o prompt. Os mini-desafios práticos ficam na Loja Bugada (o mini-desafio de código dentro do jogo está no [ROADMAP](ROADMAP.md)).
 - **Gamificação**: XP, 5 vidas por dia, ofensiva com congelamento, conquistas, liga semanal (você contra você da semana passada) e níveis de Estagiário(a) de QA até Arquiteto(a) de Qualidade com IA.
+- **Bug do Dia**: 5 desafios por dia, os mesmos para todo mundo, com resultado em quadradinhos (🟩🟥) para postar e contagem até o próximo. Dá XP, conta para a ofensiva e não gasta vidas.
 - **Revisão espaçada**: o que você erra volta no momento certo.
 - **Mentor**: plano da semana, mapa de domínio, avisos de ritmo, retrospectivas, diário, agenda `.ics` e dicas de carreira.
 - **Avaliação prática** em cada ilha: estudo de caso na **Loja Bugada** (uma loja fictícia com defeitos plantados), corrigido pela IA com **rubrica pública** (Conceitos 35%, Uso crítico da IA 25%, Comunicação 25%, Qualidade técnica 15%; nota mínima 6,0; até 3 tentativas por dia).
@@ -136,7 +141,7 @@ Ranking e verificação de certificados: https://icarohsilva.github.io/bugquest-
 <details>
 <summary><strong>Ativar GitHub Pages, Discussions, giscus e o merge automático</strong></summary>
 
-1. **Pages:** Settings > Pages > em “Source”, escolha **GitHub Actions**. Depois, em Actions, rode o workflow “Placar e Praça (GitHub Pages)” com “Run workflow”. Confirme em https://icarohsilva.github.io/bugquest-ia.
+1. **Pages:** Settings > Pages > em “Source”, escolha **GitHub Actions**. Depois, em Actions, rode o workflow “Placar, Praça e jogo web (GitHub Pages)” com “Run workflow”. Confirme em https://icarohsilva.github.io/bugquest-ia (placar) e https://icarohsilva.github.io/bugquest-ia/jogar/ (jogo).
 2. **Discussions:** Settings > General > marque **Discussions**. Na aba Discussions, crie as categorias “Dúvidas por ilha” (formato Q&A), “Mostre seu projeto” e “Desafios”.
 3. **Permissões das Actions:** Settings > Actions > General > em “Workflow permissions”, marque **Read and write permissions** e **Allow GitHub Actions to create and approve pull requests**. Salve.
 4. **giscus:** instale o app em https://github.com/apps/giscus no repositório. Entre em https://giscus.app, informe `Icarohsilva/bugquest-ia`, escolha a categoria “Dúvidas por ilha” e copie `data-repo-id` e `data-category-id` para `CONFIG_GISCUS` em `app/src/config.ts`. Enquanto estiverem vazios, o jogo mostra um link para as Discussions.

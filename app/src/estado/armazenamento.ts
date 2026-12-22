@@ -4,6 +4,7 @@
  */
 import { del, get, set } from 'idb-keyval';
 import type { StateStorage } from 'zustand/middleware';
+import { MODO_WEB } from '../config';
 
 const memoria = new Map<string, string>();
 const temIDB = () => typeof indexedDB !== 'undefined';
@@ -20,8 +21,9 @@ export const armazenamentoLocal: StateStorage = {
   },
 };
 
-/** Espelho em arquivos (meu-progresso/) via servidor de desenvolvimento local. */
+/** Espelho em arquivos (meu-progresso/) via servidor de desenvolvimento local. Na versão web não existe. */
 export async function salvarArquivoLocal(caminho: string, conteudo: string): Promise<boolean> {
+  if (MODO_WEB) return false;
   try {
     const r = await fetch(`/__bugquest/arquivo?caminho=${encodeURIComponent(caminho)}`, { method: 'PUT', body: conteudo });
     return r.ok;
@@ -31,6 +33,7 @@ export async function salvarArquivoLocal(caminho: string, conteudo: string): Pro
 }
 
 export async function lerArquivoLocal(caminho: string): Promise<string | null> {
+  if (MODO_WEB) return null;
   try {
     const r = await fetch(`/__bugquest/arquivo?caminho=${encodeURIComponent(caminho)}`);
     return r.ok ? await r.text() : null;
@@ -40,6 +43,7 @@ export async function lerArquivoLocal(caminho: string): Promise<string | null> {
 }
 
 export async function listarArquivosLocais(pasta: string): Promise<string[]> {
+  if (MODO_WEB) return [];
   try {
     const r = await fetch(`/__bugquest/listar?pasta=${encodeURIComponent(pasta)}`);
     return r.ok ? ((await r.json()) as string[]) : [];

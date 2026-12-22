@@ -4,6 +4,7 @@ import { Mascote } from '../componentes/Mascote';
 import { grade, rubricas } from '../conteudo/repositorio';
 import { lerArquivoLocal, salvarArquivoLocal, baixarArquivo } from '../estado/armazenamento';
 import { emitirCertificadosPendentes } from '../estado/certificar';
+import { AvisoWeb } from '../componentes/AvisoWeb';
 import { useJogo } from '../estado/loja';
 import { conteudoDaIlha, licoesFeitas, useConteudoLocal } from '../estado/seletores';
 import { custoUSD } from '../ia/custo';
@@ -216,6 +217,8 @@ export function TelaAvaliacao({ ilha }: { ilha: number }) {
         <p className="whitespace-pre-line">{enunciado.contexto}</p>
         <p className="ajuda">Seu enunciado tem partes sorteadas só para você. Tentativas restantes hoje: {restantes} de {MAX_TENTATIVAS_DIA}.</p>
       </header>
+
+      <AvisoWeb tipo="avaliacao" />
 
       {!liberada && <p className="cartao">Conclua todas as lições da ilha para liberar a avaliação.</p>}
 

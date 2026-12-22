@@ -8,6 +8,8 @@ import { pluginArquivos } from './vite-plugin-arquivos.ts';
 const raizRepo = fileURLToPath(new URL('..', import.meta.url));
 
 export default defineConfig({
+  // Na versão web o jogo fica em https://<dono>.github.io/<repo>/jogar/
+  base: process.env.BUGQUEST_BASE ?? '/',
   plugins: [react(), tailwindcss(), pluginArquivos(raizRepo)],
   server: {
     port: 5173,

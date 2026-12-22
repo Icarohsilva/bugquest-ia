@@ -6,6 +6,7 @@ import { useJogo } from './estado/loja';
 import { useConteudoLocal } from './estado/seletores';
 import { useRota, type Rota } from './rotas';
 import { TelaAvaliacao } from './telas/Avaliacao';
+import { TelaBugDoDia } from './telas/BugDoDia';
 import { TelaCertificados } from './telas/Certificados';
 import { TelaConfiguracoes } from './telas/Configuracoes';
 import { TelaIlha } from './telas/Ilha';
@@ -35,6 +36,8 @@ function Tela({ rota }: { rota: Rota }) {
       return <TelaPraca />;
     case 'config':
       return <TelaConfiguracoes />;
+    case 'bug-do-dia':
+      return <TelaBugDoDia />;
     default:
       return <Mapa />;
   }
@@ -75,6 +78,17 @@ export function App() {
   }
 
   if (!temPerfil) {
+    // Sem cadastro dá para jogar o Bug do Dia: são os primeiros 5 minutos de quem chega pelo link.
+    if (rota.tela === 'bug-do-dia') {
+      return (
+        <>
+          <main id="conteudo" className="mx-auto max-w-2xl px-4 py-8">
+            <TelaBugDoDia />
+          </main>
+          <Notificacoes />
+        </>
+      );
+    }
     return (
       <>
         <main id="conteudo" className="mx-auto max-w-2xl px-4 py-8">
@@ -85,7 +99,7 @@ export function App() {
     );
   }
 
-  const imersiva = rota.tela === 'licao' || rota.tela === 'revisao' || rota.tela === 'reaquecimento';
+  const imersiva = rota.tela === 'licao' || rota.tela === 'revisao' || rota.tela === 'reaquecimento' || rota.tela === 'bug-do-dia';
   return (
     <>
       {!imersiva && <Topo rota={rota} />}

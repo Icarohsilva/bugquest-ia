@@ -19,3 +19,12 @@ export const CONFIG_GISCUS = {
   categoria: 'Dúvidas por ilha',
   categoriaId: 'DIC_kwDOWb3Bwc4DOClL',
 };
+
+/**
+ * Versão web (GitHub Pages): o jogo roda inteiro no navegador. Sem o servidor
+ * local não há Claude Code (Modo B), Loja Bugada nem pasta meu-progresso/.
+ * Ligada no build com VITE_MODO_WEB=1 (veja .github/workflows/placar.yml).
+ */
+export const MODO_WEB = import.meta.env.VITE_MODO_WEB === '1';
+/** Endereço público do jogo no navegador (usado no texto de compartilhar). */
+export const URL_JOGO = `${URL_PAGES}/jogar/`;

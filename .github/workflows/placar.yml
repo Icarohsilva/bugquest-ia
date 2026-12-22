@@ -1,9 +1,9 @@
-name: Placar e Praça (GitHub Pages)
+name: Placar, Praça e jogo web (GitHub Pages)
 
 on:
   push:
     branches: [main]
-    paths: ['alunos/**', 'placar/**', 'scripts/gerar-placar.ts']
+    paths: ['alunos/**', 'placar/**', 'scripts/gerar-placar.ts', 'app/**', 'conteudo/**', 'desafios/**', 'comunidade/**', 'package-lock.json']
   workflow_run:
     workflows: ['Merge automático de alunos']
     types: [completed]
@@ -38,6 +38,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run placar
+      - name: Montar o jogo para o navegador (em /jogar/)
+        env:
+          BUGQUEST_BASE: /${{ github.event.repository.name }}/jogar/
+          VITE_MODO_WEB: '1'
+        run: |
+          npm run build -w app
+          rm -rf placar/dist/jogar
+          cp -r app/dist placar/dist/jogar
       - uses: actions/upload-pages-artifact@v3
         with:
           path: placar/dist

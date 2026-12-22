@@ -3,6 +3,7 @@ import { Mascote } from '../componentes/Mascote';
 import { grade } from '../conteudo/repositorio';
 import { useJogo, xpTotal } from '../estado/loja';
 import { conteudoDaIlha, ilhaAtual, ilhaDesbloqueada, ilhasConcluidas, licoesFeitas, revisoesPendentes, useConteudoLocal } from '../estado/seletores';
+import { numeroDoBug, sequenciaBugDoDia, gradeEmojis } from '../jogo/bugDoDia';
 import { diaLocal } from '../jogo/datas';
 import { diasSemEstudar } from '../jogo/mentor';
 import { nivelPorXP } from '../jogo/niveis';
@@ -20,6 +21,9 @@ export function Mapa() {
   const nivel = nivelPorXP(xpTotal(progresso));
   const parado = diasSemEstudar(progresso, diaLocal());
   const pend = revisoesPendentes(progresso, locais, locaisReforco);
+  const hoje = diaLocal();
+  const bugHoje = progresso.bugDoDia?.[hoje];
+  const seqBug = sequenciaBugDoDia(progresso.bugDoDia ?? {}, hoje);
 
   return (
     <div className="grid gap-8">
@@ -58,6 +62,20 @@ export function Mapa() {
           )}
         </div>
       </section>
+
+      <a
+        href="#/bug-do-dia"
+        className={`flex items-center gap-4 rounded-3xl border-2 border-b-8 p-4 transition hover:-translate-y-0.5 ${bugHoje ? 'border-limao-500 bg-limao-300/30' : 'border-rose-400 bg-rose-50 dark:bg-rose-950/40'}`}
+      >
+        <span className={`flex size-14 shrink-0 items-center justify-center rounded-full bg-rose-500 text-3xl ${bugHoje ? '' : 'animate-bounce'}`} aria-hidden="true">
+          🐞
+        </span>
+        <span className="flex-1">
+          <span className="block text-xs font-extrabold tracking-wide text-rose-700 uppercase dark:text-rose-300">Desafio diário{seqBug > 0 && ` · 🔥 ${seqBug} dia(s)`}</span>
+          <span className="block text-lg font-extrabold">Bug do Dia #{numeroDoBug(hoje)}</span>
+          <span className="ajuda block">{bugHoje ? `Feito hoje: ${gradeEmojis(bugHoje.respostas)} · ver e compartilhar` : '5 desafios, 2 minutos, iguais para todo mundo'}</span>
+        </span>
+      </a>
 
       {grade.temporadas.map((t) => (
         <section key={t.numero} aria-labelledby={`temp-${t.numero}`}>

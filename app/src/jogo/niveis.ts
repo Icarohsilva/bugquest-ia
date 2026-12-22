@@ -13,6 +13,7 @@ export const XP = {
   licaoConcluida: 10,
   licaoPerfeita: 20,
   revisaoAcerto: 5,
+  bugDoDia: 15,
   avaliacaoBase: 100,
   avaliacaoPorPonto: 10,
 } as const;

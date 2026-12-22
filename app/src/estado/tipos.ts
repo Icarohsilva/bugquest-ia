@@ -1,4 +1,5 @@
 import type { Certificado, ConteudoIlha, Fonte, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
+import type { ResultadoBugDoDia } from '../jogo/bugDoDia';
 
 export type NivelDeclarado = 'iniciante' | 'intermediario' | 'avancado';
 export type ModoIA = 'chave-propria' | 'claude-code' | 'depois';
@@ -122,6 +123,8 @@ export interface Progresso {
   ilhasGeradas: Record<number, ConteudoIlha>;
   reforcos: Record<number, ReforcoIlha>;
   fontesAtualizadas: Record<number, { fontes: Fonte[]; atualizadoEm: string }>;
+  /** Bug do Dia já jogados (chave: AAAA-MM-DD). Fica fora de lições feitas, desbloqueio e certificado. */
+  bugDoDia: Record<string, ResultadoBugDoDia>;
   fontesConcluidas: string[];
   diario: { data: string; texto: string }[];
   diagnosticos: Record<number, string>;

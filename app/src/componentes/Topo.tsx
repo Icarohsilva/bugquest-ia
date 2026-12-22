@@ -4,10 +4,12 @@ import { revisoesPendentes, useConteudoLocal } from '../estado/seletores';
 import { nivelPorXP } from '../jogo/niveis';
 import { MAX_VIDAS, msParaProximaVida } from '../jogo/vidas';
 import { caminho, type Rota } from '../rotas';
+import { AvisoWeb } from './AvisoWeb';
 import { Mascote } from './Mascote';
 
 const ITENS: { rota: Rota; rotulo: string; emoji: string }[] = [
   { rota: { tela: 'mapa' }, rotulo: 'Trilha', emoji: '🗺️' },
+  { rota: { tela: 'bug-do-dia' }, rotulo: 'Bug do Dia', emoji: '🐞' },
   { rota: { tela: 'revisao' }, rotulo: 'Revisar', emoji: '🔁' },
   { rota: { tela: 'mentor' }, rotulo: 'Mentor', emoji: '🧭' },
   { rota: { tela: 'praca' }, rotulo: 'Praça', emoji: '🏛️' },
@@ -39,6 +41,7 @@ export function Topo({ rota }: { rota: Rota }) {
           <Mascote tamanho={40} />
           <span className="text-xl">BugQuest.IA</span>
         </a>
+        <AvisoWeb tipo="topo" />
         <ul className="ml-auto flex items-center gap-3 text-sm font-extrabold sm:text-base" aria-label="Seu status">
           <li title={`Ofensiva: ${progresso.ofensiva.atual} dia(s). Congelamentos: ${progresso.ofensiva.congelamentos}`}>
             <span aria-hidden="true">🔥</span> {progresso.ofensiva.atual}

@@ -25,6 +25,8 @@ export const CONQUISTAS: Conquista[] = [
   { id: 'primeira-ilha', titulo: 'Desbravador(a)', descricao: 'Foi aprovado(a) na avaliação prática de uma ilha.', emoji: '🏝️', daCongelamento: true, checar: (p) => p.avaliacoes.some((a) => a.aprovado) },
   { id: 'nota-dez', titulo: 'Banca impressionada', descricao: 'Tirou nota 9 ou mais numa avaliação prática.', emoji: '🎓', checar: (p) => p.avaliacoes.some((a) => a.nota >= 9) },
   { id: 'primeiro-certificado', titulo: 'Para o LinkedIn', descricao: 'Recebeu o primeiro certificado.', emoji: '📜', checar: (p) => p.certificados.length >= 1 },
+  { id: 'bug-do-dia', titulo: 'Caçador(a) do dia', descricao: 'Jogou o primeiro Bug do Dia.', emoji: '🗓️', checar: (p) => Object.keys(p.bugDoDia ?? {}).length >= 1 },
+  { id: 'bug-do-dia-7', titulo: 'Faro de bug', descricao: 'Achou o bug em 7 Bugs do Dia.', emoji: '🔎', daCongelamento: true, checar: (p) => Object.values(p.bugDoDia ?? {}).filter((r) => r.respostas.at(-1)).length >= 7 },
   { id: 'diario', titulo: 'Caderno de bordo', descricao: 'Escreveu 5 anotações no diário de estudos.', emoji: '📓', checar: (p) => p.diario.length >= 5 },
 ];
 

@@ -54,6 +54,7 @@ export const progressoInicial = (): Progresso => ({
   ilhasGeradas: {},
   reforcos: {},
   fontesAtualizadas: {},
+  bugDoDia: {},
   fontesConcluidas: [],
   diario: [],
   diagnosticos: {},
@@ -86,6 +87,8 @@ interface EstadoJogo {
   /** `desde`: geradoEm do reforço atual; nota e 💎 de um reforço anterior não são herdados. */
   concluirLicao: (args: { ilha: number; licao: string; pontuacao: number; perfeita: boolean; minutos: number; desde?: string }) => void;
   concluirRevisao: (minutos: number) => void;
+  /** Guarda o Bug do Dia (uma vez por dia) e dá XP; conta para a ofensiva. */
+  registrarBugDoDia: (args: { dia: string; numero: number; respostas: boolean[]; minutos: number }) => void;
   registrarAvaliacao: (r: ResultadoAvaliacao) => void;
   registrarTentativaAvaliacao: (ilha: number) => void;
   salvarEntrega: (e: EntregaPendente) => void;
@@ -215,6 +218,23 @@ export const useJogo = create<EstadoJogo>()(
             return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
           });
           espelhar();
+        },
+
+        registrarBugDoDia: ({ dia, numero, respostas, minutos }) => {
+          set((s) => {
+            const p = s.progresso;
+            if (p.bugDoDia[dia]) return {};
+            const acertos = respostas.filter(Boolean).length;
+            const base: Progresso = {
+              ...p,
+              bugDoDia: { ...p.bugDoDia, [dia]: { numero, respostas, em: new Date().toISOString() } },
+              xp: [...p.xp, { data: dia, xp: acertos * XP.acerto + XP.bugDoDia, motivo: `bug-do-dia:${numero}` }],
+              ofensiva: registrarEstudo(p.ofensiva, dia),
+              minutosPorDia: { ...p.minutosPorDia, [dia]: (p.minutosPorDia[dia] ?? 0) + Math.max(1, Math.round(minutos)) },
+            };
+            const { progresso, novas } = comConquistas(base);
+            return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
+          });
         },
 
         concluirRevisao: (minutos) => {

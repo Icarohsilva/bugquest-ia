@@ -29,6 +29,11 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Build da versão web (GitHub Pages, em /jogar/)
+        env:
+          BUGQUEST_BASE: /${{ github.event.repository.name }}/jogar/
+          VITE_MODO_WEB: '1'
+        run: npm run build -w app
       - name: Instalar navegador do Playwright
         run: npx playwright install --with-deps chromium
       - name: Testes ponta a ponta e acessibilidade

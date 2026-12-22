@@ -8,6 +8,8 @@ import { MODELOS_ANTHROPIC } from '../ia/custo';
 import { PROVEDORES } from '../ia/provedores';
 import { ilhasBase } from '../conteudo/repositorio';
 import { ir } from '../rotas';
+import { MODO_WEB } from '../config';
+import { numeroDoBug } from '../jogo/bugDoDia';
 
 const OBJETIVOS = ['Conseguir meu primeiro emprego em QA', 'Virar QA de automação', 'Usar IA no meu trabalho de QA', 'Chegar a QA Sênior / Lead', 'Migrar de outra área para QA'];
 const TOTAL = 5;
@@ -76,6 +78,15 @@ export function Onboarding() {
               <p>Vou te acompanhar numa trilha de 12 meses (no seu ritmo) para aprender Testes de Software com IA, de graça.</p>
             </div>
           </div>
+          <a href="#/bug-do-dia" className="flex items-center gap-3 rounded-2xl border-2 border-b-4 border-rose-400 bg-rose-50 p-4 transition hover:-translate-y-0.5 dark:bg-rose-950/40">
+            <span className="text-3xl" aria-hidden="true">
+              🐞
+            </span>
+            <span>
+              <strong className="block">Quer provar antes? Jogue o Bug do Dia #{numeroDoBug(diaLocal())}</strong>
+              <span className="ajuda">5 desafios em 2 minutos, sem cadastro. Depois é só voltar aqui.</span>
+            </span>
+          </a>
           <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
             <strong>Combinado importante:</strong> o BugQuest.IA é uma <strong>trilha comunitária</strong> de estudos. Não é pós-graduação nem curso reconhecido pelo MEC. O certificado é de conclusão de trilha comunitária.
           </div>
@@ -91,7 +102,7 @@ export function Onboarding() {
             </label>
             <input id="apelido" className="campo" value={apelido} onChange={(e) => setApelido(e.target.value)} autoComplete="nickname" />
           </div>
-          <p className="ajuda">🔒 Seus dados ficam só no seu computador. Não há servidor nem telemetria.</p>
+          <p className="ajuda">🔒 Seus dados ficam só {MODO_WEB ? 'neste navegador' : 'no seu computador'}. Não há servidor nem telemetria.</p>
         </section>
       )}
 
@@ -217,12 +228,12 @@ export function Onboarding() {
             {(
               [
                 ['chave-propria', 'Modo A: chave própria, dentro do jogo', 'Cole uma chave de API (Anthropic, OpenAI, Gemini) ou use o Ollama, grátis, no seu computador.'],
-                ['claude-code', 'Modo B: pelo Claude Code (ou outra IA de código)', 'Sem chave no jogo: você roda comandos como /reforco e /avaliar no Claude Code e o jogo lê os arquivos.'],
+                ['claude-code', 'Modo B: pelo Claude Code (ou outra IA de código)', MODO_WEB ? 'Só na versão instalada no computador: você roda comandos como /reforco e /avaliar no Claude Code e o jogo lê os arquivos.' : 'Sem chave no jogo: você roda comandos como /reforco e /avaliar no Claude Code e o jogo lê os arquivos.'],
                 ['depois', 'Decidir depois', 'Comece pela Ilha 1 agora e escolha quando chegar na avaliação.'],
               ] as const
             ).map(([v, t, d]) => (
               <label key={v} className={`opcao flex cursor-pointer items-start gap-3 ${modoIA === v ? 'opcao-selecionada' : ''}`}>
-                <input type="radio" name="modo" className="mt-1 size-5 accent-uva-600" checked={modoIA === v} onChange={() => setModoIA(v)} />
+                <input type="radio" name="modo" className="mt-1 size-5 accent-uva-600" checked={modoIA === v} disabled={MODO_WEB && v === 'claude-code'} onChange={() => setModoIA(v)} />
                 <span>
                   <strong>{t}</strong>
                   <span className="ajuda block">{d}</span>
