@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useJogo, xpTotal } from '../estado/loja';
-import { revisoesPendentes } from '../estado/seletores';
+import { revisoesPendentes, useConteudoLocal } from '../estado/seletores';
 import { nivelPorXP } from '../jogo/niveis';
 import { MAX_VIDAS, msParaProximaVida } from '../jogo/vidas';
 import { caminho, type Rota } from '../rotas';
@@ -19,7 +19,9 @@ export function Topo({ rota }: { rota: Rota }) {
   const progresso = useJogo((s) => s.progresso);
   const xp = xpTotal(progresso);
   const nivel = nivelPorXP(xp);
-  const pend = revisoesPendentes(progresso);
+  const locais = useConteudoLocal((s) => s.ilhas);
+  const locaisReforco = useConteudoLocal((s) => s.reforcos);
+  const pend = revisoesPendentes(progresso, locais, locaisReforco);
   const [agora, setAgora] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setAgora(Date.now()), 30_000);

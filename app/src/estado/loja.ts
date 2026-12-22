@@ -5,7 +5,7 @@
  */
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { Certificado, ConteudoIlha, Exercicio, Fonte, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
+import type { Certificado, Exercicio, Fonte, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
 import { CONQUISTAS, novasConquistas, type Conquista } from '../jogo/conquistas';
 import { diaLocal } from '../jogo/datas';
 import { registrarTentativa } from '../jogo/dominio';
@@ -14,6 +14,7 @@ import { ganharCongelamento, registrarEstudo, verificarOfensiva } from '../jogo/
 import { agendarErro, responderRevisao } from '../jogo/revisao';
 import { atualizarVidas, MAX_VIDAS } from '../jogo/vidas';
 import { armazenamentoLocal, salvarArquivoLocal } from './armazenamento';
+import { resultadoAtual } from './resultados';
 import type { CertificadoExterno, Configuracoes, EntregaPendente, GastoTokens, ItemRevisao, Perfil, Progresso, Segredos } from './tipos';
 
 export const VERSAO_DADOS = 1;
@@ -82,7 +83,8 @@ interface EstadoJogo {
 
   aoAbrir: () => void;
   responderExercicio: (args: { ilha: number; licao: string; exercicio: Exercicio; acertou: boolean; tentativa: number; revisao?: ItemRevisao }) => void;
-  concluirLicao: (args: { ilha: number; licao: string; pontuacao: number; perfeita: boolean; minutos: number }) => void;
+  /** `desde`: geradoEm do reforço atual; nota e 💎 de um reforço anterior não são herdados. */
+  concluirLicao: (args: { ilha: number; licao: string; pontuacao: number; perfeita: boolean; minutos: number; desde?: string }) => void;
   concluirRevisao: (minutos: number) => void;
   registrarAvaliacao: (r: ResultadoAvaliacao) => void;
   registrarTentativaAvaliacao: (ilha: number) => void;
@@ -93,7 +95,6 @@ interface EstadoJogo {
   registrarGastoTokens: (g: GastoTokens) => void;
   registrarGastoCurso: (ilha: number, fonte: string, valorBRL: number) => void;
   alternarFonteConcluida: (fonteId: string) => void;
-  salvarIlhaGerada: (c: ConteudoIlha) => void;
   salvarReforco: (r: ReforcoIlha) => void;
   salvarFontesAtualizadas: (ilha: number, fontes: Fonte[]) => void;
   salvarDiagnostico: (ilha: number, texto: string) => void;
@@ -191,12 +192,13 @@ export const useJogo = create<EstadoJogo>()(
           });
         },
 
-        concluirLicao: ({ ilha, licao, pontuacao, perfeita, minutos }) => {
+        concluirLicao: ({ ilha, licao, pontuacao, perfeita, minutos, desde }) => {
           const hoje = diaLocal();
           const chave = `${ilha}:${licao}`;
           set((s) => {
             const p = s.progresso;
             const anterior = p.licoes[chave];
+            const valida = desde ? resultadoAtual(anterior, desde) : anterior;
             const xp = [...p.xp, { data: hoje, xp: XP.licaoConcluida, motivo: `licao:${chave}` }];
             if (perfeita) xp.push({ data: hoje, xp: XP.licaoPerfeita, motivo: `perfeita:${chave}` });
             const base: Progresso = {
@@ -204,7 +206,7 @@ export const useJogo = create<EstadoJogo>()(
               xp,
               licoes: {
                 ...p.licoes,
-                [chave]: { melhorPontuacao: Math.max(anterior?.melhorPontuacao ?? 0, pontuacao), vezes: (anterior?.vezes ?? 0) + 1, ultimaEm: hoje, perfeita: perfeita || !!anterior?.perfeita },
+                [chave]: { melhorPontuacao: Math.max(valida?.melhorPontuacao ?? 0, pontuacao), vezes: (anterior?.vezes ?? 0) + 1, ultimaEm: hoje, concluidaEm: new Date().toISOString(), perfeita: perfeita || !!valida?.perfeita },
               },
               ofensiva: registrarEstudo(p.ofensiva, hoje),
               minutosPorDia: { ...p.minutosPorDia, [hoje]: (p.minutosPorDia[hoje] ?? 0) + Math.max(1, Math.round(minutos)) },
@@ -263,12 +265,16 @@ export const useJogo = create<EstadoJogo>()(
             const lista = s.progresso.fontesConcluidas;
             return { progresso: { ...s.progresso, fontesConcluidas: lista.includes(id) ? lista.filter((f) => f !== id) : [...lista, id] } };
           }),
-        salvarIlhaGerada: (c) => {
-          set((s) => ({ progresso: { ...s.progresso, ilhasGeradas: { ...s.progresso.ilhasGeradas, [c.ilha]: c } } }));
-          void salvarArquivoLocal(`ilhas/ilha-${String(c.ilha).padStart(2, '0')}/conteudo.json`, JSON.stringify(c, null, 2));
-        },
         salvarReforco: (r) => {
-          set((s) => ({ progresso: { ...s.progresso, reforcos: { ...s.progresso.reforcos, [r.ilha]: r } } }));
+          // Erros de exercícios que o reforço novo não tem mais saem da revisão (não dá para abri-los).
+          const existentes = new Set(r.licoes.flatMap((l) => l.exercicios.map((e) => `${l.id}:${e.id}`)));
+          set((s) => ({
+            progresso: {
+              ...s.progresso,
+              reforcos: { ...s.progresso.reforcos, [r.ilha]: r },
+              revisao: s.progresso.revisao.filter((i) => i.ilha !== r.ilha || !i.licao.startsWith('reforco-') || existentes.has(`${i.licao}:${i.exercicio}`)),
+            },
+          }));
           void salvarArquivoLocal(`ilhas/ilha-${String(r.ilha).padStart(2, '0')}/reforco.json`, JSON.stringify(r, null, 2));
         },
         salvarFontesAtualizadas: (ilha, fontes) =>

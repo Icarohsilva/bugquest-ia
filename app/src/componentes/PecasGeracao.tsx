@@ -59,21 +59,40 @@ export function EstadoErro({ erro, aoTentarDeNovo }: { erro: string; aoTentarDeN
 
 const Codigo = ({ children }: { children: ReactNode }) => <code className="rounded bg-slate-100 px-1 dark:bg-slate-800">{children}</code>;
 
+const PassosAbrirClaude = ({ comando }: { comando: string }) => (
+  <>
+    <li>Abra um terminal na pasta do BugQuest.IA (a mesma onde você rodou npm run dev).</li>
+    <li>
+      Digite <Codigo>claude</Codigo> e aperte Enter.
+    </li>
+    <li>
+      Digite <Codigo>{comando}</Codigo> e aperte Enter.
+    </li>
+  </>
+);
+
+function DicaModoA() {
+  const modoIA = useJogo((s) => s.config.modoIA);
+  if (modoIA !== 'depois') return null;
+  return (
+    <p className="ajuda">
+      Prefere gerar aqui dentro? Escolha o “Modo A” em{' '}
+      <a className="link" href="#/config">
+        Configurações
+      </a>
+      . Com o Ollama é grátis.
+    </p>
+  );
+}
+
 /** Modo B: o aluno roda um comando no Claude Code e o jogo lê o arquivo gerado. */
 export function PassosModoB({ titulo, comando, arquivo }: { titulo: string; comando: string; arquivo: string }) {
-  const modoIA = useJogo((s) => s.config.modoIA);
   const recarregar = useConteudoLocal((s) => s.carregar);
   return (
     <div className="cartao grid gap-3">
       <h3 className="text-lg font-extrabold">{titulo}</h3>
       <ol className="list-decimal space-y-1 pl-6">
-        <li>Abra um terminal na pasta do BugQuest.IA (a mesma onde você rodou npm run dev).</li>
-        <li>
-          Digite <Codigo>claude</Codigo> e aperte Enter.
-        </li>
-        <li>
-          Digite <Codigo>{comando}</Codigo> e aperte Enter.
-        </li>
+        <PassosAbrirClaude comando={comando} />
         <li>
           Espere o Claude criar <code>{arquivo}</code> e dizer que validou o schema.
         </li>
@@ -82,15 +101,24 @@ export function PassosModoB({ titulo, comando, arquivo }: { titulo: string; coma
       <button type="button" className="botao-primario justify-self-start" onClick={() => void recarregar()}>
         Carregar arquivos do Claude Code
       </button>
-      {modoIA === 'depois' && (
-        <p className="ajuda">
-          Prefere gerar aqui dentro? Escolha o “Modo A” em{' '}
-          <a className="link" href="#/config">
-            Configurações
-          </a>
-          . Com o Ollama é grátis.
-        </p>
-      )}
+      <DicaModoA />
+    </div>
+  );
+}
+
+/** Modo B da curadoria: o comando só mostra as mudanças; não há arquivo para o jogo carregar. */
+export function PassosCuradoriaModoB({ comando, aoFechar }: { comando: string; aoFechar?: () => void }) {
+  return (
+    <div className="cartao grid gap-3">
+      <h3 className="text-lg font-extrabold">Atualizar a curadoria pelo Claude Code</h3>
+      <ol className="list-decimal space-y-1 pl-6">
+        <PassosAbrirClaude comando={comando} />
+        <li>O Claude mostra uma tabela com as mudanças verificadas. Confira os links ou proponha as mudanças no repositório.</li>
+      </ol>
+      <button type="button" className="botao-secundario justify-self-start" onClick={aoFechar}>
+        Fechar
+      </button>
+      <DicaModoA />
     </div>
   );
 }

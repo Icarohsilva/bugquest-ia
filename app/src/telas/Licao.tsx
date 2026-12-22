@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react
 import { Confete } from '../componentes/Confete';
 import { Mascote } from '../componentes/Mascote';
 import { useJogo } from '../estado/loja';
-import { acharLicao, useConteudoLocal } from '../estado/seletores';
+import { acharLicao, itensRevisao, reforcoDaIlha, useConteudoLocal } from '../estado/seletores';
 import type { ItemRevisao } from '../estado/tipos';
 import { ExercicioView, NOME_TIPO, respostaCorretaTexto, respostaPronta } from '../exercicios/Exercicio';
 import { corrigir, type Correcao, type Resposta } from '../jogo/corrigir';
@@ -43,11 +43,12 @@ function montarFila(modo: Modo, progresso: ReturnType<typeof useJogo.getState>['
   const achar = (ilha: number, licaoId: string) => acharLicao(ilha, licaoId, progresso, locais, locaisReforco);
   if (modo.tipo === 'licao') {
     const licao = achar(modo.ilha, modo.licao);
-    return { licao, fila: licao ? licao.exercicios.map((e) => ({ ilha: modo.ilha, licao: licao.id, exercicio: e, tentativa: 1 })) : [] };
+    const desde = licao?.id.startsWith('reforco-') ? reforcoDaIlha(modo.ilha, progresso, locaisReforco)?.geradoEm : undefined;
+    return { licao, desde, fila: licao ? licao.exercicios.map((e) => ({ ilha: modo.ilha, licao: licao.id, exercicio: e, tentativa: 1 })) : [] };
   }
   if (modo.tipo === 'revisao') {
     const fila: ItemFila[] = [];
-    for (const item of pendentes(progresso.revisao, diaLocal(), 10)) {
+    for (const item of pendentes(itensRevisao(progresso, locais, locaisReforco), diaLocal(), 10)) {
       const e = achar(item.ilha, item.licao)?.exercicios.find((x) => x.id === item.exercicio);
       if (e) fila.push({ ilha: item.ilha, licao: item.licao, exercicio: e, tentativa: 1, revisao: item });
     }
@@ -67,7 +68,7 @@ function montarFila(modo: Modo, progresso: ReturnType<typeof useJogo.getState>['
 }
 
 export function TelaLicao({ modo }: { modo: Modo }) {
-  const { licao, fila: filaInicial } = useFilaInicial(modo);
+  const { licao, desde, fila: filaInicial } = useFilaInicial(modo);
   const vidas = useJogo((s) => s.progresso.vidas.quantidade);
   const config = useJogo((s) => s.config);
   const segredos = useJogo((s) => s.segredos);
@@ -163,7 +164,7 @@ export function TelaLicao({ modo }: { modo: Modo }) {
       setMinutosGastos(minutos);
       if (ehLicao && licao) {
         const perfeita = erros === 0;
-        concluirLicao({ ilha: modo.ilha, licao: licao.id, pontuacao: acertosPrimeira / totalOriginal, perfeita, minutos });
+        concluirLicao({ ilha: modo.ilha, licao: licao.id, pontuacao: acertosPrimeira / totalOriginal, perfeita, minutos, desde });
         setXpSessao((x) => x + XP.licaoConcluida + (perfeita ? XP.licaoPerfeita : 0));
       } else {
         concluirRevisao(minutos);

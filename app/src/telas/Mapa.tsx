@@ -12,13 +12,14 @@ export function Mapa() {
   const perfil = useJogo((s) => s.perfil);
   const progresso = useJogo((s) => s.progresso);
   const locais = useConteudoLocal((s) => s.ilhas);
+  const locaisReforco = useConteudoLocal((s) => s.reforcos);
   const feitas = ilhasConcluidas(progresso);
   const atual = ilhaAtual(progresso);
   const conteudoAtual = conteudoDaIlha(atual, progresso, locais);
   const proximaLicao = conteudoAtual?.licoes.find((l) => !progresso.licoes[`${atual}:${l.id}`]);
   const nivel = nivelPorXP(xpTotal(progresso));
   const parado = diasSemEstudar(progresso, diaLocal());
-  const pend = revisoesPendentes(progresso);
+  const pend = revisoesPendentes(progresso, locais, locaisReforco);
 
   return (
     <div className="grid gap-8">

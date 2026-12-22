@@ -5,7 +5,7 @@ import { Giscus } from '../componentes/Giscus';
 import { Mascote } from '../componentes/Mascote';
 import { grade, pesquisasComunidade } from '../conteudo/repositorio';
 import { useJogo } from '../estado/loja';
-import { conteudoDaIlha, ilhaDesbloqueada, ilhasConcluidas, licoesFeitas, melhorAvaliacao, reforcoDaIlha, useConteudoLocal } from '../estado/seletores';
+import { conteudoDaIlha, ilhaDesbloqueada, ilhasConcluidas, licoesFeitas, melhorAvaliacao, reforcoDaIlha, resultadoAtual, useConteudoLocal } from '../estado/seletores';
 import { formatarData } from '../jogo/datas';
 import { formatarBRL } from '../ia/custo';
 import { caminho } from '../rotas';
@@ -124,7 +124,7 @@ export function TelaIlha({ ilha }: { ilha: number }) {
             {reforco && (
               <ul className="grid gap-3">
                 {reforco.licoes.map((l) => {
-                  const r = progresso.licoes[`${ilha}:${l.id}`];
+                  const r = resultadoAtual(progresso.licoes[`${ilha}:${l.id}`], reforco.geradoEm);
                   return (
                     <li key={l.id}>
                       <a

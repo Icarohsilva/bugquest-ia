@@ -44,4 +44,6 @@ EXEMPLO DE UMA LIÇÃO VÁLIDA (formato, não conteúdo; a sua terá os ids e o 
 
 FORMATO DA RESPOSTA
 Responda APENAS com um único bloco ```json contendo UM objeto com:
-{"ilha": N, "geradoEm": "{{data_hoje}}T00:00:00.000Z", "topicos": ["<id>", ...], "licoes": [ ... ]}
+{"ilha": N, "geradoEm": "<data e hora atuais em ISO 8601, como {{data_hoje}}T14:30:00.000Z>", "topicos": ["<id>", ...], "licoes": [ ... ]}
+
+Em "geradoEm", use a data e a hora atuais, nunca um horário fixo como 00:00. Se você puder rodar comandos, obtenha o valor com `date -u +%Y-%m-%dT%H:%M:%S.000Z`.

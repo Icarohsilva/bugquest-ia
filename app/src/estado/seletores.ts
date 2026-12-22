@@ -4,7 +4,9 @@ import { grade, ilhasBase } from '../conteudo/repositorio';
 import { diaLocal } from '../jogo/datas';
 import { pendentes } from '../jogo/revisao';
 import { lerArquivoLocal, listarArquivosLocais } from './armazenamento';
-import type { Progresso } from './tipos';
+import type { ItemRevisao, Progresso } from './tipos';
+
+export { resultadoAtual } from './resultados';
 
 /** Ilhas geradas no Modo B (arquivos em meu-progresso/ilhas). Não persistido: relido ao abrir. */
 export function lerReforcoLocal(texto: string, arquivo: string): ReforcoIlha | undefined {
@@ -56,7 +58,7 @@ export function conteudoDaIlha(n: number, p: Pick<Progresso, 'ilhasGeradas' | 'f
 export function reforcoDaIlha(n: number, p: Pick<Progresso, 'reforcos'>, locaisReforco: Record<number, ReforcoIlha>): ReforcoIlha | undefined {
   const a = p.reforcos?.[n];
   const b = locaisReforco[n];
-  if (a && b) return b.geradoEm > a.geradoEm ? b : a;
+  if (a && b) return Date.parse(b.geradoEm) > Date.parse(a.geradoEm) ? b : a;
   return a ?? b;
 }
 
@@ -97,7 +99,24 @@ export function melhorAvaliacao(p: Pick<Progresso, 'avaliacoes'>, ilha: number) 
   return p.avaliacoes.filter((a) => a.ilha === ilha).sort((a, b) => b.nota - a.nota)[0];
 }
 
-export const revisoesPendentes = (p: Pick<Progresso, 'revisao'>, hoje = diaLocal()) => pendentes(p.revisao, hoje, 50).length;
+/**
+ * Itens da revisão cujo exercício ainda existe. Um reforço gerado de novo troca os exercícios,
+ * e os itens antigos não podem ocupar vagas da fila nem contar no aviso.
+ */
+export function itensRevisao(
+  p: Pick<Progresso, 'revisao' | 'ilhasGeradas' | 'fontesAtualizadas' | 'reforcos'>,
+  locais: Record<number, ConteudoIlha>,
+  locaisReforco: Record<number, ReforcoIlha>,
+): ItemRevisao[] {
+  return p.revisao.filter((i) => acharLicao(i.ilha, i.licao, p, locais, locaisReforco)?.exercicios.some((e) => e.id === i.exercicio));
+}
+
+export const revisoesPendentes = (
+  p: Parameters<typeof itensRevisao>[0],
+  locais: Record<number, ConteudoIlha>,
+  locaisReforco: Record<number, ReforcoIlha>,
+  hoje = diaLocal(),
+) => pendentes(itensRevisao(p, locais, locaisReforco), hoje, 50).length;
 
 export function temporadaConcluida(t: number, p: Pick<Progresso, 'avaliacoes'>): boolean {
   const feitas = ilhasConcluidas(p);

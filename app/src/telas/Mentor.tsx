@@ -27,6 +27,7 @@ export function TelaMentor() {
   const anotar = useJogo((s) => s.anotarDiario);
   const atualizarConfig = useJogo((s) => s.atualizarConfig);
   const locais = useConteudoLocal((s) => s.ilhas);
+  const locaisReforco = useConteudoLocal((s) => s.reforcos);
   const [nota, setNota] = useState('');
   const [aba, setAba] = useState<'semana' | 'mes'>('semana');
   if (!perfil) return null;
@@ -36,7 +37,7 @@ export function TelaMentor() {
   const feitas = licoesFeitas(progresso, conteudo);
   const concluidas = ilhasConcluidas(progresso);
   const situacao = { ilhasConcluidas: concluidas, ilhaAtual: atual, fracaoIlhaAtual: conteudo ? feitas / conteudo.licoes.length : 0 };
-  const pend = revisoesPendentes(progresso);
+  const pend = revisoesPendentes(progresso, locais, locaisReforco);
   const avisos = gerarAvisos({ grade, situacao, perfil, progresso, hoje, revisoesPendentes: pend, licoesRestantesIlha: conteudo ? conteudo.licoes.length - feitas : 1 });
   const plano = planoDaSemana({
     horasPorSemana: perfil.horasPorSemana,

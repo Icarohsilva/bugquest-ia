@@ -56,7 +56,8 @@ export interface ItemRevisao {
 export interface ResultadoLicao {
   melhorPontuacao: number; // 0..1
   vezes: number;
-  ultimaEm: string;
+  ultimaEm: string; // dia (AAAA-MM-DD)
+  concluidaEm?: string; // data e hora (ISO 8601); falta em dados antigos
   perfeita: boolean;
 }
 
@@ -117,6 +118,7 @@ export interface Progresso {
   certificadosExternos: CertificadoExterno[];
   gastosCursos: GastoCurso[];
   gastosTokens: GastoTokens[];
+  /** Legado, só leitura: o jogo não gera mais ilhas, mas mostra as que já foram salvas. */
   ilhasGeradas: Record<number, ConteudoIlha>;
   reforcos: Record<number, ReforcoIlha>;
   fontesAtualizadas: Record<number, { fontes: Fonte[]; atualizadoEm: string }>;

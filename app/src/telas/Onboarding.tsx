@@ -211,7 +211,7 @@ export function Onboarding() {
           <h1 id="t5" className="titulo-tela">
             Como você quer usar a IA?
           </h1>
-          <p className="ajuda">A Ilha 1 funciona sem IA nenhuma. A IA entra para corrigir a avaliação prática e gerar as próximas ilhas.</p>
+          <p className="ajuda">A Ilha 1 funciona sem IA nenhuma. A IA entra para corrigir a avaliação prática, criar lições de reforço e atualizar as fontes.</p>
           <fieldset className="grid gap-3">
             <legend className="sr-only">Modo de IA</legend>
             {(

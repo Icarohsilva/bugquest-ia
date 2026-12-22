@@ -146,3 +146,14 @@ test('cancelar a geração volta ao início sem mostrar erro', async ({ page }) 
   await expect(secao.getByRole('alert')).toHaveCount(0);
   await expect(secao.getByText(/Pronto!/)).toHaveCount(0);
 });
+
+test('atualizar a curadoria no Modo B mostra só os passos e dá para fechar', async ({ page }) => {
+  await fazerOnboarding(page);
+  await page.goto('/#/ilha/1');
+  const secao = page.locator('section[aria-labelledby="curadoria"]');
+  await secao.getByRole('button', { name: 'Atualizar esta ilha' }).click();
+  await expect(secao.getByText('/atualizar-curadoria 1')).toBeVisible();
+  await expect(secao.getByRole('button', { name: 'Carregar arquivos do Claude Code' })).toHaveCount(0);
+  await secao.getByRole('button', { name: 'Fechar' }).click();
+  await expect(secao.getByRole('button', { name: 'Atualizar esta ilha' })).toBeVisible();
+});

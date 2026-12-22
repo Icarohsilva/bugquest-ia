@@ -11,8 +11,8 @@ import type { Exercicio, ReforcoIlha } from '../schemas';
 import { ReforcoIlhaSchema } from '../schemas';
 import { checarReforco } from '../conteudo/reforco';
 import { grade, ilhasBase } from '../conteudo/repositorio';
-import { mesclarPersistido, progressoInicial } from '../estado/loja';
-import { acharLicao, conteudoDaIlha, lerReforcoLocal, licoesFeitas, reforcoDaIlha } from '../estado/seletores';
+import { mesclarPersistido, progressoInicial, useJogo } from '../estado/loja';
+import { acharLicao, conteudoDaIlha, itensRevisao, lerReforcoLocal, licoesFeitas, reforcoDaIlha, resultadoAtual, revisoesPendentes } from '../estado/seletores';
 
 describe('datas', () => {
   it('soma dias e calcula diferença', () => {
@@ -275,6 +275,55 @@ describe('estado e seletores do reforço', () => {
     expect(reforcoDaIlha(1, { reforcos: { 1: novo } }, { 1: antigo })).toBe(novo);
     expect(reforcoDaIlha(1, { reforcos: {} }, {})).toBeUndefined();
     expect(reforcoDaIlha(1, { reforcos: { 1: antigo } }, {})).toBe(antigo);
+  });
+  it('reforcoDaIlha compara instantes, não o texto de geradoEm', () => {
+    const escolhe = (a: string, b: string) => reforcoDaIlha(1, { reforcos: { 1: reforcoCom(a) } }, { 1: reforcoCom(b) })!.geradoEm;
+    // mesmo dia
+    expect(escolhe('2026-12-21T00:00:00Z', '2026-12-21T15:00:00Z')).toBe('2026-12-21T15:00:00Z');
+    expect(escolhe('2026-12-21T15:00:00Z', '2026-12-21T00:00:00Z')).toBe('2026-12-21T15:00:00Z');
+    // fuso: 10:00-03:00 é 13:00Z, mais novo que 12:00Z
+    expect(escolhe('2026-12-21T10:00:00-03:00', '2026-12-21T12:00:00Z')).toBe('2026-12-21T10:00:00-03:00');
+    expect(escolhe('2026-12-21T12:00:00Z', '2026-12-21T10:00:00-03:00')).toBe('2026-12-21T10:00:00-03:00');
+  });
+  const item = (licao: string, exercicio: string, ilha = 1) => ({ ilha, licao, exercicio, caixa: 0, proximaEm: '2026-12-21' });
+
+  it('salvarReforco remove da revisão os exercícios de reforço que deixaram de existir', () => {
+    const oficialItem = item(oficial.licoes[0].id, oficial.licoes[0].exercicios[0].id);
+    const mantido = item('reforco-x', 'rx-1');
+    const outraIlha = item('reforco-x', 'sumiu', 2);
+    const revisao = [oficialItem, mantido, item('reforco-x', 'sumiu'), item('reforco-antigo', 'rx-2'), outraIlha];
+    useJogo.setState({ progresso: { ...progressoInicial(), revisao } });
+    useJogo.getState().salvarReforco(reforcoCom('2026-12-21T10:00:00Z'));
+    expect(useJogo.getState().progresso.revisao).toEqual([oficialItem, mantido, outraIlha]);
+  });
+  it('itens que não dá para abrir não ocupam vagas da fila nem contam no aviso', () => {
+    const orfaos = Array.from({ length: 12 }, (_, i) => ({ ...item('reforco-x', `sumiu-${i}`), proximaEm: '2026-12-01' }));
+    const bom = item(oficial.licoes[0].id, oficial.licoes[0].exercicios[0].id);
+    const doReforco = item('reforco-x', 'rx-1');
+    const p = { ...progressoInicial(), revisao: [...orfaos, bom, doReforco] };
+    const locaisReforco = { 1: reforcoCom('2026-12-21T10:00:00Z') };
+    expect(pendentes(itensRevisao(p, {}, locaisReforco), '2026-12-21', 10)).toEqual([bom, doReforco]);
+    expect(revisoesPendentes(p, {}, locaisReforco, '2026-12-21')).toBe(2);
+    expect(revisoesPendentes(p, {}, {}, '2026-12-21')).toBe(1);
+  });
+  it('resultado de um reforço anterior não vale para o reforço novo', () => {
+    const r = { melhorPontuacao: 1, vezes: 1, ultimaEm: '2026-12-21', concluidaEm: '2026-12-21T10:00:00.000Z', perfeita: true };
+    expect(resultadoAtual(r, '2026-12-21T09:00:00Z')).toBe(r);
+    expect(resultadoAtual(r, '2026-12-21T11:00:00Z')).toBeUndefined();
+    expect(resultadoAtual(undefined, '2026-12-21T11:00:00Z')).toBeUndefined();
+    // sem horário salvo, vale o dia
+    const semHora = { ...r, concluidaEm: undefined };
+    expect(resultadoAtual(semHora, '2026-12-22T00:00:00Z')).toBeUndefined();
+    expect(resultadoAtual(semHora, '2026-12-20T00:00:00Z')).toBe(semHora);
+  });
+  it('concluirLicao não herda nota nem 💎 de um reforço anterior', () => {
+    const anterior = { melhorPontuacao: 1, vezes: 1, ultimaEm: '2026-01-01', concluidaEm: '2026-01-01T10:00:00.000Z', perfeita: true };
+    useJogo.setState({ progresso: { ...progressoInicial(), licoes: { '1:reforco-x': anterior } } });
+    const concluir = () => useJogo.getState().concluirLicao({ ilha: 1, licao: 'reforco-x', pontuacao: 0.5, perfeita: false, minutos: 1, desde: '2026-06-01T00:00:00Z' });
+    concluir();
+    const novo = useJogo.getState().progresso.licoes['1:reforco-x'];
+    expect(novo).toMatchObject({ melhorPontuacao: 0.5, perfeita: false, vezes: 2 });
+    expect(resultadoAtual(novo, '2026-06-01T00:00:00Z')).toBe(novo);
   });
   it('acharLicao acha lição oficial e de reforço', () => {
     const p = { ...sem, reforcos: { 1: reforcoCom('2026-01-01T00:00:00Z') } };

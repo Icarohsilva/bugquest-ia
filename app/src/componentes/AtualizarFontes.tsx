@@ -10,7 +10,7 @@ import { estimar } from '../ia/custo';
 import { criarProvedor, ErroIA } from '../ia/provedores';
 import { curarFontes, promptCurador, type PreferenciasCuradoria } from '../ia/servicos';
 import { TEMPLATES } from '../ia/templates';
-import { EstadoErro, EstadoGerando, EstimativaCusto, PassosModoB, useRegistrarGasto } from './PecasGeracao';
+import { EstadoErro, EstadoGerando, EstimativaCusto, PassosCuradoriaModoB, useRegistrarGasto } from './PecasGeracao';
 
 const SAIDA_ESPERADA = 4000;
 
@@ -28,8 +28,7 @@ export function AtualizarFontes({ ilha, aoTerminar }: { ilha: number; aoTerminar
   if (!ilhaGrade) return null;
 
   if (config.modoIA !== 'chave-propria') {
-    const n = String(ilha).padStart(2, '0');
-    return <PassosModoB titulo="Atualizar a curadoria pelo Claude Code" comando={`/atualizar-curadoria ${ilha}`} arquivo={`meu-progresso/ilhas/ilha-${n}/conteudo.json`} />;
+    return <PassosCuradoriaModoB comando={`/atualizar-curadoria ${ilha}`} aoFechar={aoTerminar} />;
   }
 
   const prefs: PreferenciasCuradoria = { orcamento: config.orcamentoPorIlha, idiomas: config.idiomaFontes, formatos: config.formatos, aceitaSemCertificado: config.aceitaSemCertificado };
