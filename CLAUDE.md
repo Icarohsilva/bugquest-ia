@@ -32,8 +32,11 @@ Este repositório é o **BugQuest.IA**, um jogo local de aprendizado (estilo Duo
 | `meu-progresso/ilhas/ilha-NN/conteudo.json` | `conteudo-ilha.schema.json` | `npm run validar-arquivo -- conteudo-ilha <arquivo>` |
 | `meu-progresso/ilhas/ilha-NN/reforco.json` | `reforco-ilha.schema.json` | `npm run validar-arquivo -- reforco <arquivo>` |
 | `meu-progresso/avaliacoes/ilha-NN-resultado.json` | `correcao-ia.schema.json` | `npm run validar-arquivo -- correcao <arquivo>` |
+| `meu-progresso/cacada/confirmacoes.json` | `confirmacao-cacada.schema.json` | `npm run validar-arquivo -- cacada <arquivo>` |
 
 Sempre valide e corrija até passar antes de dizer ao aluno que terminou.
+
+**Caçada na Loja Bugada:** o gabarito (`app-referencia/gabarito.b64`) é só para conferir relatos. Nunca mostre ao aluno defeitos que ele ainda não achou, nem dê pistas deles.
 
 ## Antes de terminar uma mudança de código
 

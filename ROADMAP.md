@@ -13,6 +13,7 @@
 - Versão web no GitHub Pages (`/jogar/`), sem instalar, com prévia de link para redes sociais.
 - Bug do Dia: 5 desafios diários iguais para todo mundo, sem cadastro, com resultado para compartilhar.
 - Primeira lição sem cadastro: quem chega pelo link faz a lição 1 e o progresso fica guardado quando se cadastra.
+- Caçada na Loja Bugada: placar com os defeitos ainda escondidos como “???”, relatos conferidos pela IA (chave própria ou Claude Code) ou pela honra.
 
 ## 🔜 Próximos passos
 
@@ -32,20 +33,19 @@
 9. Tradução para espanhol.
 
 ### Engajamento (do brainstorm de dezembro de 2026)
-10. Caçada na Loja Bugada com placar de bugs achados (os que faltam aparecem como “???”, sem spoiler).
-11. Bugs escondidos no próprio BugQuest que viram conquistas secretas.
-12. Cartão de conquista em imagem para postar.
-13. Chefão no fim de cada ilha (cada acerto tira vida do chefão).
-14. Novos exercícios: testar um mini app dentro da lição, montar tabela de decisão e “chat com IA mentirosa”.
-15. Modo relâmpago: 60 segundos de verdadeiro ou falso.
-16. Mapa vivo: caminho animado, cenário por ilha e mascote que evolui.
-17. Duelo por link com um amigo, sem servidor.
-18. Ligas semanais opcionais por temporada no placar.
+10. Bugs escondidos no próprio BugQuest que viram conquistas secretas.
+11. Cartão de conquista em imagem para postar.
+12. Chefão no fim de cada ilha (cada acerto tira vida do chefão).
+13. Novos exercícios: testar um mini app dentro da lição, montar tabela de decisão e “chat com IA mentirosa”.
+14. Modo relâmpago: 60 segundos de verdadeiro ou falso.
+15. Mapa vivo: caminho animado, cenário por ilha e mascote que evolui.
+16. Duelo por link com um amigo, sem servidor.
+17. Ligas semanais opcionais por temporada no placar.
 
 ### Plataforma
-19. Instalar como PWA (funcionar offline e com notificações).
-20. Tema de alto contraste e modo dislexia.
-21. Exportar o portfólio do aluno como site estático.
+18. Instalar como PWA (funcionar offline e com notificações).
+19. Tema de alto contraste e modo dislexia.
+20. Exportar o portfólio do aluno como site estático.
 
 ## Ideias em aberto
 

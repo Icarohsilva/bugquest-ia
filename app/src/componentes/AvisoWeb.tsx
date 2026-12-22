@@ -8,8 +8,9 @@ export const URL_INSTALAR = `${URL_REPO}#instale-em-3-comandos`;
  * - "topo": selo curto no cabeçalho.
  * - "avaliacao": a avaliação prática usa a Loja Bugada, que roda no computador.
  * - "ollama": o Ollama precisa liberar o endereço do site.
+ * - "cacada": a caçada usa a Loja Bugada, que roda no computador.
  */
-export function AvisoWeb({ tipo }: { tipo: 'topo' | 'avaliacao' | 'ollama' }) {
+export function AvisoWeb({ tipo }: { tipo: 'topo' | 'avaliacao' | 'ollama' | 'cacada' }) {
   if (!MODO_WEB) return null;
   if (tipo === 'topo') {
     return (
@@ -23,6 +24,25 @@ export function AvisoWeb({ tipo }: { tipo: 'topo' | 'avaliacao' | 'ollama' }) {
       <p className="ajuda md:col-span-2">
         Na versão web, o Ollama precisa liberar este site. Feche o Ollama e abra de novo pelo terminal com: <code>OLLAMA_ORIGINS={new URL(URL_PAGES).origin} ollama serve</code>
       </p>
+    );
+  }
+  if (tipo === 'cacada') {
+    return (
+      <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100" role="note">
+        <p className="font-extrabold">A caçada acontece no jogo instalado</p>
+        <p>A Loja Bugada roda no seu computador. Para caçar:</p>
+        <ol className="mt-1 list-decimal pl-6">
+          <li>
+            Siga os 3 comandos de instalação no{' '}
+            <a className="link" href={URL_INSTALAR} target="_blank" rel="noopener noreferrer">
+              README do projeto
+            </a>
+            .
+          </li>
+          <li>Aqui na versão web, abra Configurações e clique em “Exportar backup”. No jogo instalado, clique em “Importar backup” com esse arquivo.</li>
+          <li>No jogo instalado, abra a Caçada na Loja Bugada pelo mapa.</li>
+        </ol>
+      </div>
     );
   }
   return (

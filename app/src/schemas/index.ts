@@ -308,6 +308,36 @@ export const CorrecaoIASchema = z.object({
   diagnostico: z.string().min(10),
 });
 
+/** Caçada na Loja Bugada: relato de um bug achado pelo aluno. */
+export const RelatoCacadaSchema = z.object({
+  id: z.string().min(1),
+  titulo: z.string().min(3),
+  passos: z.string().min(5),
+  esperado: z.string().min(3),
+  obtido: z.string().min(3),
+  /** Regra da especificação que o aluno acha que foi quebrada (ex.: RN-04). Opcional. */
+  regra: z.string().optional(),
+  criadoEm: z.string(),
+});
+export type RelatoCacada = z.infer<typeof RelatoCacadaSchema>;
+
+/** Resposta de quem confere os relatos (IA no jogo ou Claude Code no Modo B). */
+export const ConfirmacaoCacadaSchema = z.object({
+  resultados: z
+    .array(
+      z.object({
+        /** id do relato conferido */
+        relato: z.string().min(1),
+        /** id do defeito do gabarito que o relato encontrou, ou null se não bate com nenhum */
+        defeito: z.string().min(1).nullable(),
+        /** 1 ou 2 frases para o aluno, sem revelar outros defeitos */
+        comentario: z.string().min(5),
+      }),
+    )
+    .min(1),
+});
+export type ConfirmacaoCacada = z.infer<typeof ConfirmacaoCacadaSchema>;
+
 export const CertificadoSchema = z.object({
   id: z.string().regex(/^BQ-[0-9A-F]{12}$/),
   tipo: z.enum(['ilha', 'temporada', 'trilha']),

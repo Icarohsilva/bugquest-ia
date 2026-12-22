@@ -129,4 +129,10 @@ describe('validar-arquivo reforco', () => {
     semPrefixo.licoes[0].id = 'extra-x';
     expect(validarArquivo('reforco', semPrefixo).join('\n')).toContain('começando com "reforco-"');
   });
+
+  it('valida a conferência da caçada na Loja Bugada (Modo B)', () => {
+    expect(validarArquivo('cacada', { resultados: [{ relato: 'r1', defeito: null, comentario: 'Faltou o resultado observado.' }] })).toEqual([]);
+    expect(validarArquivo('cacada', { resultados: [] }).length).toBeGreaterThan(0);
+    expect(validarArquivo('cacada', { resultados: [{ relato: 'r1', comentario: 'sem o campo defeito' }] }).length).toBeGreaterThan(0);
+  });
 });

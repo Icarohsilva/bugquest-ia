@@ -1,0 +1,43 @@
+{
+  "$id": "https://github.com/Icarohsilva/bugquest-ia/conteudo/schemas/confirmacao-cacada.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "resultados": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "relato": {
+            "type": "string",
+            "minLength": 1
+          },
+          "defeito": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comentario": {
+            "type": "string",
+            "minLength": 5
+          }
+        },
+        "required": [
+          "relato",
+          "defeito",
+          "comentario"
+        ]
+      }
+    }
+  },
+  "required": [
+    "resultados"
+  ]
+}

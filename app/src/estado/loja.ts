@@ -5,8 +5,9 @@
  */
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { Certificado, Exercicio, Fonte, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
+import type { Certificado, ConfirmacaoCacada, Exercicio, Fonte, RelatoCacada, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
 import { CONQUISTAS, novasConquistas, type Conquista } from '../jogo/conquistas';
+import { aplicarConfirmacoes, encerrarComHonra, novoRelato, type DefeitoGabarito } from '../jogo/cacada';
 import { diaLocal } from '../jogo/datas';
 import { registrarTentativa } from '../jogo/dominio';
 import { XP } from '../jogo/niveis';
@@ -55,6 +56,7 @@ export const progressoInicial = (): Progresso => ({
   reforcos: {},
   fontesAtualizadas: {},
   bugDoDia: {},
+  cacada: { relatos: [], achados: {} },
   fontesConcluidas: [],
   diario: [],
   diagnosticos: {},
@@ -89,6 +91,14 @@ interface EstadoJogo {
   concluirRevisao: (minutos: number) => void;
   /** Guarda o Bug do Dia (uma vez por dia) e dá XP; conta para a ofensiva. */
   registrarBugDoDia: (args: { dia: string; numero: number; respostas: boolean[]; minutos: number }) => void;
+  /** Caçada na Loja Bugada: guarda um relato novo e devolve o id. */
+  registrarRelato: (campos: Omit<RelatoCacada, 'id' | 'criadoEm'>) => string;
+  /** Apaga um relato que ainda não foi conferido. */
+  removerRelato: (id: string) => void;
+  /** Aplica a conferência da IA ou do Claude Code; devolve os ids dos defeitos achados agora. */
+  aplicarConfirmacoesCacada: (resultados: ConfirmacaoCacada['resultados'], gabarito: DefeitoGabarito[], por: 'ia' | 'claude-code') => string[];
+  /** Modo honra: marca o que o aluno diz ter achado e encerra a caçada. */
+  encerrarCacadaHonra: (marcados: string[]) => void;
   registrarAvaliacao: (r: ResultadoAvaliacao) => void;
   registrarTentativaAvaliacao: (ilha: number) => void;
   salvarEntrega: (e: EntregaPendente) => void;
@@ -246,6 +256,45 @@ export const useJogo = create<EstadoJogo>()(
               minutosPorDia: { ...s.progresso.minutosPorDia, [hoje]: (s.progresso.minutosPorDia[hoje] ?? 0) + Math.max(1, Math.round(minutos)) },
             };
             const { progresso, novas } = comConquistas(base);
+            return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
+          });
+          espelhar();
+        },
+
+        registrarRelato: (campos) => {
+          const id = crypto.randomUUID();
+          set((s) => ({ progresso: { ...s.progresso, cacada: { ...s.progresso.cacada, relatos: [...s.progresso.cacada.relatos, novoRelato(campos, id, new Date().toISOString())] } } }));
+          espelhar();
+          return id;
+        },
+
+        removerRelato: (id) =>
+          set((s) => ({ progresso: { ...s.progresso, cacada: { ...s.progresso.cacada, relatos: s.progresso.cacada.relatos.filter((r) => r.id !== id || r.situacao !== 'pendente') } } })),
+
+        aplicarConfirmacoesCacada: (resultados, gabarito, por) => {
+          const hoje = diaLocal();
+          let achadosAgora: string[] = [];
+          set((s) => {
+            const p = s.progresso;
+            const { cacada, novos } = aplicarConfirmacoes(p.cacada, resultados, gabarito, por, new Date().toISOString());
+            achadosAgora = novos;
+            const xp = [...p.xp, ...novos.map((id) => ({ data: hoje, xp: XP.bugAchado, motivo: `cacada:${id}` }))];
+            const { progresso, novas } = comConquistas({ ...p, cacada, xp });
+            return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
+          });
+          espelhar();
+          return achadosAgora;
+        },
+
+        encerrarCacadaHonra: (marcados) => {
+          const hoje = diaLocal();
+          set((s) => {
+            const p = s.progresso;
+            if (p.cacada.encerradaEm) return {};
+            const cacada = encerrarComHonra(p.cacada, marcados, new Date().toISOString());
+            const novos = Object.keys(cacada.achados).filter((id) => !p.cacada.achados[id]);
+            const xp = [...p.xp, ...novos.map((id) => ({ data: hoje, xp: XP.bugAchado, motivo: `cacada-honra:${id}` }))];
+            const { progresso, novas } = comConquistas({ ...p, cacada, xp });
             return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
           });
           espelhar();

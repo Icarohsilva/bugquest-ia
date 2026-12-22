@@ -21,6 +21,8 @@ export const SCHEMAS_EXPORTADOS: Record<string, z.ZodType> = {
   rubrica: S.RubricaSchema,
   'resultado-avaliacao': S.ResultadoAvaliacaoSchema,
   'correcao-ia': S.CorrecaoIASchema,
+  'relato-cacada': S.RelatoCacadaSchema,
+  'confirmacao-cacada': S.ConfirmacaoCacadaSchema,
   certificado: S.CertificadoSchema,
   'perfil-publico': S.PerfilPublicoSchema,
   'progresso-publico': S.ProgressoPublicoSchema,

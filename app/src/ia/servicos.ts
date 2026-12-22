@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { checarReforco } from '../conteudo/reforco';
 import {
+  ConfirmacaoCacadaSchema,
   ReforcoIlhaSchema,
   CorrecaoIASchema,
   FonteSchema,
@@ -15,6 +16,7 @@ import {
   type Grade,
   type Licao,
   type ReforcoIlha,
+  type RelatoCacada,
   type Rubrica,
 } from '../schemas';
 import { gerarJSON, preencherTemplate } from './json';
@@ -25,6 +27,7 @@ export interface Templates {
   reforco: string;
   avaliador: string;
   notaPrompt: string;
+  cacada: string;
 }
 
 export interface PreferenciasCuradoria {
@@ -214,4 +217,43 @@ export function montarTextoEntrega(e: { texto: string; arquivos: { nome: string;
   if (e.link.trim()) partes.push(`Link enviado: ${e.link.trim()}`);
   for (const a of e.arquivos) partes.push(`--- Arquivo: ${a.nome} ---\n${a.conteudo}`);
   return partes.filter(Boolean).join('\n\n');
+}
+
+/** Defeito do gabarito da Loja Bugada (o que a IA precisa para conferir). */
+export interface DefeitoParaConferir {
+  id: string;
+  regra: string;
+  onde: string;
+  descricao: string;
+}
+
+export function promptCacada(t: Templates, gabarito: DefeitoParaConferir[], especificacao: string, relatos: RelatoCacada[]) {
+  return preencherTemplate(t.cacada, {
+    gabarito_json: JSON.stringify(gabarito, null, 2),
+    especificacao,
+    relatos_json: JSON.stringify(
+      relatos.map(({ id, titulo, passos, esperado, obtido, regra }) => ({ id, titulo, passos, esperado, obtido, ...(regra ? { regra } : {}) })),
+      null,
+      2,
+    ),
+  });
+}
+
+/** Confere os relatos da caçada com a IA. Só aceita ids de relato e de defeito que existem. */
+export async function conferirRelatos(args: { provedor: ProvedorIA; templates: Templates; gabarito: DefeitoParaConferir[]; especificacao: string; relatos: RelatoCacada[]; sinal?: AbortSignal }) {
+  const idsRelatos = new Set(args.relatos.map((r) => r.id));
+  const idsDefeitos = new Set(args.gabarito.map((d) => d.id));
+  return gerarJSON(
+    args.provedor,
+    { sistema: 'Você confere relatos de bugs com justiça e sem dar spoiler. Responde sempre em JSON válido.', mensagem: promptCacada(args.templates, args.gabarito, args.especificacao, args.relatos), maxTokens: 4000, sinal: args.sinal },
+    ConfirmacaoCacadaSchema,
+    {
+      tentativas: 2,
+      validarExtra: (c) => [
+        ...c.resultados.filter((r) => !idsRelatos.has(r.relato)).map((r) => `"${r.relato}" não é id de nenhum relato enviado`),
+        ...c.resultados.filter((r) => r.defeito !== null && !idsDefeitos.has(r.defeito)).map((r) => `"${r.defeito}" não é id de nenhum defeito do gabarito; use um id da lista ou null`),
+        ...[...idsRelatos].filter((id) => !c.resultados.some((r) => r.relato === id)).map((id) => `Falta o resultado do relato "${id}"`),
+      ],
+    },
+  );
 }

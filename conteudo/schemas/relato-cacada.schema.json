@@ -1,0 +1,41 @@
+{
+  "$id": "https://github.com/Icarohsilva/bugquest-ia/conteudo/schemas/relato-cacada.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "titulo": {
+      "type": "string",
+      "minLength": 3
+    },
+    "passos": {
+      "type": "string",
+      "minLength": 5
+    },
+    "esperado": {
+      "type": "string",
+      "minLength": 3
+    },
+    "obtido": {
+      "type": "string",
+      "minLength": 3
+    },
+    "regra": {
+      "type": "string"
+    },
+    "criadoEm": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "titulo",
+    "passos",
+    "esperado",
+    "obtido",
+    "criadoEm"
+  ]
+}

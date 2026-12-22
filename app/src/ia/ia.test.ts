@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { gerarJSON, extrairJSON, preencherTemplate } from './json';
-import { aplicarOrcamento, fontesReaproveitaveis, gerarReforco, promptReforco } from './servicos';
+import { aplicarOrcamento, conferirRelatos, fontesReaproveitaveis, gerarReforco, promptCacada, promptReforco } from './servicos';
 import { TEMPLATES } from './templates';
 import { grade, ilhasBase } from '../conteudo/repositorio';
 import { estimar, custoUSD } from './custo';
@@ -126,5 +126,36 @@ describe('reforço', () => {
     for (const l of linhas) expect(l.toLowerCase()).toContain('nunca');
     expect(p).toMatch(/biblioteca/);
     expect(p).not.toMatch(/pós-graduação(?! nem)/);
+  });
+});
+
+describe('caçada na Loja Bugada', () => {
+  const gabarito = [
+    { id: 'd-a', regra: 'RN01', onde: 'api', descricao: 'Defeito A' },
+    { id: 'd-b', regra: 'RN02', onde: 'web', descricao: 'Defeito B' },
+  ];
+  const relatos = [{ id: 'r1', titulo: 'Busca', passos: 'buscar cafe', esperado: 'achar Café', obtido: 'nada', regra: 'RN01', criadoEm: '2026-12-22T00:00:00Z' }];
+
+  it('o prompt leva a especificação, o gabarito e os relatos como dado, com a regra de não dar spoiler', () => {
+    const p = promptCacada(TEMPLATES, gabarito, 'RN01. A busca não diferencia maiúsculas.', relatos);
+    expect(p).toContain('RN01. A busca não diferencia maiúsculas.');
+    expect(p).toContain('"id": "d-b"');
+    expect(p).toContain('<<<RELATOS');
+    expect(p).toContain('"passos": "buscar cafe"');
+    expect(p).not.toContain('criadoEm');
+    expect(p).toMatch(/NUNCA cite, descreva nem dê pista de defeitos do gabarito que não foram confirmados/);
+    expect(p).not.toMatch(/\{\{\w+\}\}/);
+  });
+
+  it('pede de novo quando a IA inventa um defeito ou esquece um relato', async () => {
+    const respostas = [
+      '```json\n{"resultados":[{"relato":"r1","defeito":"inventado","comentario":"Bateu certinho."}]}\n```',
+      '```json\n{"resultados":[{"relato":"r1","defeito":"d-a","comentario":"Bateu certinho."}]}\n```',
+    ];
+    const gerarTexto = vi.fn(async () => ({ texto: respostas.shift() as string, modelo: 'm', tokensEntrada: 10, tokensSaida: 5, buscasWeb: 0 }));
+    const provedor: ProvedorIA = { id: 'ollama', nome: 'teste', modelo: 'm', suportaPesquisaWeb: false, gerarTexto };
+    const { dados } = await conferirRelatos({ provedor, templates: TEMPLATES, gabarito, especificacao: 'spec', relatos });
+    expect(dados.resultados).toEqual([{ relato: 'r1', defeito: 'd-a', comentario: 'Bateu certinho.' }]);
+    expect((gerarTexto.mock.calls[1] as unknown as [{ mensagem: string }])[0].mensagem).toContain('"inventado" não é id de nenhum defeito');
   });
 });

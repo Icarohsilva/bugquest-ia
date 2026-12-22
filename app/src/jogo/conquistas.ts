@@ -11,6 +11,7 @@ export interface Conquista {
 }
 
 const xpTotal = (p: Progresso) => p.xp.reduce((s, e) => s + e.xp, 0);
+const achadosCacada = (p: Progresso) => Object.keys(p.cacada?.achados ?? {}).length;
 const contarMotivo = (p: Progresso, prefixo: string) => p.xp.filter((e) => e.motivo.startsWith(prefixo)).length;
 
 export const CONQUISTAS: Conquista[] = [
@@ -27,6 +28,9 @@ export const CONQUISTAS: Conquista[] = [
   { id: 'primeiro-certificado', titulo: 'Para o LinkedIn', descricao: 'Recebeu o primeiro certificado.', emoji: '📜', checar: (p) => p.certificados.length >= 1 },
   { id: 'bug-do-dia', titulo: 'Caçador(a) do dia', descricao: 'Jogou o primeiro Bug do Dia.', emoji: '🗓️', checar: (p) => Object.keys(p.bugDoDia ?? {}).length >= 1 },
   { id: 'bug-do-dia-7', titulo: 'Faro de bug', descricao: 'Achou o bug em 7 Bugs do Dia.', emoji: '🔎', daCongelamento: true, checar: (p) => Object.values(p.bugDoDia ?? {}).filter((r) => r.respostas.at(-1)).length >= 7 },
+  { id: 'cacada-1', titulo: 'Primeira presa', descricao: 'Achou o primeiro defeito escondido na Loja Bugada.', emoji: '🪲', checar: (p) => achadosCacada(p) >= 1 },
+  { id: 'cacada-5', titulo: 'Caçador(a) de bugs', descricao: 'Achou 5 defeitos escondidos na Loja Bugada.', emoji: '🏹', daCongelamento: true, checar: (p) => achadosCacada(p) >= 5 },
+  { id: 'cacada-10', titulo: 'Lupa de ouro', descricao: 'Achou 10 defeitos escondidos na Loja Bugada.', emoji: '🥇', checar: (p) => achadosCacada(p) >= 10 },
   { id: 'diario', titulo: 'Caderno de bordo', descricao: 'Escreveu 5 anotações no diário de estudos.', emoji: '📓', checar: (p) => p.diario.length >= 5 },
 ];
 

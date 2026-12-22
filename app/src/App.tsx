@@ -8,6 +8,7 @@ import { ilhasBase } from './conteudo/repositorio';
 import { useRota, type Rota } from './rotas';
 import { TelaAvaliacao } from './telas/Avaliacao';
 import { TelaBugDoDia } from './telas/BugDoDia';
+import { TelaCacada } from './telas/Cacada';
 import { TelaCertificados } from './telas/Certificados';
 import { TelaConfiguracoes } from './telas/Configuracoes';
 import { TelaIlha } from './telas/Ilha';
@@ -39,6 +40,8 @@ function Tela({ rota }: { rota: Rota }) {
       return <TelaConfiguracoes />;
     case 'bug-do-dia':
       return <TelaBugDoDia />;
+    case 'cacada':
+      return <TelaCacada />;
     default:
       return <Mapa />;
   }

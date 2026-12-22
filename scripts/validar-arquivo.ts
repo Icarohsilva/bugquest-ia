@@ -1,7 +1,7 @@
 /**
  * npm run validar-arquivo -- <tipo> <arquivo>
  * Valida um arquivo gerado no Modo B (Claude Code) antes de o jogo ler.
- * Tipos: conteudo-ilha | correcao | fontes | reforco
+ * Tipos: conteudo-ilha | correcao | fontes | reforco | cacada
  * Exemplo: npm run validar-arquivo -- conteudo-ilha meu-progresso/ilhas/ilha-02/conteudo.json
  */
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 import { checarCoberturaTopicos, montarConteudoIlha, parseFontes, parseGrade } from '../app/src/conteudo/parse';
 import { checarReforco } from '../app/src/conteudo/reforco';
-import { ConteudoIlhaSchema, CorrecaoIASchema, FonteSchema, ReforcoIlhaSchema, formatarErros } from '../app/src/schemas';
+import { ConfirmacaoCacadaSchema, ConteudoIlhaSchema, CorrecaoIASchema, FonteSchema, ReforcoIlhaSchema, formatarErros } from '../app/src/schemas';
 import { ler, listar, RAIZ } from './repo';
 
 export function validarArquivo(tipo: string, dados: unknown): string[] {
@@ -21,6 +21,10 @@ export function validarArquivo(tipo: string, dados: unknown): string[] {
   }
   if (tipo === 'correcao') {
     const r = CorrecaoIASchema.safeParse(dados);
+    return r.success ? [] : formatarErros(r.error);
+  }
+  if (tipo === 'cacada') {
+    const r = ConfirmacaoCacadaSchema.safeParse(dados);
     return r.success ? [] : formatarErros(r.error);
   }
   if (tipo === 'fontes') {
@@ -36,13 +40,13 @@ export function validarArquivo(tipo: string, dados: unknown): string[] {
     const oficial = montarConteudoIlha(ler(`${pasta}/ilha.yaml`), licoes, parseFontes(ler('curadoria/fontes-verificadas.yaml')));
     return checarReforco(r.data, oficial, parseGrade(ler('conteudo/grade.yaml')));
   }
-  return [`Tipo desconhecido "${tipo}". Use conteudo-ilha, correcao, fontes ou reforco.`];
+  return [`Tipo desconhecido "${tipo}". Use conteudo-ilha, correcao, fontes, reforco ou cacada.`];
 }
 
 if (process.argv[1]?.endsWith('validar-arquivo.ts')) {
   const [tipo, arquivo] = process.argv.slice(2);
   if (!tipo || !arquivo) {
-    console.error('Uso: npm run validar-arquivo -- <conteudo-ilha|correcao|fontes|reforco> <arquivo.json>');
+    console.error('Uso: npm run validar-arquivo -- <conteudo-ilha|correcao|fontes|reforco|cacada> <arquivo.json>');
     process.exit(2);
   }
   let dados: unknown;

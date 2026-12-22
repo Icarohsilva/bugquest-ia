@@ -21,6 +21,7 @@ Se o seu agente não lê `.claude/commands/`, abra o arquivo correspondente e si
 | Começar | `.claude/commands/comecar.md` |
 | Gerar lições de reforço | `.claude/commands/reforco.md` |
 | Corrigir avaliação | `.claude/commands/avaliar.md` |
+| Conferir bugs da caçada na Loja Bugada | `.claude/commands/cacada.md` |
 | Atualizar curadoria | `.claude/commands/atualizar-curadoria.md` |
 | Ver certificados | `.claude/commands/certificado.md` |
 | Ver status | `.claude/commands/status.md` |

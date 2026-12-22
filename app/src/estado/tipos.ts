@@ -1,5 +1,6 @@
 import type { Certificado, ConteudoIlha, Fonte, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
 import type { ResultadoBugDoDia } from '../jogo/bugDoDia';
+import type { RelatoCacada } from '../schemas';
 
 export type NivelDeclarado = 'iniciante' | 'intermediario' | 'avancado';
 export type ModoIA = 'chave-propria' | 'claude-code' | 'depois';
@@ -125,7 +126,28 @@ export interface Progresso {
   fontesAtualizadas: Record<number, { fontes: Fonte[]; atualizadoEm: string }>;
   /** Bug do Dia já jogados (chave: AAAA-MM-DD). Fica fora de lições feitas, desbloqueio e certificado. */
   bugDoDia: Record<string, ResultadoBugDoDia>;
+  /** Caçada na Loja Bugada: relatos do aluno e defeitos já confirmados (sem nada do gabarito além do id). */
+  cacada: EstadoCacada;
   fontesConcluidas: string[];
   diario: { data: string; texto: string }[];
   diagnosticos: Record<number, string>;
+}
+
+export type SituacaoRelato = 'pendente' | 'confirmado' | 'nao-confirmado' | 'repetido';
+export type ConferidoPor = 'ia' | 'claude-code' | 'honra';
+
+export interface RelatoCacadaSalvo extends RelatoCacada {
+  situacao: SituacaoRelato;
+  /** id do defeito confirmado (só quando situacao é confirmado ou repetido) */
+  defeito?: string;
+  comentario?: string;
+  conferidoEm?: string;
+}
+
+export interface EstadoCacada {
+  relatos: RelatoCacadaSalvo[];
+  /** id do defeito -> quando e como foi confirmado */
+  achados: Record<string, { relato?: string; em: string; por: ConferidoPor }>;
+  /** Quando o aluno abriu o gabarito (modo honra). Depois disso a caçada fica encerrada. */
+  encerradaEm?: string;
 }

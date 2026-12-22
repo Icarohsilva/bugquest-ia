@@ -14,6 +14,8 @@ export const XP = {
   licaoPerfeita: 20,
   revisaoAcerto: 5,
   bugDoDia: 15,
+  /** Cada defeito da Loja Bugada confirmado na caçada. */
+  bugAchado: 30,
   avaliacaoBase: 100,
   avaliacaoPorPonto: 10,
 } as const;

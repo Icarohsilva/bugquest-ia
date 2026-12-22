@@ -44,6 +44,8 @@ jobs:
           VITE_MODO_WEB: '1'
         run: |
           npm run build -w app
+          # A versão web não pode levar o gabarito da Loja Bugada.
+          if grep -rqF "$(head -c 40 app-referencia/gabarito.b64)" app/dist; then echo "::error::O gabarito da Loja Bugada entrou no build web"; exit 1; fi
           rm -rf placar/dist/jogar
           cp -r app/dist placar/dist/jogar
       - uses: actions/upload-pages-artifact@v3

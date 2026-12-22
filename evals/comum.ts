@@ -8,7 +8,7 @@ import type { Templates } from '../app/src/ia/servicos';
 
 export const lerTemplates = (): Templates => {
   const l = (n: string) => readFileSync(join(RAIZ, 'app/src/ia/prompts', n), 'utf8');
-  return { curador: l('curador.md'), reforco: l('reforco.md'), avaliador: l('avaliador.md'), notaPrompt: l('nota-prompt.md') };
+  return { curador: l('curador.md'), reforco: l('reforco.md'), avaliador: l('avaliador.md'), notaPrompt: l('nota-prompt.md'), cacada: l('cacada.md') };
 };
 
 export const CasoAvaliadorSchema = z.object({

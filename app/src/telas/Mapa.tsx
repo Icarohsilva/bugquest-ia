@@ -24,6 +24,7 @@ export function Mapa() {
   const hoje = diaLocal();
   const bugHoje = progresso.bugDoDia?.[hoje];
   const seqBug = sequenciaBugDoDia(progresso.bugDoDia ?? {}, hoje);
+  const achadosCacada = Object.keys(progresso.cacada?.achados ?? {}).length;
 
   return (
     <div className="grid gap-8">
@@ -74,6 +75,17 @@ export function Mapa() {
           <span className="block text-xs font-extrabold tracking-wide text-rose-700 uppercase dark:text-rose-300">Desafio diário{seqBug > 0 && ` · 🔥 ${seqBug} dia(s)`}</span>
           <span className="block text-lg font-extrabold">Bug do Dia #{numeroDoBug(hoje)}</span>
           <span className="ajuda block">{bugHoje ? `Feito hoje: ${gradeEmojis(bugHoje.respostas)} · ver e compartilhar` : '5 desafios, 2 minutos, iguais para todo mundo'}</span>
+        </span>
+      </a>
+
+      <a href="#/cacada" className="flex items-center gap-4 rounded-3xl border-2 border-b-8 border-uva-300 bg-uva-50 p-4 transition hover:-translate-y-0.5 dark:bg-violet-950/40">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-uva-600 text-3xl" aria-hidden="true">
+          🪲
+        </span>
+        <span className="flex-1">
+          <span className="block text-xs font-extrabold tracking-wide text-uva-700 uppercase dark:text-uva-300">Desafio da Loja Bugada</span>
+          <span className="block text-lg font-extrabold">Caçada na Loja Bugada</span>
+          <span className="ajuda block">{achadosCacada > 0 ? `${achadosCacada} bug(s) achado(s) · continue caçando` : 'Ache os defeitos escondidos numa loja de verdade'}</span>
         </span>
       </a>
 
