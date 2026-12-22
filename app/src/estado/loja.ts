@@ -6,7 +6,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Certificado, ConfirmacaoCacada, Exercicio, Fonte, RelatoCacada, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
-import { CONQUISTAS, novasConquistas, type Conquista } from '../jogo/conquistas';
+import { CONQUISTAS, novasConquistas, SEGREDOS, temScript, type Conquista, type IdSegredo } from '../jogo/conquistas';
 import { aplicarConfirmacoes, encerrarComHonra, novoRelato, type DefeitoGabarito } from '../jogo/cacada';
 import { diaLocal } from '../jogo/datas';
 import { registrarTentativa } from '../jogo/dominio';
@@ -57,6 +57,7 @@ export const progressoInicial = (): Progresso => ({
   fontesAtualizadas: {},
   bugDoDia: {},
   cacada: { relatos: [], achados: {} },
+  segredosAchados: [],
   fontesConcluidas: [],
   diario: [],
   diagnosticos: {},
@@ -91,6 +92,8 @@ interface EstadoJogo {
   concluirRevisao: (minutos: number) => void;
   /** Guarda o Bug do Dia (uma vez por dia) e dá XP; conta para a ofensiva. */
   registrarBugDoDia: (args: { dia: string; numero: number; respostas: boolean[]; minutos: number }) => void;
+  /** Bug escondido achado: desbloqueia a conquista secreta (uma vez). */
+  acharSegredo: (id: IdSegredo) => void;
   /** Caçada na Loja Bugada: guarda um relato novo e devolve o id. */
   registrarRelato: (campos: Omit<RelatoCacada, 'id' | 'criadoEm'>) => string;
   /** Apaga um relato que ainda não foi conferido. */
@@ -144,7 +147,7 @@ export const useJogo = create<EstadoJogo>()(
   persist(
     (set, get) => {
       const notificarConquistas = (novas: Conquista[]) =>
-        novas.map((c) => ({ id: ++contadorNotificacao, tipo: 'conquista' as const, titulo: `Conquista: ${c.titulo}`, texto: c.descricao + (c.daCongelamento ? ' Você ganhou 1 congelamento de ofensiva! 🧊' : ''), emoji: c.emoji }));
+        novas.map((c) => ({ id: ++contadorNotificacao, tipo: 'conquista' as const, titulo: `${c.secreta ? 'Conquista secreta' : 'Conquista'}: ${c.titulo}`, texto: c.descricao + (c.daCongelamento ? ' Você ganhou 1 congelamento de ofensiva! 🧊' : ''), emoji: c.emoji }));
 
       const espelhar = () => {
         const { perfil, config, progresso } = get();
@@ -261,7 +264,17 @@ export const useJogo = create<EstadoJogo>()(
           espelhar();
         },
 
+        acharSegredo: (id) => {
+          if (!SEGREDOS.includes(id)) return;
+          set((s) => {
+            if (s.progresso.segredosAchados.includes(id)) return {};
+            const { progresso, novas } = comConquistas({ ...s.progresso, segredosAchados: [...s.progresso.segredosAchados, id] });
+            return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
+          });
+        },
+
         registrarRelato: (campos) => {
+          if (temScript(Object.values(campos).join(' '))) get().acharSegredo('segredo-xss');
           const id = crypto.randomUUID();
           set((s) => ({ progresso: { ...s.progresso, cacada: { ...s.progresso.cacada, relatos: [...s.progresso.cacada.relatos, novoRelato(campos, id, new Date().toISOString())] } } }));
           espelhar();
@@ -349,11 +362,13 @@ export const useJogo = create<EstadoJogo>()(
         salvarFontesAtualizadas: (ilha, fontes) =>
           set((s) => ({ progresso: { ...s.progresso, fontesAtualizadas: { ...s.progresso.fontesAtualizadas, [ilha]: { fontes, atualizadoEm: new Date().toISOString() } } } })),
         salvarDiagnostico: (ilha, texto) => set((s) => ({ progresso: { ...s.progresso, diagnosticos: { ...s.progresso.diagnosticos, [ilha]: texto } } })),
-        anotarDiario: (texto) =>
+        anotarDiario: (texto) => {
+          if (temScript(texto)) get().acharSegredo('segredo-xss');
           set((s) => {
             const { progresso, novas } = comConquistas({ ...s.progresso, diario: [...s.progresso.diario, { data: diaLocal(), texto }] });
             return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
-          }),
+          });
+        },
         ganharXP: (xp, motivo) => set((s) => ({ progresso: { ...s.progresso, xp: [...s.progresso.xp, { data: diaLocal(), xp, motivo }] } })),
         dispensarNotificacao: (id) => set((s) => ({ notificacoes: s.notificacoes.filter((n) => n.id !== id) })),
         notificar: (n) => set((s) => ({ notificacoes: [...s.notificacoes, { ...n, id: ++contadorNotificacao }] })),

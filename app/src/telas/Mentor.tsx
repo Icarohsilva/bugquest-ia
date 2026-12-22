@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { GaleriaConquistas } from '../componentes/GaleriaConquistas';
 import { Mascote } from '../componentes/Mascote';
 import { grade, ilhasBase } from '../conteudo/repositorio';
 import { baixarArquivo } from '../estado/armazenamento';
@@ -115,6 +116,8 @@ export function TelaMentor() {
         </ol>
         <p className="ajuda">Previsão de término da trilha nesse ritmo: {formatarData(previsaoTermino(grade, situacao, perfil.horasPorSemana, hoje))}.</p>
       </section>
+
+      <GaleriaConquistas progresso={progresso} />
 
       <section className="cartao grid gap-3" aria-labelledby="dominio">
         <h2 id="dominio" className="text-xl font-extrabold">

@@ -15,6 +15,8 @@ import { TelaIlha } from './telas/Ilha';
 import { TelaLicao } from './telas/Licao';
 import { Mapa } from './telas/Mapa';
 import { TelaMentor } from './telas/Mentor';
+import { TelaNaoEncontrada } from './telas/NaoEncontrada';
+import { useSegredoConsole } from './jogo/segredoConsole';
 import { Onboarding } from './telas/Onboarding';
 import { TelaPraca } from './telas/Praca';
 
@@ -42,6 +44,8 @@ function Tela({ rota }: { rota: Rota }) {
       return <TelaBugDoDia />;
     case 'cacada':
       return <TelaCacada />;
+    case 'nao-encontrada':
+      return <TelaNaoEncontrada />;
     default:
       return <Mapa />;
   }
@@ -65,6 +69,7 @@ export function App() {
   const carregarLocais = useConteudoLocal((s) => s.carregar);
   const rota = useRota();
   useTema();
+  useSegredoConsole(carregado && temPerfil);
 
   useEffect(() => {
     if (!carregado) return;

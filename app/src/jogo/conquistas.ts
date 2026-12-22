@@ -7,7 +7,26 @@ export interface Conquista {
   emoji: string;
   /** Conquistas que dão um congelamento de ofensiva. */
   daCongelamento?: boolean;
+  /** Conquista secreta: some da galeria (vira ???) até ser achada. */
+  secreta?: boolean;
+  /** Pista que a galeria mostra no lugar de uma conquista secreta ainda não achada. */
+  dica?: string;
   checar: (p: Progresso) => boolean;
+}
+
+/**
+ * Bugs escondidos de propósito no próprio BugQuest. Cada um treina uma técnica
+ * de teste: URL inexistente, console do navegador, estresse, valor-limite e
+ * entrada maliciosa. Achar um desbloqueia uma conquista secreta.
+ */
+export const SEGREDOS = ['segredo-url', 'segredo-console', 'segredo-estresse', 'segredo-limite', 'segredo-xss'] as const;
+export type IdSegredo = (typeof SEGREDOS)[number];
+
+const achou = (id: IdSegredo) => (p: Progresso) => (p.segredosAchados ?? []).includes(id);
+
+/** Texto com cara de injeção de HTML/script (o jogo sempre mostra como texto, então é inofensivo). */
+export function temScript(texto: string): boolean {
+  return /<\s*script\b/i.test(texto) || /<[a-z][^>]*\bon[a-z]+\s*=/i.test(texto);
 }
 
 const xpTotal = (p: Progresso) => p.xp.reduce((s, e) => s + e.xp, 0);
@@ -31,6 +50,11 @@ export const CONQUISTAS: Conquista[] = [
   { id: 'cacada-1', titulo: 'Primeira presa', descricao: 'Achou o primeiro defeito escondido na Loja Bugada.', emoji: '🪲', checar: (p) => achadosCacada(p) >= 1 },
   { id: 'cacada-5', titulo: 'Caçador(a) de bugs', descricao: 'Achou 5 defeitos escondidos na Loja Bugada.', emoji: '🏹', daCongelamento: true, checar: (p) => achadosCacada(p) >= 5 },
   { id: 'cacada-10', titulo: 'Lupa de ouro', descricao: 'Achou 10 defeitos escondidos na Loja Bugada.', emoji: '🥇', checar: (p) => achadosCacada(p) >= 10 },
+  { id: 'segredo-url', titulo: 'Explorador(a) de URL', descricao: 'Abriu um endereço que não existe no jogo. Testar URLs inválidas também é teste.', emoji: '🧭', secreta: true, dica: 'Nem todo endereço leva a algum lugar.', checar: achou('segredo-url') },
+  { id: 'segredo-console', titulo: 'Olho no console', descricao: 'Achou o recado escondido no console do navegador.', emoji: '🖥️', secreta: true, dica: 'As ferramentas de desenvolvedor do navegador também escondem coisas.', checar: achou('segredo-console') },
+  { id: 'segredo-estresse', titulo: 'Teste de estresse', descricao: 'Clicou tanto no Bugo que ele ficou tonto.', emoji: '🌀', secreta: true, dica: 'O que acontece se você repetir a mesma ação muitas vezes seguidas?', checar: achou('segredo-estresse') },
+  { id: 'segredo-limite', titulo: 'Caçador(a) de limites', descricao: 'Testou um valor impossível num campo numérico.', emoji: '📏', secreta: true, dica: 'Experimente os extremos de um campo numérico.', checar: achou('segredo-limite') },
+  { id: 'segredo-xss', titulo: 'Injeção frustrada', descricao: 'Tentou colocar um script num campo de texto, e o jogo mostrou como texto.', emoji: '🛡️', secreta: true, dica: 'Os campos de texto aguentam código malicioso?', checar: achou('segredo-xss') },
   { id: 'diario', titulo: 'Caderno de bordo', descricao: 'Escreveu 5 anotações no diário de estudos.', emoji: '📓', checar: (p) => p.diario.length >= 5 },
 ];
 

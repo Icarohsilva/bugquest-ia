@@ -14,6 +14,7 @@
 - Bug do Dia: 5 desafios diários iguais para todo mundo, sem cadastro, com resultado para compartilhar.
 - Primeira lição sem cadastro: quem chega pelo link faz a lição 1 e o progresso fica guardado quando se cadastra.
 - Caçada na Loja Bugada: placar com os defeitos ainda escondidos como “???”, relatos conferidos pela IA (chave própria ou Claude Code) ou pela honra.
+- Conquistas secretas: 5 bugs escondidos no próprio BugQuest (URL, console, estresse, valor-limite e injeção de script), com galeria de conquistas no Mentor.
 
 ## 🔜 Próximos passos
 
@@ -33,19 +34,18 @@
 9. Tradução para espanhol.
 
 ### Engajamento (do brainstorm de dezembro de 2026)
-10. Bugs escondidos no próprio BugQuest que viram conquistas secretas.
-11. Cartão de conquista em imagem para postar.
-12. Chefão no fim de cada ilha (cada acerto tira vida do chefão).
-13. Novos exercícios: testar um mini app dentro da lição, montar tabela de decisão e “chat com IA mentirosa”.
-14. Modo relâmpago: 60 segundos de verdadeiro ou falso.
-15. Mapa vivo: caminho animado, cenário por ilha e mascote que evolui.
-16. Duelo por link com um amigo, sem servidor.
-17. Ligas semanais opcionais por temporada no placar.
+10. Cartão de conquista em imagem para postar.
+11. Chefão no fim de cada ilha (cada acerto tira vida do chefão).
+12. Novos exercícios: testar um mini app dentro da lição, montar tabela de decisão e “chat com IA mentirosa”.
+13. Modo relâmpago: 60 segundos de verdadeiro ou falso.
+14. Mapa vivo: caminho animado, cenário por ilha e mascote que evolui.
+15. Duelo por link com um amigo, sem servidor.
+16. Ligas semanais opcionais por temporada no placar.
 
 ### Plataforma
-18. Instalar como PWA (funcionar offline e com notificações).
-19. Tema de alto contraste e modo dislexia.
-20. Exportar o portfólio do aluno como site estático.
+17. Instalar como PWA (funcionar offline e com notificações).
+18. Tema de alto contraste e modo dislexia.
+19. Exportar o portfólio do aluno como site estático.
 
 ## Ideias em aberto
 

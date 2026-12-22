@@ -15,6 +15,7 @@ export function TelaIlha({ ilha }: { ilha: number }) {
   const config = useJogo((s) => s.config);
   const alternarFonte = useJogo((s) => s.alternarFonteConcluida);
   const registrarGastoCurso = useJogo((s) => s.registrarGastoCurso);
+  const acharSegredo = useJogo((s) => s.acharSegredo);
   const locais = useConteudoLocal((s) => s.ilhas);
   const locaisReforco = useConteudoLocal((s) => s.reforcos);
   const [atualizando, setAtualizando] = useState(false);
@@ -223,7 +224,16 @@ export function TelaIlha({ ilha }: { ilha: number }) {
                             step="0.01"
                             className="campo w-28"
                             defaultValue={progresso.gastosCursos.find((g) => g.ilha === ilha && g.fonte === f.id)?.valorBRL ?? ''}
-                            onBlur={(e) => registrarGastoCurso(ilha, f.id, Number(e.target.value) || 0)}
+                            onBlur={(e) => {
+                              const v = Number(e.target.value) || 0;
+                              // Valor-limite: gasto negativo não existe (e vale um segredo).
+                              if (v < 0) {
+                                acharSegredo('segredo-limite');
+                                e.target.value = '';
+                                return;
+                              }
+                              registrarGastoCurso(ilha, f.id, v);
+                            }}
                           />
                         </label>
                       )}

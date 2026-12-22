@@ -2,11 +2,11 @@
  * Bugo, o mascote do BugQuest.IA: um bug simpático que virou detetive de bugs.
  * Personagem original da comunidade (CC BY-SA 4.0).
  */
-export type Humor = 'feliz' | 'pensando' | 'triste' | 'festa';
+export type Humor = 'feliz' | 'pensando' | 'triste' | 'festa' | 'tonto';
 
 export function Mascote({ humor = 'feliz', tamanho = 96, className = '' }: { humor?: Humor; tamanho?: number; className?: string }) {
   const boca =
-    humor === 'triste' ? 'M42 70 Q50 63 58 70' : humor === 'pensando' ? 'M43 68 L57 66' : 'M41 65 Q50 75 59 65';
+    humor === 'triste' ? 'M42 70 Q50 63 58 70' : humor === 'pensando' || humor === 'tonto' ? 'M43 68 Q47 64 50 68 Q53 72 57 68' : 'M41 65 Q50 75 59 65';
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 120 120" className={className} aria-hidden="true" focusable="false">
       {/* antenas */}
@@ -26,8 +26,17 @@ export function Mascote({ humor = 'feliz', tamanho = 96, className = '' }: { hum
       {/* rosto */}
       <circle cx="40" cy="52" r="9" fill="#fff" />
       <circle cx="60" cy="52" r="9" fill="#fff" />
-      <circle cx={humor === 'pensando' ? 43 : 41} cy={humor === 'pensando' ? 49 : 53} r="4" fill="#111827" />
-      <circle cx={humor === 'pensando' ? 63 : 61} cy={humor === 'pensando' ? 49 : 53} r="4" fill="#111827" />
+      {humor === 'tonto' ? (
+        <g stroke="#111827" strokeWidth="2" fill="none" strokeLinecap="round">
+          <path d="M40 52 m0 0 a2 2 0 1 1 2 2 a4 4 0 1 1 -4 -4 a6 6 0 1 1 6 6" />
+          <path d="M60 52 m0 0 a2 2 0 1 1 2 2 a4 4 0 1 1 -4 -4 a6 6 0 1 1 6 6" />
+        </g>
+      ) : (
+        <>
+          <circle cx={humor === 'pensando' ? 43 : 41} cy={humor === 'pensando' ? 49 : 53} r="4" fill="#111827" />
+          <circle cx={humor === 'pensando' ? 63 : 61} cy={humor === 'pensando' ? 49 : 53} r="4" fill="#111827" />
+        </>
+      )}
       <path d={boca} stroke="#111827" strokeWidth="3.5" fill="none" strokeLinecap="round" />
       {humor === 'triste' && <path d="M66 60 q3 6 0 8 q-3 -2 0 -8" fill="#38bdf8" />}
       {/* lupa */}

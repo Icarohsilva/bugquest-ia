@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Mascote } from '../componentes/Mascote';
+import { BugoClicavel } from '../componentes/BugoClicavel';
 import { grade } from '../conteudo/repositorio';
 import { useJogo, xpTotal } from '../estado/loja';
 import { conteudoDaIlha, ilhaAtual, ilhaDesbloqueada, ilhasConcluidas, licoesFeitas, revisoesPendentes, useConteudoLocal } from '../estado/seletores';
@@ -29,7 +29,7 @@ export function Mapa() {
   return (
     <div className="grid gap-8">
       <section className="cartao flex flex-col items-center gap-4 sm:flex-row" aria-labelledby="ola">
-        <Mascote humor="feliz" tamanho={96} />
+        <BugoClicavel />
         <div className="flex-1 text-center sm:text-left">
           <h1 id="ola" className="titulo-tela">
             Olá, {perfil?.apelido}!

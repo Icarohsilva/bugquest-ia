@@ -56,6 +56,7 @@ Abra **http://localhost:5173** no navegador. Em menos de 2 minutos você está n
 - **Gamificação**: XP, 5 vidas por dia, ofensiva com congelamento, conquistas, liga semanal (você contra você da semana passada) e níveis de Estagiário(a) de QA até Arquiteto(a) de Qualidade com IA.
 - **Bug do Dia**: 5 desafios por dia, os mesmos para todo mundo, com resultado em quadradinhos (🟩🟥) para postar e contagem até o próximo. Dá XP, conta para a ofensiva e não gasta vidas.
 - **Caçada na Loja Bugada**: teste a loja cheia de defeitos plantados, registre cada bug achado e confira com a IA ou pela honra. O placar mostra o que falta como “???”, sem spoiler.
+- **Conquistas secretas**: há 5 bugs escondidos no próprio jogo. Achar cada um treina uma técnica de teste e desbloqueia uma conquista secreta. A galeria fica na aba Mentor, com uma dica para cada uma.
 - **Revisão espaçada**: o que você erra volta no momento certo.
 - **Mentor**: plano da semana, mapa de domínio, avisos de ritmo, retrospectivas, diário, agenda `.ics` e dicas de carreira.
 - **Avaliação prática** em cada ilha: estudo de caso na **Loja Bugada** (uma loja fictícia com defeitos plantados), corrigido pela IA com **rubrica pública** (Conceitos 35%, Uso crítico da IA 25%, Comunicação 25%, Qualidade técnica 15%; nota mínima 6,0; até 3 tentativas por dia).

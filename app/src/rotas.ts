@@ -12,7 +12,8 @@ export type Rota =
   | { tela: 'praca' }
   | { tela: 'config' }
   | { tela: 'bug-do-dia' }
-  | { tela: 'cacada' };
+  | { tela: 'cacada' }
+  | { tela: 'nao-encontrada' };
 
 export function lerRota(hash: string): Rota {
   const partes = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -33,8 +34,11 @@ export function lerRota(hash: string): Rota {
     case 'bug-do-dia':
     case 'cacada':
       return { tela: partes[0] };
-    default:
+    case undefined:
       return { tela: 'mapa' };
+    default:
+      // Endereço que não existe: mostra a página de "não encontrado" (e um segredo).
+      return { tela: 'nao-encontrada' };
   }
 }
 

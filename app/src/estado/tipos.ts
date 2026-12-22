@@ -128,6 +128,8 @@ export interface Progresso {
   bugDoDia: Record<string, ResultadoBugDoDia>;
   /** Caçada na Loja Bugada: relatos do aluno e defeitos já confirmados (sem nada do gabarito além do id). */
   cacada: EstadoCacada;
+  /** Bugs escondidos no próprio jogo que o aluno já achou (ids de SEGREDOS). */
+  segredosAchados: string[];
   fontesConcluidas: string[];
   diario: { data: string; texto: string }[];
   diagnosticos: Record<number, string>;

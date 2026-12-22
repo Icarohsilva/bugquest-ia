@@ -17,6 +17,7 @@ export function TelaConfiguracoes() {
   const { perfil, config, segredos, progresso } = useJogo();
   const atualizarPerfil = useJogo((s) => s.atualizarPerfil);
   const atualizarConfig = useJogo((s) => s.atualizarConfig);
+  const acharSegredo = useJogo((s) => s.acharSegredo);
   const atualizarSegredos = useJogo((s) => s.atualizarSegredos);
   const importar = useJogo((s) => s.importarProgresso);
   const apagarTudo = useJogo((s) => s.apagarTudo);
@@ -190,7 +191,16 @@ export function TelaConfiguracoes() {
             )}
             <label className="grid gap-1">
               <span className="rotulo">Cotação do dólar (R$)</span>
-              <input type="number" step="0.01" min={1} className="campo" value={config.cotacaoDolar} onChange={(e) => atualizarConfig({ cotacaoDolar: Number(e.target.value) || 5.5 })} />
+              <input type="number" step="0.01" min={1} className="campo" value={config.cotacaoDolar} onChange={(e) => {
+                  // Valor-limite: cotação zero, negativa ou absurda não é aceita (e vale um segredo).
+                  const v = Number(e.target.value);
+                  if (e.target.value === '') return;
+                  if (!(v > 0) || v > 100) {
+                    acharSegredo('segredo-limite');
+                    return;
+                  }
+                  atualizarConfig({ cotacaoDolar: v });
+                }} />
             </label>
           </div>
         )}
