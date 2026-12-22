@@ -15,7 +15,7 @@ export const URL_PAGES = `https://${DONO_REPO.toLowerCase()}.github.io/${NOME_RE
  */
 export const CONFIG_GISCUS = {
   repo: `${DONO_REPO}/${NOME_REPO}`,
-  repoId: '',
+  repoId: 'R_kgDOWb3BwQ',
   categoria: 'Dúvidas por ilha',
-  categoriaId: '',
+  categoriaId: 'DIC_kwDOWb3Bwc4DOClL',
 };
