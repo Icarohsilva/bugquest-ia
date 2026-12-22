@@ -4,7 +4,7 @@
 
 ### ▶ [Jogar agora no navegador](https://icarohsilva.github.io/bugquest-ia/jogar/) · 🐞 [Bug do Dia](https://icarohsilva.github.io/bugquest-ia/jogar/#/bug-do-dia)
 
-Sem instalar e sem cadastro para o Bug do Dia: 5 desafios em 2 minutos, iguais para todo mundo no mesmo dia, com resultado para compartilhar. Seu progresso fica salvo no seu navegador. Para a Loja Bugada e o Claude Code (Modo B), instale no computador (abaixo).
+Sem instalar e sem cadastro para o Bug do Dia: 5 desafios em 2 minutos, iguais para todo mundo no mesmo dia, com resultado para compartilhar. Também dá para fazer a primeira lição antes de se cadastrar. Seu progresso fica salvo no seu navegador. Para a Loja Bugada e o Claude Code (Modo B), instale no computador (abaixo).
 
 > ⚠️ **Importante:** o BugQuest.IA é uma **trilha comunitária de estudos**. **Não é pós-graduação**, não é especialização nem curso lato sensu, e **não tem reconhecimento do MEC**. O certificado do jogo é um *certificado de conclusão de trilha comunitária, sem valor de pós-graduação*.
 

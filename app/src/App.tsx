@@ -4,6 +4,7 @@ import { Notificacoes } from './componentes/Notificacoes';
 import { Topo } from './componentes/Topo';
 import { useJogo } from './estado/loja';
 import { useConteudoLocal } from './estado/seletores';
+import { ilhasBase } from './conteudo/repositorio';
 import { useRota, type Rota } from './rotas';
 import { TelaAvaliacao } from './telas/Avaliacao';
 import { TelaBugDoDia } from './telas/BugDoDia';
@@ -79,11 +80,14 @@ export function App() {
 
   if (!temPerfil) {
     // Sem cadastro dá para jogar o Bug do Dia: são os primeiros 5 minutos de quem chega pelo link.
-    if (rota.tela === 'bug-do-dia') {
+    // E a primeira lição também: quem chega pelo link experimenta antes de se cadastrar.
+    const primeira = ilhasBase[1]?.licoes[0];
+    const ehPrimeiraLicao = rota.tela === 'licao' && !!primeira && rota.ilha === 1 && rota.licao === primeira.id;
+    if (rota.tela === 'bug-do-dia' || ehPrimeiraLicao) {
       return (
         <>
           <main id="conteudo" className="mx-auto max-w-2xl px-4 py-8">
-            <TelaBugDoDia />
+            {rota.tela === 'licao' ? <TelaLicao key={`${rota.ilha}-${rota.licao}`} modo={{ tipo: 'licao', ilha: rota.ilha, licao: rota.licao }} /> : <TelaBugDoDia />}
           </main>
           <Notificacoes />
         </>

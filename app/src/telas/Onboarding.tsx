@@ -16,6 +16,9 @@ const TOTAL = 5;
 
 export function Onboarding() {
   const concluir = useJogo((s) => s.concluirOnboarding);
+  const primeira = ilhasBase[1]?.licoes[0];
+  // Quem já fez a primeira lição antes do cadastro vai direto para a trilha.
+  const jaFezPrimeira = useJogo((s) => !!primeira && !!s.progresso.licoes[`1:${primeira.id}`]);
   const [passo, setPasso] = useState(1);
   const [nome, setNome] = useState('');
   const [apelido, setApelido] = useState('');
@@ -54,8 +57,7 @@ export function Onboarding() {
       { orcamentoPorIlha: orcamento, idiomaFontes: idioma, aceitaSemCertificado: semCertificado, modoIA, provedor, modelo: provedor === 'anthropic' ? modelo : modelo === MODELOS_ANTHROPIC[0].id ? '' : modelo },
       { chaves: chave.trim() ? { [provedor]: chave.trim() } : {} },
     );
-    const primeira = ilhasBase[1]?.licoes[0];
-    ir(primeira ? { tela: 'licao', ilha: 1, licao: primeira.id } : { tela: 'mapa' });
+    ir(primeira && !jaFezPrimeira ? { tela: 'licao', ilha: 1, licao: primeira.id } : { tela: 'mapa' });
   }
 
   return (
@@ -87,6 +89,20 @@ export function Onboarding() {
               <span className="ajuda">5 desafios em 2 minutos, sem cadastro. Depois é só voltar aqui.</span>
             </span>
           </a>
+          {primeira &&
+            (jaFezPrimeira ? (
+              <p className="rounded-2xl border-2 border-limao-400 bg-limao-100 p-4 font-semibold text-slate-900">✅ Você já fez a primeira lição. Falta só o cadastro para guardar o seu progresso.</p>
+            ) : (
+              <a href={`#/licao/1/${primeira.id}`} className="flex items-center gap-3 rounded-2xl border-2 border-b-4 border-uva-300 bg-uva-50 p-4 transition hover:-translate-y-0.5 dark:bg-violet-950/40">
+                <span className="text-3xl" aria-hidden="true">
+                  📘
+                </span>
+                <span>
+                  <strong className="block">Ou experimente a primeira lição: {primeira.titulo}</strong>
+                  <span className="ajuda">Uns {primeira.duracaoMin} minutos, sem cadastro. O que você fizer fica guardado.</span>
+                </span>
+              </a>
+            ))}
           <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
             <strong>Combinado importante:</strong> o BugQuest.IA é uma <strong>trilha comunitária</strong> de estudos. Não é pós-graduação nem curso reconhecido pelo MEC. O certificado é de conclusão de trilha comunitária.
           </div>
@@ -315,7 +331,7 @@ export function Onboarding() {
           </button>
         ) : (
           <button type="button" className="botao-sucesso" onClick={finalizar}>
-            Começar minha primeira lição
+            {jaFezPrimeira ? 'Ir para a trilha' : 'Começar minha primeira lição'}
           </button>
         )}
       </div>

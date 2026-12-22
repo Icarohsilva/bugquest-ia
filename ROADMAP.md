@@ -12,6 +12,7 @@
 - CI com lint, testes unitários, e2e e acessibilidade (axe-core).
 - Versão web no GitHub Pages (`/jogar/`), sem instalar, com prévia de link para redes sociais.
 - Bug do Dia: 5 desafios diários iguais para todo mundo, sem cadastro, com resultado para compartilhar.
+- Primeira lição sem cadastro: quem chega pelo link faz a lição 1 e o progresso fica guardado quando se cadastra.
 
 ## 🔜 Próximos passos
 
@@ -31,21 +32,20 @@
 9. Tradução para espanhol.
 
 ### Engajamento (do brainstorm de dezembro de 2026)
-10. Lição de 3 minutos antes do cadastro, para quem chega pelo link.
-11. Caçada na Loja Bugada com placar de bugs achados (os que faltam aparecem como “???”, sem spoiler).
-12. Bugs escondidos no próprio BugQuest que viram conquistas secretas.
-13. Cartão de conquista em imagem para postar.
-14. Chefão no fim de cada ilha (cada acerto tira vida do chefão).
-15. Novos exercícios: testar um mini app dentro da lição, montar tabela de decisão e “chat com IA mentirosa”.
-16. Modo relâmpago: 60 segundos de verdadeiro ou falso.
-17. Mapa vivo: caminho animado, cenário por ilha e mascote que evolui.
-18. Duelo por link com um amigo, sem servidor.
-19. Ligas semanais opcionais por temporada no placar.
+10. Caçada na Loja Bugada com placar de bugs achados (os que faltam aparecem como “???”, sem spoiler).
+11. Bugs escondidos no próprio BugQuest que viram conquistas secretas.
+12. Cartão de conquista em imagem para postar.
+13. Chefão no fim de cada ilha (cada acerto tira vida do chefão).
+14. Novos exercícios: testar um mini app dentro da lição, montar tabela de decisão e “chat com IA mentirosa”.
+15. Modo relâmpago: 60 segundos de verdadeiro ou falso.
+16. Mapa vivo: caminho animado, cenário por ilha e mascote que evolui.
+17. Duelo por link com um amigo, sem servidor.
+18. Ligas semanais opcionais por temporada no placar.
 
 ### Plataforma
-20. Instalar como PWA (funcionar offline e com notificações).
-21. Tema de alto contraste e modo dislexia.
-22. Exportar o portfólio do aluno como site estático.
+19. Instalar como PWA (funcionar offline e com notificações).
+20. Tema de alto contraste e modo dislexia.
+21. Exportar o portfólio do aluno como site estático.
 
 ## Ideias em aberto
 

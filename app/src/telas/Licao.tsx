@@ -19,6 +19,9 @@ import { custoUSD } from '../ia/custo';
 import { ir } from '../rotas';
 import type { Exercicio, Licao as TLicao } from '../schemas';
 import { Giscus } from '../componentes/Giscus';
+import { ilhasBase } from '../conteudo/repositorio';
+
+const TOTAL_LICOES = Object.values(ilhasBase).reduce((n, i) => n + i.licoes.length, 0);
 
 interface ItemFila {
   ilha: number;
@@ -77,6 +80,8 @@ export function TelaLicao({ modo }: { modo: Modo }) {
   const concluirRevisao = useJogo((s) => s.concluirRevisao);
   const registrarGasto = useJogo((s) => s.registrarGastoTokens);
   const ehLicao = modo.tipo === 'licao';
+  // Sem perfil, só a primeira lição abre (degustação antes do cadastro).
+  const visitante = useJogo((s) => !s.perfil);
 
   const [fase, setFase] = useState<'teoria' | 'exercicios' | 'fim' | 'sem-vidas'>(ehLicao && licao ? 'teoria' : 'exercicios');
   const [fila, setFila] = useState<ItemFila[]>(filaInicial);
@@ -178,7 +183,7 @@ export function TelaLicao({ modo }: { modo: Modo }) {
     setCorrecao(null);
   }
 
-  const sair = () => ir(ehLicao ? { tela: 'ilha', ilha: modo.ilha } : { tela: 'mapa' });
+  const sair = () => ir(ehLicao && !visitante ? { tela: 'ilha', ilha: modo.ilha } : { tela: 'mapa' });
 
   if (fase === 'sem-vidas' || (ehLicao && fase === 'teoria' && vidas === 0)) {
     return (
@@ -187,9 +192,15 @@ export function TelaLicao({ modo }: { modo: Modo }) {
         <h1 className="titulo-tela">Suas vidas acabaram por agora</h1>
         <p className="max-w-md">Sem problema! Errar faz parte de testar. Cada acerto na revisão devolve 1 vida, e elas também voltam com o tempo (1 a cada 2 horas, e 5 novas amanhã).</p>
         <div className="flex flex-wrap justify-center gap-3">
-          <a className="botao-sucesso" href="#/revisao">
-            Revisar e ganhar vidas
-          </a>
+          {visitante ? (
+            <a className="botao-sucesso" href="#/">
+              Fazer o cadastro e continuar
+            </a>
+          ) : (
+            <a className="botao-sucesso" href="#/revisao">
+              Revisar e ganhar vidas
+            </a>
+          )}
           <button type="button" className="botao-secundario" onClick={sair}>
             Voltar
           </button>
@@ -224,11 +235,24 @@ export function TelaLicao({ modo }: { modo: Modo }) {
             </div>
           </dl>
           {erros > 0 && <p className="ajuda">Os exercícios que você errou foram para a revisão espaçada. Eles voltam no momento certo para fixar.</p>}
-          <BotaoComFoco className="botao-primario mt-2" onClick={sair}>
-            Continuar
-          </BotaoComFoco>
+          {!visitante && (
+            <BotaoComFoco className="botao-primario mt-2" onClick={sair}>
+              Continuar
+            </BotaoComFoco>
+          )}
         </div>
-        {ehLicao && licao && <Giscus termo={`Ilha ${modo.ilha} · ${licao.titulo}`} />}
+        {visitante && (
+          <section className="cartao grid justify-items-center gap-3 border-limao-400 text-center" aria-labelledby="cta-cadastro">
+            <h2 id="cta-cadastro" className="text-xl font-extrabold">
+              Gostou? Guarde esse progresso.
+            </h2>
+            <p className="max-w-md">Esta foi a lição 1 de {TOTAL_LICOES}. Com um cadastro rápido você continua a trilha, e o XP e a lição de hoje já vêm junto. Tudo fica só no seu navegador.</p>
+            <BotaoComFoco className="botao-sucesso" onClick={sair}>
+              Fazer o cadastro (leva 2 minutos)
+            </BotaoComFoco>
+          </section>
+        )}
+        {ehLicao && licao && !visitante && <Giscus termo={`Ilha ${modo.ilha} · ${licao.titulo}`} />}
       </div>
     );
   }

@@ -13,6 +13,7 @@ import { XP } from '../jogo/niveis';
 import { somAcerto, somErro, somVitoria } from '../jogo/sons';
 
 const URL_COMPARTILHAR = `${URL_JOGO}#/bug-do-dia`;
+const primeiraLicao = ilhasBase[1]?.licoes[0];
 
 export function TelaBugDoDia() {
   const [dia] = useState(() => diaLocal());
@@ -231,6 +232,11 @@ function Resultado({ numero, respostas, desafios, sequencia, temPerfil }: { nume
           <a className="botao-sucesso" href="#/">
             Começar a trilha (leva 2 minutos)
           </a>
+          {primeiraLicao && (
+            <a className="link" href={`#/licao/1/${primeiraLicao.id}`}>
+              Ou experimente antes a primeira lição, sem cadastro
+            </a>
+          )}
         </section>
       ) : (
         <div className="text-center">
