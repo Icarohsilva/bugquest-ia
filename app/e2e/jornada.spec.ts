@@ -49,3 +49,12 @@ test('o certificado traz a frase obrigatória', async ({ page }) => {
   await page.goto('/#/certificados');
   await expect(page.getByText('sem valor de pós-graduação')).toBeVisible();
 });
+
+test('a lição abre no topo, com o título à vista, mesmo vindo do fim do cadastro', async ({ page }) => {
+  // Tela baixa: o botão "Começar exercícios" fica fora da vista e não pode puxar a página para baixo.
+  await page.setViewportSize({ width: 600, height: 566 });
+  await fazerOnboarding(page);
+  const titulo = page.getByRole('heading', { level: 1 });
+  await expect(titulo).toBeInViewport();
+  await expect(page.getByRole('button', { name: /Começar exercícios/ })).toBeFocused();
+});

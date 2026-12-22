@@ -264,6 +264,6 @@ function Resultado({ numero, respostas, desafios, sequencia, temPerfil }: { nume
 /** Botão que recebe o foco ao aparecer (para quem navega pelo teclado), sem usar autoFocus. */
 function BotaoComFoco(props: ComponentProps<'button'>) {
   const ref = useRef<HTMLButtonElement>(null);
-  useEffect(() => ref.current?.focus(), []);
+  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   return <button type="button" ref={ref} {...props} />;
 }
