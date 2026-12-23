@@ -10,6 +10,7 @@ import type { PartidaDoDia } from '../jogo/bugDoDia';
 import { somAcerto, somErro } from '../jogo/sons';
 import { BarraDeBaixo, BarraDeCima, ConfirmarDesistencia, type Aviso } from './BarrasDaPartida';
 import { BotaoComFoco } from './BotaoComFoco';
+import { ListaDeRegras } from './ListaDeRegras';
 
 type Desafio = Extract<DesafioSorteado, { formato: 'ache-os-bugs' }>;
 type Passo = { tipo: 'mexendo' } | { tipo: 'apontando' } | { tipo: 'escolhendo'; nome: string; opcoes: BugDoSistema[] } | { tipo: 'desistindo' };
@@ -26,7 +27,8 @@ export function AcheOsBugs({ desafio, partida, comTempo, aoTerminar }: { desafio
   const [passo, setPasso] = useState<Passo>({ tipo: 'mexendo' });
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const terminou = useRef(false);
-  const regras = useRef<HTMLElement>(null);
+  const [regrasAbertas, setRegrasAbertas] = useState(false);
+  const botaoRegras = useRef<HTMLButtonElement>(null);
   const achados = new Set(partida.achados.map((n) => sistema.bugs[n].id));
 
   function terminar(numeros: number[]) {
@@ -47,6 +49,11 @@ export function AcheOsBugs({ desafio, partida, comTempo, aoTerminar }: { desafio
     window.addEventListener('keydown', cancelar);
     return () => window.removeEventListener('keydown', cancelar);
   }, [passo.tipo]);
+
+  function fecharRegras() {
+    setRegrasAbertas(false);
+    botaoRegras.current?.focus();
+  }
 
   function errar(texto: string) {
     atualizar({ erros: Math.min(100, partida.erros + 1) });
@@ -73,11 +80,35 @@ export function AcheOsBugs({ desafio, partida, comTempo, aoTerminar }: { desafio
     if (numeros.length === desafio.total) terminar(numeros);
   }
 
+  // O espaço da barra de baixo é um ::after, e não padding: a barra de cima só fica presa dentro do conteúdo.
   return (
-    <div className="grid gap-4 pb-64 sm:pb-52">
-      <BarraDeCima partida={partida} comTempo={comTempo} total={desafio.total} oQue="bugs" emoji="🐞">
-        <button type="button" className="link min-h-10" onClick={() => regras.current?.scrollIntoView()}>
-          📋 Regras
+    <div className="grid gap-4 after:h-60 sm:after:h-48">
+      <BarraDeCima
+        partida={partida}
+        comTempo={comTempo}
+        total={desafio.total}
+        oQue="bugs"
+        emoji="🐞"
+        painel={
+          regrasAbertas && (
+            <section id="regras" aria-label="Como deveria funcionar" className="max-h-[45vh] overflow-y-auto border-t-2 border-slate-200 px-4 py-2 dark:border-slate-700">
+              <ListaDeRegras regras={sistema.regras} />
+              <button type="button" className="link min-h-10" onClick={fecharRegras}>
+                Fechar regras
+              </button>
+            </section>
+          )
+        }
+      >
+        <button
+          ref={botaoRegras}
+          type="button"
+          aria-expanded={regrasAbertas}
+          aria-controls={regrasAbertas ? 'regras' : undefined}
+          className="min-h-11 rounded-xl border-2 border-uva-500 bg-uva-50 px-3 font-extrabold text-uva-900 hover:bg-uva-100"
+          onClick={() => setRegrasAbertas((a) => !a)}
+        >
+          <span aria-hidden="true">📋</span> Regras <span aria-hidden="true">{regrasAbertas ? '▴' : '▾'}</span>
         </button>
       </BarraDeCima>
 
@@ -90,21 +121,14 @@ export function AcheOsBugs({ desafio, partida, comTempo, aoTerminar }: { desafio
         </ContextoApontar.Provider>
       </section>
 
-      <section ref={regras} className="cartao scroll-mt-20" aria-labelledby="regras">
-        <h2 id="regras" className="font-extrabold">
-          📋 Como deveria funcionar
-        </h2>
-        <ol className="mt-2 grid list-decimal gap-1 pl-6">
-          {sistema.regras.map((r) => (
-            <li key={r}>{r}</li>
-          ))}
-        </ol>
-      </section>
-
       <BarraDeBaixo aviso={passo.tipo === 'mexendo' ? aviso : null}>
         {passo.tipo === 'mexendo' && (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <BotaoComFoco className="botao-perigo flex-1" onClick={() => setPasso({ tipo: 'apontando' })}>
+            <BotaoComFoco className="botao-perigo flex-1" onClick={() => {
+                // Abertas, as regras ficariam por cima da parte a apontar.
+                setRegrasAbertas(false);
+                setPasso({ tipo: 'apontando' });
+              }}>
               🐞 Achei um bug
             </BotaoComFoco>
             <button type="button" className="link min-h-10 px-2" onClick={() => setPasso({ tipo: 'desistindo' })}>

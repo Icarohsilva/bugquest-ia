@@ -3,19 +3,22 @@ import type { PartidaDoDia } from '../jogo/bugDoDia';
 import { BotaoComFoco } from './BotaoComFoco';
 import { Cronometro } from './Cronometro';
 
-/** Barra de cima da partida: sair, tempo e quantos já achou. */
-export function BarraDeCima({ partida, comTempo, total, oQue, emoji, children }: { partida: PartidaDoDia; comTempo: boolean; total: number; oQue: string; emoji: string; children?: ReactNode }) {
+/** Barra de cima da partida: sair, tempo e quantos já achou. O `painel` abre embaixo dela e acompanha a rolagem. */
+export function BarraDeCima({ partida, comTempo, total, oQue, emoji, painel, children }: { partida: PartidaDoDia; comTempo: boolean; total: number; oQue: string; emoji: string; painel?: ReactNode; children?: ReactNode }) {
   const n = partida.achados.length;
   return (
-    <div className="sticky top-0 z-20 flex items-center justify-between gap-3 rounded-b-2xl border-2 border-t-0 border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
-      <a className="rounded-xl px-2 text-2xl font-bold text-slate-600 dark:text-slate-300" href="#/" aria-label="Sair do Bug do Dia">
-        ×
-      </a>
-      {comTempo && <Cronometro inicioMs={partida.inicioMs} erros={partida.erros} />}
-      {children}
-      <span className="font-extrabold" aria-label={`${n} de ${total} ${oQue} achados`}>
-        {emoji} {n}/{total}
-      </span>
+    <div className="sticky top-0 z-20 rounded-b-2xl border-2 border-t-0 border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+      <div className="flex items-center justify-between gap-2 p-3 sm:gap-3">
+        <a className="rounded-xl px-2 text-2xl font-bold text-slate-600 dark:text-slate-300" href="#/" aria-label="Sair do Bug do Dia">
+          ×
+        </a>
+        {comTempo && <Cronometro inicioMs={partida.inicioMs} erros={partida.erros} />}
+        {children}
+        <span className="font-extrabold" aria-label={`${n} de ${total} ${oQue} achados`}>
+          {emoji} {n}/{total}
+        </span>
+      </div>
+      {painel}
     </div>
   );
 }

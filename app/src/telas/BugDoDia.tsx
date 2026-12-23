@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AcheOsBugs } from '../componentes/AcheOsBugs';
 import { CartaoParaPostar } from '../componentes/CartaoParaPostar';
 import { CompartilharTexto } from '../componentes/CompartilharTexto';
+import { ListaDeRegras } from '../componentes/ListaDeRegras';
 import { Confete } from '../componentes/Confete';
 import { EscrevaOTeste } from '../componentes/EscrevaOTeste';
 import { Mascote } from '../componentes/Mascote';
@@ -87,7 +88,11 @@ function Inicio({ dia, numero, desafio, sequencia, temPerfil }: { dia: string; n
   const { formato, tema, emoji } = apresentar(desafio);
   const escreva = desafio.formato === 'escreva-o-teste';
 
-  const comecar = (ranking?: { codigo: string; apelido: string }) => abrir({ dia, formato: desafio.formato, inicioMs: Date.now(), achados: [], respostas: [], erros: 0, ranking });
+  const comecar = (ranking?: { codigo: string; apelido: string }) => {
+    // Esta tela é comprida: sem isto, o jogo abriria já rolado para baixo.
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    abrir({ dia, formato: desafio.formato, inicioMs: Date.now(), achados: [], respostas: [], erros: 0, ranking });
+  };
 
   async function comecarValendo() {
     const r = conferirApelido(apelido);
@@ -112,9 +117,18 @@ function Inicio({ dia, numero, desafio, sequencia, temPerfil }: { dia: string; n
         {emoji} {tema || formato}
       </p>
       {desafio.formato === 'ache-os-bugs' && (
-        <p className="max-w-md">
-          Este sistema tem <strong>{desafio.total} bugs escondidos</strong>. {SISTEMAS[desafio.sistema].resumo} Compare com as regras e aponte o que está errado.
-        </p>
+        <>
+          <p className="max-w-md">
+            Este sistema tem <strong>{desafio.total} bugs escondidos</strong>. {SISTEMAS[desafio.sistema].resumo} Compare com as regras e aponte o que está errado.
+          </p>
+          <section className="w-full max-w-md rounded-2xl border-2 border-uva-300 p-4" aria-labelledby="regras-antes">
+            <h2 id="regras-antes" className="text-lg font-extrabold">
+              📋 Leia as regras primeiro
+            </h2>
+            <p className="ajuda mb-2">Sem pressa: o tempo só começa quando você tocar em jogar. Durante o jogo, elas ficam no botão “Regras”, no topo.</p>
+            <ListaDeRegras regras={SISTEMAS[desafio.sistema].regras} />
+          </section>
+        </>
       )}
       {desafio.formato === 'sete-erros' && (
         <p className="max-w-md">

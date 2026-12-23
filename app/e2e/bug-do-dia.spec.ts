@@ -118,6 +118,34 @@ test('valendo ranking: cronômetro, penalidade, recarga da página, posição e 
   expect(pedidos.at(-1)).toEqual({ acao: 'sair', codigos: ['codigo-de-teste'] });
 });
 
+test('as regras aparecem antes de começar e abrem no topo, em qualquer ponto da tela', async ({ page }) => {
+  const { dia } = diaDoSistema('cinema');
+  await simularRanking(page);
+  await abrirNoDia(page, dia);
+  const { regras } = SISTEMAS.cinema;
+  await expect(page.getByRole('region', { name: 'Leia as regras primeiro' }).getByRole('listitem')).toHaveCount(regras.length);
+  expect(await violacoes(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Jogar sem ranking' }).click();
+  await expect(page.getByRole('heading', { name: SISTEMAS.cinema.titulo })).toBeInViewport();
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const botao = page.getByRole('button', { name: 'Regras', exact: true });
+  await expect(botao).toHaveAttribute('aria-expanded', 'false');
+  await botao.click();
+  const painel = page.getByRole('region', { name: 'Como deveria funcionar' });
+  await expect(painel.getByText(regras[0])).toBeInViewport();
+  expect(await violacoes(page)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  await painel.getByRole('button', { name: 'Fechar regras' }).click();
+  await expect(painel).toHaveCount(0);
+  await expect(botao).toBeFocused();
+
+  // Ao apontar um bug, as regras saem da frente.
+  await botao.click();
+  await page.getByRole('button', { name: 'Achei um bug' }).click();
+  await expect(painel).toHaveCount(0);
+});
+
 test('com o ranking fora do ar, dá para jogar e desistir', async ({ page }) => {
   const { dia, bugs } = diaDoSistema('robo');
   await simularRanking(page, { foraDoAr: true });
