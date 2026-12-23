@@ -14,6 +14,12 @@ export const XP = {
   licaoPerfeita: 20,
   revisaoAcerto: 5,
   bugDoDia: 15,
+  /** Primeira vitória contra o chefão de cada ilha. */
+  chefaoVencido: 50,
+  /** Primeira vitória sem errar nada. */
+  chefaoSemErros: 20,
+  /** Vitórias seguintes contra o mesmo chefão. */
+  chefaoDeNovo: 10,
   /** Cada defeito da Loja Bugada confirmado na caçada. */
   bugAchado: 30,
   avaliacaoBase: 100,

@@ -6,6 +6,7 @@ import { conteudoDaIlha, ilhaAtual, ilhaDesbloqueada, ilhasConcluidas, licoesFei
 import { apresentar, nomeDoDesafio } from '../desafio/apresentacao';
 import { desafioDoDia, diaBrasilia, numeroDoBug } from '../jogo/agenda';
 import { gradeEmojis, sequenciaBugDoDia } from '../jogo/bugDoDia';
+import { CHEFOES } from '../jogo/chefao';
 import { diaLocal } from '../jogo/datas';
 import { diasSemEstudar } from '../jogo/mentor';
 import { nivelPorXP } from '../jogo/niveis';
@@ -55,9 +56,16 @@ export function Mapa() {
               {Object.keys(progresso.licoes).length ? 'Continuar' : 'Começar'}: {proximaLicao.titulo}
             </a>
           ) : (
-            <a className="botao-sucesso" href={caminho({ tela: 'ilha', ilha: atual })}>
-              Ir para a Ilha {atual}
-            </a>
+            <>
+              {conteudoAtual && !progresso.chefoes[atual]?.vencidoEm && (
+                <a className="botao-perigo text-center" href={caminho({ tela: 'chefao', ilha: atual })}>
+                  ⚔️ Enfrentar {CHEFOES[atual].nome}
+                </a>
+              )}
+              <a className="botao-sucesso" href={caminho({ tela: 'ilha', ilha: atual })}>
+                Ir para a Ilha {atual}
+              </a>
+            </>
           )}
           {pend > 0 && (
             <a className="botao-secundario" href="#/revisao">
@@ -130,6 +138,7 @@ export function Mapa() {
                         {conteudo && liberada && (
                           <span className="ajuda block">
                             {licoes}/{conteudo.licoes.length} lições
+                            {progresso.chefoes[ilha.numero]?.vencidoEm ? ' · 👑 chefão derrotado' : licoes === conteudo.licoes.length ? ' · ⚔️ chefão esperando' : ''}
                           </span>
                         )}
                       </span>

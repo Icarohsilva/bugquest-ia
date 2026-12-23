@@ -8,6 +8,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Certificado, ConfirmacaoCacada, Exercicio, Fonte, RelatoCacada, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
 import { CONQUISTAS, novasConquistas, SEGREDOS, temScript, type Conquista, type IdSegredo } from '../jogo/conquistas';
 import { aplicarConfirmacoes, encerrarComHonra, novoRelato, type DefeitoGabarito } from '../jogo/cacada';
+import { xpDoChefao } from '../jogo/chefao';
 import { diaLocal } from '../jogo/datas';
 import { registrarTentativa } from '../jogo/dominio';
 import { XP } from '../jogo/niveis';
@@ -58,6 +59,7 @@ export const progressoInicial = (): Progresso => ({
   reforcos: {},
   fontesAtualizadas: {},
   bugDoDia: {},
+  chefoes: {},
   cacada: { relatos: [], achados: {} },
   segredosAchados: [],
   fontesConcluidas: [],
@@ -94,6 +96,10 @@ interface EstadoJogo {
   concluirRevisao: (minutos: number) => void;
   /** Guarda o Bug do Dia (uma vez por dia) e dá XP; conta para a ofensiva. */
   registrarBugDoDia: (args: { dia: string; minutos: number } & Omit<ResultadoBugDoDia, 'em'>) => void;
+  /** Resposta na batalha do chefão: conta para o domínio do tópico e para a revisão, sem gastar vidas. */
+  responderChefao: (args: { ilha: number; licao: string; exercicio: Exercicio; acertou: boolean }) => void;
+  /** Fim da batalha, com vitória ou derrota. Devolve o XP ganho. */
+  terminarChefao: (args: { ilha: number; venceu: boolean; erros: number; minutos: number }) => number;
   /** Começa a partida de hoje (ou descarta a que estava aberta, com null). */
   abrirPartidaDoDia: (p: PartidaDoDia | null) => void;
   atualizarPartidaDoDia: (mudanca: Partial<Pick<PartidaDoDia, 'achados' | 'respostas' | 'erros' | 'testes'>>) => void;
@@ -260,6 +266,41 @@ export const useJogo = create<EstadoJogo>()(
             const { progresso, novas } = comConquistas(base);
             return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
           });
+        },
+
+        responderChefao: ({ ilha, licao, exercicio, acertou }) => {
+          const hoje = diaLocal();
+          set(({ progresso: p }) => ({
+            progresso: {
+              ...p,
+              topicos: registrarTentativa(p.topicos, exercicio.topico, acertou),
+              revisao: acertou ? p.revisao : agendarErro(p.revisao, { ilha, licao, exercicio: exercicio.id }, hoje),
+            },
+          }));
+        },
+
+        terminarChefao: ({ ilha, venceu, erros, minutos }) => {
+          const hoje = diaLocal();
+          const anterior = get().progresso.chefoes[ilha];
+          const semErros = venceu && erros === 0;
+          const xp = venceu ? xpDoChefao(anterior, semErros) : 0;
+          set((s) => {
+            const p = s.progresso;
+            const base: Progresso = {
+              ...p,
+              chefoes: {
+                ...p.chefoes,
+                [ilha]: { tentativas: (anterior?.tentativas ?? 0) + 1, vencidoEm: anterior?.vencidoEm ?? (venceu ? hoje : undefined), semErros: semErros || anterior?.semErros },
+              },
+              xp: xp ? [...p.xp, { data: hoje, xp, motivo: `chefao:${ilha}` }] : p.xp,
+              ofensiva: registrarEstudo(p.ofensiva, hoje),
+              minutosPorDia: { ...p.minutosPorDia, [hoje]: (p.minutosPorDia[hoje] ?? 0) + Math.min(30, Math.max(1, Math.round(minutos))) },
+            };
+            const { progresso, novas } = comConquistas(base);
+            return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
+          });
+          espelhar();
+          return xp;
         },
 
         abrirPartidaDoDia: (partida) =>

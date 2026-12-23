@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { AtualizarFontes } from '../componentes/AtualizarFontes';
+import { ChefaoArte } from '../componentes/ChefaoArte';
 import { GerarReforco } from '../componentes/GerarReforco';
 import { Giscus } from '../componentes/Giscus';
 import { Mascote } from '../componentes/Mascote';
 import { grade, pesquisasComunidade } from '../conteudo/repositorio';
 import { useJogo } from '../estado/loja';
 import { conteudoDaIlha, ilhaDesbloqueada, ilhasConcluidas, licoesFeitas, melhorAvaliacao, reforcoDaIlha, resultadoAtual, useConteudoLocal } from '../estado/seletores';
+import { CHEFOES } from '../jogo/chefao';
 import { formatarData } from '../jogo/datas';
 import { formatarBRL } from '../ia/custo';
 import { caminho } from '../rotas';
@@ -28,6 +30,9 @@ export function TelaIlha({ ilha }: { ilha: number }) {
   const feitas = licoesFeitas(progresso, conteudo);
   const concluida = ilhasConcluidas(progresso).includes(ilha);
   const melhor = melhorAvaliacao(progresso, ilha);
+  const chefao = CHEFOES[ilha];
+  const batalha = progresso.chefoes[ilha];
+  const licoesProntas = !!conteudo && feitas === conteudo.licoes.length;
   const gastoIlha = progresso.gastosCursos.filter((g) => g.ilha === ilha).reduce((s, g) => s + g.valorBRL, 0);
   const dicas = pesquisasComunidade.filter((p) => p.ilha === ilha);
   const fontesComunidade = dicas.flatMap((d) => d.fontes).filter((f) => (f.utilidade ?? 0) >= 4);
@@ -93,7 +98,7 @@ export function TelaIlha({ ilha }: { ilha: number }) {
                 const anteriorFeita = i === 0 || progresso.licoes[`${ilha}:${conteudo.licoes[i - 1].id}`];
                 const deslocamento = [0, 2.5, 3.5, 2.5, 0, -2.5, -3.5, -2.5][i % 8];
                 return (
-                  <li key={l.id} className="flex justify-center" style={{ transform: `translateX(${deslocamento}rem)` }}>
+                  <li key={l.id} className="flex justify-center sm:translate-x-(--zigue)" style={{ '--zigue': `${deslocamento}rem` } as CSSProperties}>
                     <a
                       href={anteriorFeita ? caminho({ tela: 'licao', ilha, licao: l.id }) : undefined}
                       aria-disabled={!anteriorFeita}
@@ -116,6 +121,29 @@ export function TelaIlha({ ilha }: { ilha: number }) {
                 );
               })}
             </ol>
+          </section>
+
+          <section className={`cartao flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left ${batalha?.vencidoEm ? 'border-limao-500' : licoesProntas ? 'border-rose-400' : ''}`} aria-labelledby="chefao">
+            <ChefaoArte chefao={chefao} humor={batalha?.vencidoEm ? 'derrotado' : 'bravo'} tamanho={112} className={`shrink-0 ${licoesProntas ? '' : 'opacity-60 grayscale'}`} />
+            <div className="grid min-w-0 flex-1 justify-items-center gap-2 sm:justify-items-start">
+              <h2 id="chefao" className="text-xl font-extrabold">
+                ⚔️ Chefão da ilha: {chefao.nome}
+              </h2>
+              <p>
+                {batalha?.vencidoEm
+                  ? `Você venceu em ${formatarData(batalha.vencidoEm)}. ${batalha.semErros ? 'Já teve vitória sem nenhum erro! ' : ''}A revanche traz outras perguntas.`
+                  : 'Cada acerto tira vida do chefão. É opcional e não gasta suas vidas.'}
+              </p>
+              {licoesProntas ? (
+                <a href={caminho({ tela: 'chefao', ilha })} className={batalha?.vencidoEm ? 'botao-secundario' : 'botao-perigo'}>
+                  {batalha?.vencidoEm ? 'Lutar de novo' : 'Enfrentar o chefão'}
+                </a>
+              ) : (
+                <p className="ajuda font-bold">
+                  🔒 Conclua as lições para enfrentar ({feitas}/{conteudo.licoes.length})
+                </p>
+              )}
+            </div>
           </section>
 
           <section className="grid gap-3" aria-labelledby="reforco">
@@ -166,7 +194,7 @@ export function TelaIlha({ ilha }: { ilha: number }) {
             ) : (
               <p>Um estudo de caso sobre a Loja Bugada, corrigido pela IA com a rubrica pública. Nota mínima: 6,0.</p>
             )}
-            {feitas === conteudo.licoes.length ? (
+            {licoesProntas ? (
               <a href={caminho({ tela: 'avaliacao', ilha })} className="botao-primario justify-self-start">
                 {concluida ? 'Ver avaliação' : 'Fazer avaliação'}
               </a>

@@ -1,5 +1,6 @@
 import type { Certificado, ConteudoIlha, Fonte, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
 import type { PartidaDoDia, ResultadoBugDoDia } from '../jogo/bugDoDia';
+import type { ResultadoChefao } from '../jogo/chefao';
 import type { RelatoCacada } from '../schemas';
 
 export type NivelDeclarado = 'iniciante' | 'intermediario' | 'avancado';
@@ -130,6 +131,8 @@ export interface Progresso {
   partidaDoDia?: PartidaDoDia;
   /** Último apelido usado no ranking do Bug do Dia. */
   apelidoRanking?: string;
+  /** Chefões enfrentados (chave: número da ilha). Fica fora de lições feitas, desbloqueio e certificado. */
+  chefoes: Record<number, ResultadoChefao>;
   /** Caçada na Loja Bugada: relatos do aluno e defeitos já confirmados (sem nada do gabarito além do id). */
   cacada: EstadoCacada;
   /** Bugs escondidos no próprio jogo que o aluno já achou (ids de SEGREDOS). */

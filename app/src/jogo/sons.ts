@@ -24,4 +24,5 @@ function tocar(notas: [number, number][], tipo: OscillatorType = 'sine') {
 
 export const somAcerto = () => tocar([[660, 0.12], [990, 0.2]]);
 export const somErro = () => tocar([[220, 0.18], [180, 0.25]], 'triangle');
+export const somGolpe = () => tocar([[160, 0.07], [660, 0.1], [990, 0.18]], 'square');
 export const somVitoria = () => tocar([[523, 0.14], [659, 0.14], [784, 0.14], [1047, 0.35]]);

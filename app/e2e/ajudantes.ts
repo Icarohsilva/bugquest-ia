@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import type { Progresso } from '../src/estado/tipos';
 
 /** Faz o onboarding completo com as opções padrão e cai na primeira lição. */
 export async function fazerOnboarding(page: Page, nome = 'Ana Testadora') {
@@ -22,3 +23,56 @@ export async function ordenar(page: Page, ordem: string[]) {
     }
   }
 }
+
+/** Muda o progresso salvo no navegador (IndexedDB) e recarrega a página. A função recebe o estado salvo e o argumento. */
+export async function mudarProgresso<T>(page: Page, mudanca: Record<string, T>) {
+  // O jogo grava em segundo plano: espera o perfil aparecer no banco antes de mexer.
+  await page.waitForFunction(
+    () =>
+      new Promise<boolean>((resolver) => {
+        const abrir = indexedDB.open('keyval-store');
+        abrir.onerror = () => resolver(false);
+        abrir.onsuccess = () => {
+          const db = abrir.result;
+          if (!db.objectStoreNames.contains('keyval')) return resolver(false);
+          const ler = db.transaction('keyval').objectStore('keyval').get('bugquest-ia');
+          ler.onsuccess = () => {
+            db.close();
+            resolver(!!ler.result && !!JSON.parse(ler.result).state.perfil);
+          };
+        };
+      }),
+  );
+  await page.evaluate(
+    (novo) =>
+      new Promise<void>((resolver, rejeitar) => {
+        const abrir = indexedDB.open('keyval-store');
+        abrir.onsuccess = () => {
+          const loja = abrir.result.transaction('keyval', 'readwrite').objectStore('keyval');
+          const ler = loja.get('bugquest-ia');
+          ler.onsuccess = () => {
+            const bruto = JSON.parse(ler.result);
+            Object.assign(bruto.state.progresso, novo);
+            const gravar = loja.put(JSON.stringify(bruto), 'bugquest-ia');
+            gravar.onsuccess = () => resolver();
+            gravar.onerror = () => rejeitar(gravar.error);
+          };
+        };
+      }),
+    mudanca,
+  );
+  await page.reload();
+}
+
+/** Lê o que o jogo salvou no navegador. */
+export const lerSalvo = (page: Page): Promise<{ perfil: { id: string }; progresso: Progresso }> =>
+  page.evaluate(
+    () =>
+      new Promise((resolver) => {
+        const abrir = indexedDB.open('keyval-store');
+        abrir.onsuccess = () => {
+          const ler = abrir.result.transaction('keyval').objectStore('keyval').get('bugquest-ia');
+          ler.onsuccess = () => resolver(JSON.parse(ler.result).state);
+        };
+      }),
+  );

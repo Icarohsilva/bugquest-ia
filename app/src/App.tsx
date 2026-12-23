@@ -9,6 +9,7 @@ import { useRota, type Rota } from './rotas';
 import { TelaAvaliacao } from './telas/Avaliacao';
 import { TelaBugDoDia } from './telas/BugDoDia';
 import { TelaCacada } from './telas/Cacada';
+import { TelaChefao } from './telas/Chefao';
 import { TelaCertificados } from './telas/Certificados';
 import { TelaConfiguracoes } from './telas/Configuracoes';
 import { TelaIlha } from './telas/Ilha';
@@ -32,6 +33,8 @@ function Tela({ rota }: { rota: Rota }) {
       return <TelaLicao key="reaquecimento" modo={{ tipo: 'reaquecimento' }} />;
     case 'avaliacao':
       return <TelaAvaliacao key={rota.ilha} ilha={rota.ilha} />;
+    case 'chefao':
+      return <TelaChefao key={rota.ilha} ilha={rota.ilha} />;
     case 'certificados':
       return <TelaCertificados />;
     case 'mentor':
@@ -111,7 +114,7 @@ export function App() {
     );
   }
 
-  const imersiva = rota.tela === 'licao' || rota.tela === 'revisao' || rota.tela === 'reaquecimento' || rota.tela === 'bug-do-dia';
+  const imersiva = rota.tela === 'licao' || rota.tela === 'revisao' || rota.tela === 'reaquecimento' || rota.tela === 'bug-do-dia' || rota.tela === 'chefao';
   return (
     <>
       {!imersiva && <Topo rota={rota} />}

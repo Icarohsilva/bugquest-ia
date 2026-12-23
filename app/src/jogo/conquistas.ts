@@ -32,6 +32,7 @@ export function temScript(texto: string): boolean {
 
 const xpTotal = (p: Progresso) => p.xp.reduce((s, e) => s + e.xp, 0);
 const achadosCacada = (p: Progresso) => Object.keys(p.cacada?.achados ?? {}).length;
+const chefoesVencidos = (p: Progresso) => Object.values(p.chefoes ?? {}).filter((c) => c.vencidoEm).length;
 const contarMotivo = (p: Progresso, prefixo: string) => p.xp.filter((e) => e.motivo.startsWith(prefixo)).length;
 
 export const CONQUISTAS: Conquista[] = [
@@ -48,6 +49,10 @@ export const CONQUISTAS: Conquista[] = [
   { id: 'primeiro-certificado', titulo: 'Para o LinkedIn', descricao: 'Recebeu o primeiro certificado.', emoji: '📜', checar: (p) => p.certificados.length >= 1 },
   { id: 'bug-do-dia', titulo: 'Caçador(a) do dia', descricao: 'Jogou o primeiro Bug do Dia.', emoji: '🗓️', checar: (p) => Object.keys(p.bugDoDia ?? {}).length >= 1 },
   { id: 'bug-do-dia-7', titulo: 'Faro de bug', descricao: 'Achou o bug em 7 Bugs do Dia.', emoji: '🔎', daCongelamento: true, checar: (p) => Object.values(p.bugDoDia ?? {}).filter(achouOBug).length >= 7 },
+  { id: 'chefao-1', titulo: 'Derruba-chefão', descricao: 'Venceu o primeiro chefão de ilha.', emoji: '⚔️', checar: (p) => chefoesVencidos(p) >= 1 },
+  { id: 'chefao-sem-erros', titulo: 'Sem um arranhão', descricao: 'Venceu um chefão sem errar nenhuma pergunta.', emoji: '🥷', daCongelamento: true, checar: (p) => Object.values(p.chefoes ?? {}).some((c) => c.semErros) },
+  { id: 'chefao-9', titulo: 'Terror dos chefões', descricao: 'Venceu 9 chefões de ilha.', emoji: '👑', daCongelamento: true, checar: (p) => chefoesVencidos(p) >= 9 },
+  { id: 'chefao-18', titulo: 'Fim de jogo', descricao: 'Venceu os 18 chefões da trilha.', emoji: '🐉', checar: (p) => chefoesVencidos(p) >= 18 },
   { id: 'cacada-1', titulo: 'Primeira presa', descricao: 'Achou o primeiro defeito escondido na Loja Bugada.', emoji: '🪲', checar: (p) => achadosCacada(p) >= 1 },
   { id: 'cacada-5', titulo: 'Caçador(a) de bugs', descricao: 'Achou 5 defeitos escondidos na Loja Bugada.', emoji: '🏹', daCongelamento: true, checar: (p) => achadosCacada(p) >= 5 },
   { id: 'cacada-10', titulo: 'Lupa de ouro', descricao: 'Achou 10 defeitos escondidos na Loja Bugada.', emoji: '🥇', checar: (p) => achadosCacada(p) >= 10 },
