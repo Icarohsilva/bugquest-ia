@@ -14,6 +14,11 @@
       .aviso { background: #fef3c7; padding: 0.75rem; border-radius: 12px; }
       .jogar { display: flex; flex-wrap: wrap; gap: 12px; }
       .jogar a { display: inline-block; padding: 10px 18px; border-radius: 999px; background: #65a30d; color: #fff; font-weight: 800; text-decoration: none; }
+      .ligas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+      .ligas section { background: #fff; border-radius: 12px; padding: 0.75rem 1rem; }
+      .ligas h3 { margin: 0 0 0.5rem; }
+      .ligas ol { list-style: none; margin: 0; padding: 0; }
+      .ligas li { padding: 0.25rem 0; overflow-wrap: anywhere; }
       .jogar a + a { background: #be123c; }
     </style>
   </head>
@@ -25,7 +30,10 @@
     </header>
     <main>
       <p class="aviso">Só aparece aqui quem escolheu participar do ranking no jogo. ⚠️ marca dados que o robô antifraude pediu para conferir.</p>
-      <h2 id="titulo">Ranking da semana</h2>
+      <h2>🏆 Ligas da semana</h2>
+      <p>Cada pessoa disputa com quem está na mesma temporada da trilha. Toda segunda começa do zero.</p>
+      <div id="ligas" class="ligas"></div>
+      <h2 id="titulo">Ranking geral da semana</h2>
       <table aria-labelledby="titulo">
         <thead><tr><th scope="col">#</th><th scope="col">Pessoa</th><th scope="col">Nível</th><th scope="col">XP na semana</th><th scope="col">Ofensiva</th><th scope="col">Ilhas</th></tr></thead>
         <tbody id="linhas"><tr><td colspan="6">Carregando…</td></tr></tbody>
@@ -35,7 +43,12 @@
     <script>
       const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
       fetch('placar.json').then((r) => r.json()).then((p) => {
-        document.getElementById('titulo').textContent = `Ranking da semana ${p.semana}`;
+        document.getElementById('titulo').textContent = `Ranking geral da semana ${p.semana}`;
+        const linha = (x) => `<li>${['🥇', '🥈', '🥉'][x.posicao - 1] ?? ''} ${x.posicao}º ${esc(x.apelido)} (@${esc(x.usuario)})${x.alertas.length ? ` <span title="${esc(x.alertas.join('; '))}">⚠️</span>` : ''}: <strong>${x.xp} XP</strong></li>`;
+        document.getElementById('ligas').innerHTML = p.ligas.map((l) => {
+          const podio = p.semanaPassada.ligas.find((x) => x.temporada === l.temporada)?.pessoas ?? [];
+          return `<section><h3>Temporada ${l.temporada}: ${esc(l.titulo)}</h3>${l.pessoas.length ? `<ol>${l.pessoas.slice(0, 10).map(linha).join('')}</ol>` : '<p>🥇 O primeiro lugar está vago.</p>'}${podio.length ? `<details><summary>Pódio da semana passada</summary><ol>${podio.map(linha).join('')}</ol></details>` : ''}</section>`;
+        }).join('');
         document.getElementById('linhas').innerHTML = p.ranking.length
           ? p.ranking.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.apelido)} (@${esc(l.usuario)})${l.alertas.length ? ` <span title="${esc(l.alertas.join('; '))}">⚠️</span>` : ''}</td><td>${esc(l.nivel)}</td><td>${l.xpSemana}</td><td>🔥 ${l.ofensiva}</td><td>${l.ilhas}</td></tr>`).join('')
           : '<tr><td colspan="6">Ninguém no ranking ainda.</td></tr>';

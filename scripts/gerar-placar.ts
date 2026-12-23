@@ -1,7 +1,7 @@
 /**
  * npm run placar
  * Gera o site estático do GitHub Pages em placar/dist:
- *  - placar.json      ranking semanal (só quem ativou "participaRanking")
+ *  - placar.json      ligas da semana, pódio da semana passada e ranking geral (só quem ativou "participaRanking")
  *  - certificados.json  IDs de certificados para a página de verificação
  *  - praca.json       discussões recentes (com GITHUB_TOKEN) e feed de conquistas
  *  - index.html e verificar.html (copiados de placar/)
@@ -10,7 +10,10 @@
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PerfilPublicoSchema, ProgressoPublicoSchema, type PerfilPublico, type ProgressoPublico } from '../app/src/schemas';
-import { semanaISO } from '../app/src/jogo/datas';
+import { parseGrade } from '../app/src/conteudo/parse';
+import { deDia, semanaISO } from '../app/src/jogo/datas';
+import { montarLigas, semanaAnterior } from '../app/src/jogo/ligas';
+import { diaBrasilia } from '../app/src/jogo/agenda';
 import { RAIZ, existe, ler, listar } from './repo';
 
 export const XP_MAX_SEMANA_PLAUSIVEL = 6000;
@@ -50,9 +53,14 @@ export function alertasAntifraude(a: Aluno, todos: Aluno[]): string[] {
 }
 
 export function montarPlacar(alunos: Aluno[], agora = new Date()) {
-  const semana = semanaISO(agora);
-  const ranking = alunos
-    .filter((a) => a.perfil.participaRanking)
+  // O robô roda em UTC, mas a semana vira à meia-noite de Brasília.
+  const semana = semanaISO(deDia(diaBrasilia(agora.getTime())));
+  const grade = parseGrade(ler('conteudo/grade.yaml'));
+  const participantes = alunos.filter((a) => a.perfil.participaRanking);
+  const candidatos = participantes.map((a) => ({ usuario: a.perfil.usuario, apelido: a.perfil.apelido, xpPorSemana: a.progresso.xpPorSemana, ilhasConcluidas: a.progresso.ilhasConcluidas, alertas: alertasAntifraude(a, alunos) }));
+  const passada = semanaAnterior(semana);
+  const semanaPassada = { semana: passada, ligas: montarLigas(candidatos, passada, grade).map((l) => ({ ...l, pessoas: l.pessoas.filter((p) => p.posicao <= 3) })) };
+  const ranking = participantes
     .map((a) => ({
       usuario: a.perfil.usuario,
       apelido: a.perfil.apelido,
@@ -64,7 +72,7 @@ export function montarPlacar(alunos: Aluno[], agora = new Date()) {
       alertas: alertasAntifraude(a, alunos),
     }))
     .sort((x, y) => y.xpSemana - x.xpSemana || y.xpTotal - x.xpTotal || x.usuario.localeCompare(y.usuario));
-  return { geradoEm: agora.toISOString(), semana, ranking };
+  return { geradoEm: agora.toISOString(), semana, ligas: montarLigas(candidatos, semana, grade), semanaPassada, ranking };
 }
 
 export function montarCertificados(alunos: Aluno[]) {

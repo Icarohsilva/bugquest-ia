@@ -85,6 +85,18 @@ describe('gerar-placar', () => {
     const p = montarPlacar([aluno('ana'), aluno('bia', {}, { xpTotal: 500, xpPorSemana: { '2026-W51': 500 } }), aluno('caio', { participaRanking: false })], agora);
     expect(p.ranking.map((l) => l.usuario)).toEqual(['bia', 'ana']);
   });
+  it('monta as ligas da semana, o pódio da anterior e vira a semana na meia-noite de Brasília', () => {
+    const xpPorSemana = { '2026-W51': 300, '2026-W52': 40 };
+    const lista = [aluno('ana', {}, { xpPorSemana }), aluno('bia', {}, { xpPorSemana: { '2026-W51': 500 } }), aluno('caio', { participaRanking: false }, { xpPorSemana })];
+    // 23h de domingo em Brasília já é segunda em UTC.
+    expect(montarPlacar(lista, new Date('2026-12-21T02:00:00Z')).semana).toBe('2026-W51');
+    const p = montarPlacar(lista, new Date('2026-12-21T03:00:00Z'));
+    expect(p.semana).toBe('2026-W52');
+    expect(p.ligas[0]).toMatchObject({ temporada: 1, inscritos: 2, pessoas: [{ usuario: 'ana', posicao: 1, xp: 40 }] });
+    expect(p.semanaPassada.semana).toBe('2026-W51');
+    expect(p.semanaPassada.ligas[0].pessoas.map((x) => x.usuario)).toEqual(['bia', 'ana']);
+    expect(JSON.stringify(p)).not.toContain('caio');
+  });
   it('marca sinais antifraude', () => {
     const hash = 'a'.repeat(64);
     const a = aluno('ana', {}, { xpTotal: 9000, xpPorSemana: { '2026-W51': 9000 }, ilhasConcluidas: [{ ilha: 2, data: '2026-12-20', hashEntrega: hash }] });

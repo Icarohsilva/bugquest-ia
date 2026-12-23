@@ -1,7 +1,8 @@
 /**
  * Monta os dados PÚBLICOS do aluno para o Modo comunidade.
  * Só entra o que o aluno escolheu publicar. Nunca entram chaves, tokens,
- * textos de entrega, diário ou gastos.
+ * textos de entrega, diário, objetivo ou gastos.
+ * Mudou algo aqui? Atualize a lista do Modo comunidade em telas/Configuracoes.tsx.
  */
 import type { Configuracoes, Perfil, Progresso } from '../estado/tipos';
 import { semanaISO, deDia } from '../jogo/datas';
@@ -15,7 +16,6 @@ export function perfilPublico(perfil: Perfil, config: Configuracoes, xp: number)
     nivel: nivelPorXP(xp).titulo,
     participaRanking: config.comunidade.participaRanking,
     mostrarNotas: config.comunidade.mostrarNotas,
-    objetivo: perfil.objetivo ? perfil.objetivo.slice(0, 140) : undefined,
     criadoEm: perfil.criadoEm.slice(0, 10),
   });
 }

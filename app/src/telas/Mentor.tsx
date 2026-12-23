@@ -179,12 +179,12 @@ export function TelaMentor() {
 
       <section className="cartao grid gap-2" aria-labelledby="liga">
         <h2 id="liga" className="text-xl font-extrabold">
-          🏆 Liga semanal: {liga.liga}
+          🏅 Você contra você: nível {liga.liga}
         </h2>
         <p>
           Você nesta semana: <strong>{liga.atual} XP</strong> · você na semana passada: <strong>{liga.anterior} XP</strong>. {liga.venceu ? 'Você está vencendo você mesmo(a)! 💪' : 'Ainda dá tempo de virar o jogo!'}
         </p>
-        <p className="ajuda">Quer competir com amigos? Exporte seu progresso em Configurações e troquem os arquivos, ou participe do ranking na Praça.</p>
+        <p className="ajuda">Quer disputar com outras pessoas? Veja as <a className="link" href="#/praca">ligas da semana na Praça</a>.</p>
       </section>
 
       <section className="cartao grid gap-3" aria-labelledby="diario">
