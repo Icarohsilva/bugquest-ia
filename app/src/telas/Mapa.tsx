@@ -1,15 +1,17 @@
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { BugoClicavel } from '../componentes/BugoClicavel';
+import { EvolucaoBugo } from '../componentes/EvolucaoBugo';
+import { irAteAIlha, TrilhaNoMar } from '../componentes/TrilhaNoMar';
 import { grade } from '../conteudo/repositorio';
 import { useJogo, xpTotal } from '../estado/loja';
-import { conteudoDaIlha, ilhaAtual, ilhaDesbloqueada, ilhasConcluidas, licoesFeitas, revisoesPendentes, useConteudoLocal } from '../estado/seletores';
+import { conteudoDaIlha, ilhaAtual, ilhasConcluidas, revisoesPendentes, useConteudoLocal } from '../estado/seletores';
 import { apresentar, nomeDoDesafio } from '../desafio/apresentacao';
 import { desafioDoDia, diaBrasilia, numeroDoBug } from '../jogo/agenda';
 import { gradeEmojis, sequenciaBugDoDia } from '../jogo/bugDoDia';
 import { CHEFOES } from '../jogo/chefao';
 import { diaLocal } from '../jogo/datas';
 import { diasSemEstudar } from '../jogo/mentor';
-import { nivelPorXP } from '../jogo/niveis';
+import { EVOLUCOES, nivelPorXP } from '../jogo/niveis';
 import { caminho } from '../rotas';
 
 export function Mapa() {
@@ -22,6 +24,13 @@ export function Mapa() {
   const conteudoAtual = conteudoDaIlha(atual, progresso, locais);
   const proximaLicao = conteudoAtual?.licoes.find((l) => !progresso.licoes[`${atual}:${l.id}`]);
   const nivel = nivelPorXP(xpTotal(progresso));
+  const parar = useJogo((s) => !!s.config.mapaParado);
+  const mudarConfig = useJogo((s) => s.atualizarConfig);
+  const marcarMapaVisto = useJogo((s) => s.marcarMapaVisto);
+  const [evoluiu] = useState(() => nivel.indice > (progresso.mapaVisto?.nivel ?? 0));
+  useEffect(() => {
+    marcarMapaVisto({ nivel: nivel.indice });
+  }, [marcarMapaVisto, nivel.indice]);
   const parado = diasSemEstudar(progresso, diaLocal());
   const pend = revisoesPendentes(progresso, locais, locaisReforco);
   const hoje = diaBrasilia();
@@ -32,8 +41,8 @@ export function Mapa() {
   const achadosCacada = Object.keys(progresso.cacada?.achados ?? {}).length;
 
   return (
-    <div className="grid gap-8">
-      <section className="cartao flex flex-col items-center gap-4 sm:flex-row" aria-labelledby="ola">
+    <div className={`grid grid-cols-1 gap-8 ${parar ? 'mapa-parado' : ''}`}>
+      <section className="cartao flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap" aria-labelledby="ola">
         <BugoClicavel />
         <div className="flex-1 text-center sm:text-left">
           <h1 id="ola" className="titulo-tela">
@@ -74,6 +83,12 @@ export function Mapa() {
             </a>
           )}
         </div>
+        {evoluiu && (
+          <p className="w-full rounded-2xl bg-limao-300/40 p-3 text-center font-extrabold">
+            🎉 O Bugo evoluiu! Agora ele tem {EVOLUCOES[nivel.indice]}.
+          </p>
+        )}
+        <EvolucaoBugo nivel={nivel.indice} />
       </section>
 
       <a
@@ -112,55 +127,16 @@ export function Mapa() {
         </span>
       </a>
 
-      {grade.temporadas.map((t) => (
-        <section key={t.numero} aria-labelledby={`temp-${t.numero}`}>
-          <h2 id={`temp-${t.numero}`} className="mb-4 rounded-2xl px-4 py-3 text-lg font-extrabold text-white" style={{ backgroundColor: t.cor }}>
-            Temporada {t.numero}: {t.titulo} <span className="font-semibold">· meses {t.meses}</span>
-          </h2>
-          <ol className="relative grid gap-6">
-            {grade.ilhas
-              .filter((i) => i.temporada === t.numero)
-              .map((ilha, idx) => {
-                const concluida = feitas.includes(ilha.numero);
-                const liberada = ilhaDesbloqueada(ilha.numero, progresso);
-                const conteudo = conteudoDaIlha(ilha.numero, progresso, locais);
-                const licoes = licoesFeitas(progresso, conteudo);
-                const deslocamento = [0, 3.5, 5, 3.5, 0, -3.5, -5, -3.5][(ilha.numero - 1) % 8];
-                const estado = concluida ? 'Concluída' : !liberada ? 'Bloqueada' : !conteudo ? 'Pronta para gerar' : ilha.numero === atual ? 'Em andamento' : 'Liberada';
-                return (
-                  <motion.li key={ilha.numero} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.04 }} style={{ transform: `translateX(${deslocamento}rem)` }} className="flex justify-center">
-                    <a
-                      href={caminho({ tela: 'ilha', ilha: ilha.numero })}
-                      className={`group flex w-full max-w-md items-center gap-4 rounded-3xl border-2 border-b-8 p-4 transition hover:-translate-y-0.5 ${
-                        concluida
-                          ? 'border-limao-500 bg-limao-300/30'
-                          : liberada
-                            ? 'border-uva-400 bg-white dark:bg-slate-900'
-                            : 'border-slate-300 bg-slate-100 dark:border-slate-700 dark:bg-slate-900/50'
-                      }`}
-                    >
-                      <span className={`flex size-16 shrink-0 items-center justify-center rounded-full text-3xl ${ilha.numero === atual && !concluida ? 'animate-pulse ring-4 ring-limao-400' : ''}`} style={{ backgroundColor: liberada ? t.cor : '#94a3b8' }} aria-hidden="true">
-                        {concluida ? '✅' : liberada ? ilha.emoji : '🔒'}
-                      </span>
-                      <span className="flex-1">
-                        <span className="block text-xs font-extrabold tracking-wide text-slate-600 uppercase dark:text-slate-300">
-                          Ilha {ilha.numero} · mês {ilha.mesSugerido} · {estado}
-                        </span>
-                        <span className="block font-extrabold">{ilha.titulo}</span>
-                        {conteudo && liberada && (
-                          <span className="ajuda block">
-                            {licoes}/{conteudo.licoes.length} lições
-                            {progresso.chefoes[ilha.numero]?.vencidoEm ? ' · 👑 chefão derrotado' : licoes === conteudo.licoes.length ? ' · ⚔️ chefão esperando' : ''}
-                          </span>
-                        )}
-                      </span>
-                    </a>
-                  </motion.li>
-                );
-              })}
-          </ol>
-        </section>
-      ))}
+      <div className="flex flex-wrap justify-between gap-x-6 gap-y-2">
+        <button type="button" className="link min-h-10" onClick={() => irAteAIlha(atual)}>
+          📍 Ver onde estou no mapa
+        </button>
+        <button type="button" className="link min-h-10" onClick={() => mudarConfig({ mapaParado: !parar })}>
+          {parar ? '▶️ Ligar as animações' : '⏸️ Pausar as animações'}
+        </button>
+      </div>
+
+      <TrilhaNoMar grade={grade} />
 
       <section className="cartao text-center" aria-labelledby="final">
         <h2 id="final" className="text-lg font-extrabold">

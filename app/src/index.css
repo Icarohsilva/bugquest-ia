@@ -33,6 +33,7 @@ html {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -94,4 +95,115 @@ body {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+}
+
+/* Mapa vivo: tudo decorativo. Quem prefere menos movimento, ou pausa no botão do mapa, vê a cena parada. */
+.mapa-parado,
+.mapa-parado * {
+  animation: none !important;
+}
+.ondas {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='88' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 22q8-8 16 0t16 0M74 62q8-8 16 0t16 0'/%3E%3C/svg%3E");
+}
+[class*='anima-'] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.anima-ondas {
+  animation: ondas 14s linear infinite;
+}
+.anima-espuma {
+  animation: espuma 4s ease-in-out infinite;
+}
+.anima-boia {
+  animation: boia 3s ease-in-out infinite;
+}
+.anima-balanco {
+  transform-origin: bottom center;
+  animation: balanco 3.5s ease-in-out infinite;
+}
+.anima-pisca {
+  animation: pisca 2.4s ease-in-out infinite;
+}
+.anima-gira {
+  animation: gira 9s linear infinite;
+}
+.anima-fumaca {
+  animation: fumaca 3.2s ease-out infinite;
+}
+.anima-passeio {
+  animation: passeio 7s ease-in-out infinite;
+}
+.anima-nevoa {
+  animation: nevoa 7s ease-in-out infinite alternate;
+}
+.anima-tracejo {
+  animation: tracejo 1.2s linear infinite;
+}
+.anima-tracejo-longo {
+  animation: tracejo-longo 1.6s linear infinite;
+}
+@keyframes ondas {
+  to {
+    transform: translateX(-128px);
+  }
+}
+@keyframes espuma {
+  50% {
+    transform: scale(1.05);
+  }
+}
+@keyframes boia {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes balanco {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes pisca {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes gira {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes fumaca {
+  to {
+    transform: translate(6px, -24px) scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes passeio {
+  0%,
+  100% {
+    transform: translateX(-9px);
+  }
+  50% {
+    transform: translateX(9px);
+  }
+}
+@keyframes nevoa {
+  to {
+    transform: translateX(14px);
+  }
+}
+@keyframes tracejo {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+@keyframes tracejo-longo {
+  to {
+    stroke-dashoffset: -26;
+  }
 }

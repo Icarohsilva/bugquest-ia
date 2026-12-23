@@ -7,6 +7,9 @@ export const NIVEIS = [
   { titulo: 'Arquiteto(a) de Qualidade com IA', xp: 18000 },
 ] as const;
 
+/** O que o Bugo tem em cada nível, na ordem de NIVEIS. Cada fase soma às anteriores (desenho em Mascote.tsx). */
+export const EVOLUCOES = ['chapéu e lupa', 'um crachá de QA', 'asas', 'uma capa', 'uma medalha', 'coroa e lupa de ouro'] as const;
+
 export const XP = {
   acerto: 10,
   acertoNaSegunda: 5,

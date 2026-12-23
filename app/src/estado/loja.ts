@@ -114,6 +114,8 @@ interface EstadoJogo {
   esquecerRanking: () => void;
   /** Bug escondido achado: desbloqueia a conquista secreta (uma vez). */
   acharSegredo: (id: IdSegredo) => void;
+  /** Lembra a ilha e o nível que o mapa já mostrou. */
+  marcarMapaVisto: (visto: Partial<NonNullable<Progresso['mapaVisto']>>) => void;
   /** Caçada na Loja Bugada: guarda um relato novo e devolve o id. */
   registrarRelato: (campos: Omit<RelatoCacada, 'id' | 'criadoEm'>) => string;
   /** Apaga um relato que ainda não foi conferido. */
@@ -370,6 +372,8 @@ export const useJogo = create<EstadoJogo>()(
             return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
           });
         },
+
+        marcarMapaVisto: (visto) => set((s) => ({ progresso: { ...s.progresso, mapaVisto: { ...s.progresso.mapaVisto, ...visto } } })),
 
         registrarRelato: (campos) => {
           if (temScript(Object.values(campos).join(' '))) get().acharSegredo('segredo-xss');

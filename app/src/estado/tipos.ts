@@ -22,6 +22,8 @@ export interface Perfil {
 }
 
 export interface Configuracoes {
+  /** O aluno pausou as animações do mapa. */
+  mapaParado?: boolean;
   orcamentoPorIlha: number;
   idiomaFontes: 'pt-BR' | 'pt-BR-en';
   formatos: { video: boolean; texto: boolean; cursoComCertificado: boolean };
@@ -140,6 +142,8 @@ export interface Progresso {
   cacada: EstadoCacada;
   /** Bugs escondidos no próprio jogo que o aluno já achou (ids de SEGREDOS). */
   segredosAchados: string[];
+  /** O que o aluno já viu no mapa, para o barco navegar e a evolução do Bugo aparecer uma vez só. */
+  mapaVisto?: { ilha?: number; nivel?: number };
   fontesConcluidas: string[];
   diario: { data: string; texto: string }[];
   diagnosticos: Record<number, string>;
