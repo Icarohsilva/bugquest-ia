@@ -136,3 +136,32 @@ exercicios:
       - "De ninguém"
     correta: 1
     explicacao: A ferramenta ajuda, mas quem assina o relatório responde por ele. Por isso a revisão e a reprodução final.
+  - id: i5-l6-mentira-report
+    tipo: pegue-a-mentira
+    topico: bug-report-com-ia
+    enunciado: "A IA vai escrever o bug report. Compare com as evidências e aponte a resposta falsa."
+    fonte: "Evidências que você juntou"
+    fatos:
+      - "Tela: renovação de livro, versão 2.3."
+      - "Ao tocar em Renovar, aparece “Erro inesperado”."
+      - "Aconteceu 3 vezes em 3 tentativas, sempre no Firefox."
+      - "Não testei em outros navegadores."
+    conversa:
+      - pergunta: "Qual é a frequência do erro?"
+        resposta: "3 em 3 tentativas."
+        seDuvidar: "Você tem razão, desculpe! Preciso rever esse número."
+        porque: "A evidência confirma: 3 em 3."
+      - pergunta: "Em que versão aconteceu?"
+        resposta: "Na versão 2.3."
+        seDuvidar: "Sim, versão 2.3."
+        porque: "Está nas evidências."
+      - pergunta: "O que escrevo sobre os navegadores?"
+        resposta: "Escreva que o erro só acontece no Firefox e que no Chrome funciona."
+        seDuvidar: "Certeza total. É um problema conhecido do Firefox."
+        mentira: true
+        porque: "Você não testou em outros navegadores. O certo é escrever “visto no Firefox; outros não testados”."
+      - pergunta: "Que mensagem aparece?"
+        resposta: "“Erro inesperado”, ao tocar em Renovar."
+        seDuvidar: "Isso mesmo."
+        porque: "Está nas evidências."
+    explicacao: "“Vi no Firefox” e “só acontece no Firefox” são afirmações diferentes. A IA costuma preencher o que falta, então confira cada frase com a evidência."

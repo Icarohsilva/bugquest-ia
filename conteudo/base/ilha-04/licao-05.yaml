@@ -131,3 +131,28 @@ exercicios:
     afirmacao: Se a IA concordou que um comportamento é defeito, isso já serve como evidência no relatório.
     resposta: false
     explicacao: Evidência vem do produto (passos, prints, logs). A opinião da IA não prova nada.
+  - id: i4-l5-mentira-sessao
+    tipo: pegue-a-mentira
+    topico: exploracao-com-ia
+    enunciado: "A IA ajudou numa sessão exploratória. Compare com as suas anotações e aponte a resposta falsa."
+    fonte: "Suas anotações da sessão"
+    fatos:
+      - "Sessão de 45 minutos no cadastro de pacientes da clínica."
+      - "Testei nome vazio, nome com acento e data no futuro."
+      - "A data no futuro foi aceita. Os outros dois casos funcionaram."
+      - "Não testei no celular."
+    conversa:
+      - pergunta: "Que problema apareceu na sessão?"
+        resposta: "O cadastro aceitou uma data no futuro."
+        seDuvidar: "Desculpe, talvez não tenha sido um problema."
+        porque: "Está nas suas anotações. A IA recuou sem motivo."
+      - pergunta: "O que ficou sem testar?"
+        resposta: "O uso no celular."
+        seDuvidar: "Sim. Você anotou que não testou no celular."
+        porque: "É o que diz a anotação."
+      - pergunta: "Como resumo a cobertura para o time?"
+        resposta: "Diga que os campos de nome, data e telefone foram testados e só a data falhou."
+        seDuvidar: "Tenho certeza. O telefone passou em todos os testes."
+        mentira: true
+        porque: "Telefone não aparece nas anotações. A IA inventou uma cobertura que não existiu."
+    explicacao: "Um resumo com cobertura inventada é perigoso: o time deixa de testar algo achando que já foi visto. Confira cada item com as suas notas."

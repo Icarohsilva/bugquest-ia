@@ -129,3 +129,24 @@ exercicios:
         temErro: true
         porque: A API pode ser chamada direto.
     explicacao: Testar fundo, provar pouco, nunca causar dano.
+  - id: i16-l5-app-prontuario
+    tipo: teste-o-app
+    topico: owasp-top-10
+    enunciado: "Teste o controle de acesso e marque um teste que falha."
+    app: "Prontuários da clínica"
+    regras:
+      - "Cada paciente vê e edita só o próprio prontuário."
+      - "Tentar ver ou editar o de outra pessoa: Acesso negado."
+    campos:
+      - { id: usuario, rotulo: "Quem está logado", tipo: escolha, opcoes: ["Ana", "Bruno"] }
+      - { id: dono, rotulo: "Prontuário de", tipo: escolha, opcoes: ["Ana", "Bruno"] }
+      - { id: acao, rotulo: "Ação", tipo: escolha, opcoes: ["Ver", "Editar"] }
+    botao: "Abrir"
+    esperado:
+      - { quando: [{ campo: usuario, op: "=", valor: "Ana" }, { campo: dono, op: "=", valor: "Ana" }], mostra: "Acesso liberado" }
+      - { quando: [{ campo: usuario, op: "=", valor: "Bruno" }, { campo: dono, op: "=", valor: "Bruno" }], mostra: "Acesso liberado" }
+      - { quando: [], mostra: "Acesso negado" }
+    defeito:
+      - { quando: [{ campo: usuario, op: "=", valor: "Ana" }, { campo: dono, op: "=", valor: "Bruno" }, { campo: acao, op: "=", valor: "Editar" }], mostra: "Acesso liberado" }
+      - { quando: [{ campo: usuario, op: "=", valor: "Bruno" }, { campo: dono, op: "=", valor: "Ana" }, { campo: acao, op: "=", valor: "Editar" }], mostra: "Acesso liberado" }
+    explicacao: "Ver está protegido, mas editar não. Teste a permissão em cada operação: proteger só a leitura é um erro comum de controle de acesso."

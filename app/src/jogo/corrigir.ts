@@ -3,6 +3,7 @@
  * Funções puras: fáceis de testar e iguais no jogo e nos scripts.
  */
 import type { Exercicio } from '../schemas';
+import { falhou, saidaDoApp, saidaEsperada, type Entrada } from './miniApp';
 
 export type Resposta =
   | { tipo: 'multipla-escolha'; opcao: number }
@@ -12,7 +13,16 @@ export type Resposta =
   | { tipo: 'ordene'; itens: string[] }
   | { tipo: 'classifique'; escolhas: Record<string, string> }
   | { tipo: 'julgue-a-ia'; marcados: number[] }
-  | { tipo: 'melhore-o-prompt'; texto: string; notaIA?: number };
+  | { tipo: 'melhore-o-prompt'; texto: string; notaIA?: number }
+  | { tipo: 'teste-o-app'; entrada: Entrada }
+  | { tipo: 'monte-a-tabela'; regras: RegraMontada[] }
+  | { tipo: 'pegue-a-mentira'; mensagem: number };
+
+/** Uma coluna da tabela que o aluno está montando. `null`: ainda não preencheu. */
+export interface RegraMontada {
+  valores: (boolean | null)[];
+  acao: string | null;
+}
 
 export interface Correcao {
   correto: boolean;
@@ -82,6 +92,28 @@ export function corrigir(ex: Exercicio, r: Resposta): Correcao {
         pontuacao,
         detalhe: `Critérios atendidos: ${atendidos.length} de ${ex.criterios.length}`,
       };
+    }
+    case 'teste-o-app': {
+      const { entrada } = r as Extract<Resposta, { tipo: 'teste-o-app' }>;
+      const ok = falhou(ex, entrada);
+      return {
+        correto: ok,
+        pontuacao: ok ? 1 : 0,
+        detalhe: ok ? `O app mostrou “${saidaDoApp(ex, entrada)}”, mas a regra pede “${saidaEsperada(ex, entrada)}”.` : `Nesse teste o app acertou: a regra pede mesmo “${saidaEsperada(ex, entrada)}”.`,
+      };
+    }
+    case 'monte-a-tabela': {
+      const { regras } = r as Extract<Resposta, { tipo: 'monte-a-tabela' }>;
+      const montada = (valores: boolean[]) => regras.find((m) => m.valores.join() === valores.join());
+      const faltam = ex.regras.filter((x) => !montada(x.valores)).length;
+      const certas = ex.regras.filter((x) => montada(x.valores)?.acao === x.acao).length;
+      const erradas = ex.regras.length - faltam - certas;
+      const problemas = [faltam && `combinações que faltaram: ${faltam}`, erradas && `ações trocadas: ${erradas}`].filter(Boolean).join(', ');
+      return { correto: certas === ex.regras.length, pontuacao: certas / ex.regras.length, detalhe: problemas ? `Na sua tabela, ${problemas}.` : undefined };
+    }
+    case 'pegue-a-mentira': {
+      const c = ex.conversa[(r as Extract<Resposta, { tipo: 'pegue-a-mentira' }>).mensagem];
+      return { correto: !!c?.mentira, pontuacao: c?.mentira ? 1 : 0, detalhe: c?.porque };
     }
   }
 }

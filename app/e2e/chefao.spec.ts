@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { CHEFOES, perguntasDoChefao } from '../src/jogo/chefao';
 import { montarConteudoIlha } from '../src/conteudo/parse';
 import type { Exercicio } from '../src/schemas';
-import { fazerOnboarding, lerSalvo, mudarProgresso, ordenar } from './ajudantes';
+import { fazerOnboarding, lerSalvo, mudarProgresso, ordenar, responderInterativo } from './ajudantes';
 
 const ILHA = 1;
 const pasta = new URL('../../conteudo/base/ilha-01/', import.meta.url);
@@ -61,6 +61,7 @@ async function responder(page: Page, ex: Exercicio, certo: boolean) {
       else await page.getByRole('button', { name: 'Acho que a IA não errou nada' }).click();
       break;
     default:
+      if (await responderInterativo(page, ex, certo)) break;
       throw new Error(`Tipo inesperado na batalha: ${ex.tipo}`);
   }
   await page.getByRole('button', { name: 'Atacar' }).click();

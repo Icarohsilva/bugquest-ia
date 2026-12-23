@@ -125,3 +125,24 @@ exercicios:
         temErro: true
         porque: 500 é falha do servidor, não uma recusa correta.
     explicacao: Cenários negativos rodam em ambiente de teste e exigem o código certo.
+  - id: i9-l5-app-post-consulta
+    tipo: teste-o-app
+    topico: cenarios-negativos-api
+    enunciado: "Envie requisições negativas e marque uma com o status errado."
+    app: "POST /consultas"
+    regras:
+      - "Sem token: 401."
+      - "Com token e duração fora de 10 a 120 minutos: 400."
+      - "Com token e duração de 10 a 120 minutos: 201."
+    campos:
+      - { id: token, rotulo: "Token", tipo: escolha, opcoes: ["Válido", "Ausente"] }
+      - { id: duracao, rotulo: "Duração em minutos", tipo: numero }
+    botao: "Enviar requisição"
+    esperado:
+      - { quando: [{ campo: token, op: "=", valor: "Ausente" }], mostra: "401 Unauthorized" }
+      - { quando: [{ campo: duracao, op: "<", valor: 10 }], mostra: "400 Bad Request" }
+      - { quando: [{ campo: duracao, op: ">", valor: 120 }], mostra: "400 Bad Request" }
+      - { quando: [], mostra: "201 Created" }
+    defeito:
+      - { quando: [{ campo: token, op: "=", valor: "Válido" }, { campo: duracao, op: ">", valor: 120 }], mostra: "500 Internal Server Error" }
+    explicacao: "Um dado inválido enviado pelo cliente pede 4xx. O 500 mostra que a API não validou o valor e quebrou por dentro."

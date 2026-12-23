@@ -14,6 +14,8 @@ export const ILHAS_BUG_DO_DIA = [1, 2, 3, 4, 5] as const;
 export const TOTAL_BUG_DO_DIA = PERGUNTAS_POR_DIA;
 /** Tipos que funcionam sem IA e cabem em menos de 1 minuto. */
 const TIPOS_AQUECIMENTO: ReadonlySet<Exercicio['tipo']> = new Set(['verdadeiro-falso', 'multipla-escolha', 'julgue-a-ia', 'classifique', 'ordene', 'complete-gherkin']);
+/** Entraram depois do lançamento. Saem antes do sorteio, para não mudar as perguntas de cada dia. */
+const TIPOS_FORA_DO_SORTEIO: ReadonlySet<Exercicio['tipo']> = new Set(['teste-o-app', 'monte-a-tabela', 'pegue-a-mentira']);
 
 export interface DesafioDoDia {
   ilha: number;
@@ -90,7 +92,7 @@ export function desafiosDoDia(dia: string, ilhas: Record<number, ConteudoIlha>):
   const todos: DesafioDoDia[] = [];
   for (const n of ILHAS_BUG_DO_DIA) {
     for (const licao of ilhas[n]?.licoes ?? []) {
-      for (const exercicio of licao.exercicios) todos.push({ ilha: n, licao: licao.id, exercicio });
+      for (const exercicio of licao.exercicios) if (!TIPOS_FORA_DO_SORTEIO.has(exercicio.tipo)) todos.push({ ilha: n, licao: licao.id, exercicio });
     }
   }
   const sorteio = embaralhar(todos, `bug-do-dia:${dia}`);

@@ -49,6 +49,23 @@ exercicios:
     afirmacao: Todo defeito no código, mais cedo ou mais tarde, causa uma falha em produção.
     resposta: false
     explicacao: Um defeito só causa falha se for executado nas condições certas. Código morto ou caminhos raros podem esconder defeitos para sempre.
+  - id: l1-cause-a-falha
+    tipo: teste-o-app
+    topico: erro-defeito-falha
+    enunciado: "Este app tem um defeito escondido. Rode testes até causar a falha."
+    app: "Multa da biblioteca"
+    regras:
+      - "Devolução em até 14 dias: sem multa."
+      - "A partir do 15º dia: multa de R$ 5."
+    campos:
+      - { id: dias, rotulo: "Dias com o livro", tipo: numero }
+    botao: "Calcular multa"
+    esperado:
+      - { quando: [{ campo: dias, op: "<=", valor: 14 }], mostra: "Sem multa" }
+      - { quando: [], mostra: "Multa de R$ 5" }
+    defeito:
+      - { quando: [{ campo: dias, op: "=", valor: 15 }], mostra: "Sem multa" }
+    explicacao: "O defeito estava lá o tempo todo, mas só virou falha quando alguém testou o valor certo. As mudanças de regra (aqui, entre 14 e 15) são ótimos lugares para procurar."
   - id: l1-classifique-cadeia
     tipo: classifique
     topico: erro-defeito-falha

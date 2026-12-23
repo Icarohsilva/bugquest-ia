@@ -6,6 +6,7 @@
  * `conteudo/schemas/` pelo comando `npm run gerar-schemas`.
  */
 import { z } from 'zod';
+import { acharFalha } from '../jogo/miniApp';
 
 const dataISO = z
   .string()
@@ -138,6 +139,75 @@ export const MelhoreOPromptSchema = ExercicioBase.extend({
   exemploMelhorado: z.string().min(20),
 });
 
+const CasoMiniAppSchema = z.object({
+  quando: z.array(z.object({ campo: idSlug, op: z.enum(['=', '!=', '<', '<=', '>', '>=']), valor: z.union([z.number().int(), z.string().min(1)]) })).max(4),
+  mostra: z.string().min(2),
+});
+
+/** Mini app com um defeito: o aluno roda, compara com as regras e aponta um teste que falha. */
+export const TesteOAppSchema = ExercicioBase.extend({
+  tipo: z.literal('teste-o-app'),
+  app: z.string().min(3),
+  regras: z.array(z.string().min(5)).min(1).max(5),
+  campos: z
+    .array(
+      z.discriminatedUnion('tipo', [
+        z.object({ id: idSlug, rotulo: z.string().min(2), tipo: z.literal('numero') }),
+        z.object({ id: idSlug, rotulo: z.string().min(2), tipo: z.literal('escolha'), opcoes: z.array(z.string().min(1)).min(2).max(5) }),
+      ]),
+    )
+    .min(1)
+    .max(3),
+  botao: z.string().min(2),
+  /** Como o app deveria se comportar. Vale o primeiro caso que bate; o último não tem condições. */
+  esperado: z.array(CasoMiniAppSchema).min(2).max(10),
+  /** Casos em que o app faz outra coisa. */
+  defeito: z.array(CasoMiniAppSchema).min(1).max(3),
+}).superRefine((e, ctx) => {
+  const campos = new Map(e.campos.map((c) => [c.id, c]));
+  for (const parte of ['esperado', 'defeito'] as const) {
+    e[parte].forEach((caso, i) =>
+      caso.quando.forEach((q, j) => {
+        const campo = campos.get(q.campo);
+        const ok = campo?.tipo === 'numero' ? typeof q.valor === 'number' : campo?.tipo === 'escolha' && (q.op === '=' || q.op === '!=') && campo.opcoes.some((o) => o === q.valor);
+        if (!ok) ctx.addIssue({ code: 'custom', message: `Condição não combina com o campo "${q.campo}"`, path: [parte, i, 'quando', j] });
+      }),
+    );
+  }
+  if (e.esperado.at(-1)?.quando.length) ctx.addIssue({ code: 'custom', message: 'O último caso de "esperado" precisa ter "quando" vazio', path: ['esperado'] });
+  if (!acharFalha(e)) ctx.addIssue({ code: 'custom', message: 'O "defeito" nunca aparece: o app faz sempre o esperado', path: ['defeito'] });
+});
+
+/** Tabela de decisão com 2 condições: o aluno monta as 4 combinações e a ação de cada uma. */
+export const MonteATabelaSchema = ExercicioBase.extend({
+  tipo: z.literal('monte-a-tabela'),
+  condicoes: z.array(z.string().min(3)).length(2),
+  acoes: z.array(z.string().min(2)).min(2).max(4),
+  regras: z.array(z.object({ valores: z.array(z.boolean()).length(2), acao: z.string().min(2) })).length(4),
+})
+  .refine((e) => new Set(e.regras.map((r) => r.valores.join())).size === 4, { message: 'As 4 combinações precisam ser diferentes', path: ['regras'] })
+  .refine((e) => e.regras.every((r) => e.acoes.includes(r.acao)), { message: 'Toda regra precisa usar uma das ações', path: ['regras'] });
+
+/** Conversa com uma IA que mente uma vez. O aluno pergunta, duvida e compara com os fatos. */
+export const PegueAMentiraSchema = ExercicioBase.extend({
+  tipo: z.literal('pegue-a-mentira'),
+  fonte: z.string().min(3),
+  fatos: z.array(z.string().min(5)).min(2).max(6),
+  conversa: z
+    .array(
+      z.object({
+        pergunta: z.string().min(5),
+        resposta: z.string().min(5),
+        /** O que ela diz quando o aluno pergunta "Tem certeza?". Não traz fato novo. */
+        seDuvidar: z.string().min(5),
+        mentira: z.boolean().default(false),
+        porque: z.string().min(5),
+      }),
+    )
+    .min(3)
+    .max(5),
+}).refine((e) => e.conversa.filter((c) => c.mentira).length === 1, { message: 'Exatamente uma resposta precisa ser mentira', path: ['conversa'] });
+
 export const ExercicioSchema = z.union([
   MultiplaEscolhaSchema,
   VerdadeiroFalsoSchema,
@@ -147,6 +217,9 @@ export const ExercicioSchema = z.union([
   ClassifiqueSchema,
   JulgueAIASchema,
   MelhoreOPromptSchema,
+  TesteOAppSchema,
+  MonteATabelaSchema,
+  PegueAMentiraSchema,
 ]);
 
 export const TIPOS_EXERCICIO = [
@@ -158,6 +231,9 @@ export const TIPOS_EXERCICIO = [
   'classifique',
   'julgue-a-ia',
   'melhore-o-prompt',
+  'teste-o-app',
+  'monte-a-tabela',
+  'pegue-a-mentira',
 ] as const;
 
 /* ------------------------------------------------------------------ */

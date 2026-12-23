@@ -497,6 +497,407 @@
         "criterios",
         "exemploMelhorado"
       ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "topico": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "enunciado": {
+          "type": "string",
+          "minLength": 5
+        },
+        "explicacao": {
+          "type": "string",
+          "minLength": 10
+        },
+        "tipo": {
+          "type": "string",
+          "const": "teste-o-app"
+        },
+        "app": {
+          "type": "string",
+          "minLength": 3
+        },
+        "regras": {
+          "minItems": 1,
+          "maxItems": 5,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 5
+          }
+        },
+        "campos": {
+          "minItems": 1,
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "rotulo": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "const": "numero"
+                  }
+                },
+                "required": [
+                  "id",
+                  "rotulo",
+                  "tipo"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
+                  "rotulo": {
+                    "type": "string",
+                    "minLength": 2
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "const": "escolha"
+                  },
+                  "opcoes": {
+                    "minItems": 2,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "rotulo",
+                  "tipo",
+                  "opcoes"
+                ]
+              }
+            ]
+          }
+        },
+        "botao": {
+          "type": "string",
+          "minLength": 2
+        },
+        "esperado": {
+          "minItems": 2,
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "quando": {
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "campo": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "=",
+                        "!=",
+                        "<",
+                        "<=",
+                        ">",
+                        ">="
+                      ]
+                    },
+                    "valor": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "campo",
+                    "op",
+                    "valor"
+                  ]
+                }
+              },
+              "mostra": {
+                "type": "string",
+                "minLength": 2
+              }
+            },
+            "required": [
+              "quando",
+              "mostra"
+            ]
+          }
+        },
+        "defeito": {
+          "minItems": 1,
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "quando": {
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "campo": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "=",
+                        "!=",
+                        "<",
+                        "<=",
+                        ">",
+                        ">="
+                      ]
+                    },
+                    "valor": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "campo",
+                    "op",
+                    "valor"
+                  ]
+                }
+              },
+              "mostra": {
+                "type": "string",
+                "minLength": 2
+              }
+            },
+            "required": [
+              "quando",
+              "mostra"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "topico",
+        "enunciado",
+        "explicacao",
+        "tipo",
+        "app",
+        "regras",
+        "campos",
+        "botao",
+        "esperado",
+        "defeito"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "topico": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "enunciado": {
+          "type": "string",
+          "minLength": 5
+        },
+        "explicacao": {
+          "type": "string",
+          "minLength": 10
+        },
+        "tipo": {
+          "type": "string",
+          "const": "monte-a-tabela"
+        },
+        "condicoes": {
+          "minItems": 2,
+          "maxItems": 2,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 3
+          }
+        },
+        "acoes": {
+          "minItems": 2,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2
+          }
+        },
+        "regras": {
+          "minItems": 4,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "valores": {
+                "minItems": 2,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "boolean"
+                }
+              },
+              "acao": {
+                "type": "string",
+                "minLength": 2
+              }
+            },
+            "required": [
+              "valores",
+              "acao"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "topico",
+        "enunciado",
+        "explicacao",
+        "tipo",
+        "condicoes",
+        "acoes",
+        "regras"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "topico": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "enunciado": {
+          "type": "string",
+          "minLength": 5
+        },
+        "explicacao": {
+          "type": "string",
+          "minLength": 10
+        },
+        "tipo": {
+          "type": "string",
+          "const": "pegue-a-mentira"
+        },
+        "fonte": {
+          "type": "string",
+          "minLength": 3
+        },
+        "fatos": {
+          "minItems": 2,
+          "maxItems": 6,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 5
+          }
+        },
+        "conversa": {
+          "minItems": 3,
+          "maxItems": 5,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pergunta": {
+                "type": "string",
+                "minLength": 5
+              },
+              "resposta": {
+                "type": "string",
+                "minLength": 5
+              },
+              "seDuvidar": {
+                "type": "string",
+                "minLength": 5
+              },
+              "mentira": {
+                "default": false,
+                "type": "boolean"
+              },
+              "porque": {
+                "type": "string",
+                "minLength": 5
+              }
+            },
+            "required": [
+              "pergunta",
+              "resposta",
+              "seDuvidar",
+              "porque"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "topico",
+        "enunciado",
+        "explicacao",
+        "tipo",
+        "fonte",
+        "fatos",
+        "conversa"
+      ]
     }
   ]
 }

@@ -24,7 +24,14 @@ async function fazerPrimeiraLicao(page: Page) {
   // 3. verdadeiro ou falso
   await page.getByText('Falso', { exact: true }).click();
   await verificarEContinuar(page);
-  // 4. classifique
+  // 4. teste o app: 14 dias está certo, 15 revela o defeito
+  for (const dias of ['14', '15']) {
+    await page.getByLabel('Dias com o livro', { exact: true }).fill(dias);
+    await page.getByRole('button', { name: 'Calcular multa' }).click();
+  }
+  await page.getByRole('radio', { name: /Dias com o livro: 15/ }).check();
+  await verificarEContinuar(page);
+  // 5. classifique
   const classes: [string, string][] = [
     ['O analista esqueceu que CPF pode começar com zero', 'Erro'],
     ['O campo CPF foi criado como número e perde os zeros à esquerda', 'Defeito'],
@@ -33,19 +40,19 @@ async function fazerPrimeiraLicao(page: Page) {
   ];
   for (const [texto, categoria] of classes) await page.getByLabel(texto).selectOption(categoria);
   await verificarEContinuar(page);
-  // 5. ache o bug
+  // 6. ache o bug
   await page.getByText('if (valorCarrinho > 100) {').click();
   await verificarEContinuar(page);
-  // 6 e 7. múltipla escolha
+  // 7 e 8. múltipla escolha
   await page.getByText(/Pode ser uma falha ligada ao ambiente/).click();
   await verificarEContinuar(page);
   await page.getByText('Reduzir o risco de falhas e gerar informação para decisões sobre qualidade').click();
   await verificarEContinuar(page);
-  // 8. julgue a IA
+  // 9. julgue a IA
   await page.getByText('Defeito é o mesmo que falha, só muda o nome conforme a empresa.').click();
   await page.getByText('Uma falha sempre indica um defeito no código-fonte.').click();
   await verificarEContinuar(page);
-  // 9. verdadeiro ou falso
+  // 10. verdadeiro ou falso
   await page.getByText('Verdadeiro', { exact: true }).click();
   await verificarEContinuar(page);
 }

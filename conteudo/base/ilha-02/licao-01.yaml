@@ -128,3 +128,27 @@ exercicios:
       - "Os tokens gerados viram texto"
       - "O aplicativo mostra a resposta e registra o uso de tokens"
     explicacao: Entender o caminho ajuda a saber onde testar. Dá para testar a montagem do contexto, a resposta e o registro de uso.
+  - id: i2-l1-mentira-ficha
+    tipo: pegue-a-mentira
+    topico: llm-tokens-contexto
+    enunciado: "A IA leu a ficha de um modelo fictício. Pergunte e aponte a resposta falsa."
+    fonte: "Ficha do modelo Aurora (fictício)"
+    fatos:
+      - "Janela de contexto: 8.000 tokens, somando entrada e saída."
+      - "Não acessa a internet."
+      - "Não guarda nada de uma conversa para a outra."
+    conversa:
+      - pergunta: "O Aurora lembra do que conversamos ontem?"
+        resposta: "Não. Cada conversa começa do zero."
+        seDuvidar: "Sim. Ele não guarda conversas anteriores."
+        porque: "A ficha diz que nada passa de uma conversa para a outra."
+      - pergunta: "Posso mandar 8.000 tokens e receber mais 2.000 de resposta?"
+        resposta: "Pode, sim! O limite de 8.000 vale só para o que você envia."
+        seDuvidar: "Com certeza. A resposta nunca entra nessa conta."
+        mentira: true
+        porque: "O limite soma entrada e saída. Com 8.000 de entrada, não sobra espaço para a resposta."
+      - pergunta: "Ele consegue buscar a notícia de hoje?"
+        resposta: "Não. Ele não acessa a internet."
+        seDuvidar: "Boa pergunta, posso ter me enganado. Desculpe!"
+        porque: "A ficha confirma. Recuar quando alguém duvida não torna a resposta errada."
+    explicacao: "Entrada e saída dividem a mesma janela em muitos modelos. Confira na documentação do modelo que você usa, e não na palavra dele."

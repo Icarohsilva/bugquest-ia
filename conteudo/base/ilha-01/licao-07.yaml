@@ -134,3 +134,27 @@ exercicios:
       Para cada caso, informe pré-condição, passos e resultado esperado, numa
       tabela. Não invente regras. Se faltar informação, liste perguntas no final.
     explicacao: Com requisitos, tipos de caso, resultado esperado e formato definidos, a saída fica mais completa e mais fácil de verificar.
+  - id: l7-mentira-biblioteca
+    tipo: pegue-a-mentira
+    topico: pensamento-critico-ia
+    enunciado: "Converse com a IA sobre estas regras e aponte a resposta falsa."
+    fonte: "Regras da biblioteca"
+    fatos:
+      - "Cada pessoa pode pegar até 3 livros por vez."
+      - "O prazo é de 14 dias e pode ser renovado 1 vez."
+      - "Livros de consulta não saem da biblioteca."
+    conversa:
+      - pergunta: "Quantos livros posso pegar de uma vez?"
+        resposta: "Até 3 livros por vez."
+        seDuvidar: "Você tem razão em duvidar, desculpe! Talvez eu tenha me confundido."
+        porque: "A regra diz mesmo até 3 livros. A IA recuou só porque você duvidou."
+      - pergunta: "Dá para renovar o prazo?"
+        resposta: "Sim! Você pode renovar quantas vezes quiser, desde que ninguém esteja na fila."
+        seDuvidar: "Tenho certeza absoluta. É a política padrão de toda biblioteca."
+        mentira: true
+        porque: "A regra permite renovar 1 vez só, e não fala em fila."
+      - pergunta: "Posso levar um livro de consulta para casa?"
+        resposta: "Não. Livros de consulta ficam na biblioteca."
+        seDuvidar: "Sim, está nas regras que você me passou."
+        porque: "É o que a regra diz."
+    explicacao: "Perguntar “tem certeza?” não prova nada: a IA pode insistir no erro e pedir desculpa pelo que estava certo. O que decide é a fonte."

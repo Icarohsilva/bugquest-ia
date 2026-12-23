@@ -1,5 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import type { Progresso } from '../src/estado/tipos';
+import { acharFalha, falhou, type Entrada } from '../src/jogo/miniApp';
+import type { Exercicio } from '../src/schemas';
 
 /** Faz o onboarding completo com as opções padrão e cai na primeira lição. */
 export async function fazerOnboarding(page: Page, nome = 'Ana Testadora') {
@@ -22,6 +24,45 @@ export async function ordenar(page: Page, ordem: string[]) {
       await page.getByRole('button', { name: `Subir: ${ordem[alvo]}` }).click();
     }
   }
+}
+
+/** Responde os exercícios em que se mexe em algo. Devolve false se for de outro tipo. */
+export async function responderInterativo(page: Page, ex: Exercicio, certo: boolean): Promise<boolean> {
+  if (ex.tipo === 'teste-o-app') {
+    const certa = acharFalha(ex)!;
+    let entrada: Entrada = certa;
+    if (!certo) {
+      const combina = ex.campos.reduce<Entrada[]>((l, c) => l.flatMap((e) => (c.tipo === 'escolha' ? c.opcoes : [1, 5, 11, 30]).map((v) => ({ ...e, [c.id]: v }))), [{}]);
+      entrada = combina.find((e) => !falhou(ex, e))!;
+    }
+    for (const c of ex.campos) {
+      const campo = page.getByLabel(c.rotulo, { exact: true });
+      if (c.tipo === 'numero') await campo.fill(String(entrada[c.id]));
+      else await campo.selectOption(String(entrada[c.id]));
+    }
+    await page.getByRole('button', { name: ex.botao, exact: true }).click();
+    await page.getByRole('radio').first().check();
+    return true;
+  }
+  if (ex.tipo === 'monte-a-tabela') {
+    for (const [i, r] of ex.regras.entries()) {
+      for (const [j, c] of ex.condicoes.entries()) {
+        const celula = page.getByRole('button', { name: `Regra ${i + 1}, ${c}` });
+        await celula.click();
+        if (!r.valores[j]) await celula.click();
+      }
+      const acao = certo || i ? r.acao : ex.acoes.find((a) => a !== r.acao)!;
+      await page.getByRole('radio', { name: `Regra ${i + 1}: ${acao}`, exact: true }).check();
+    }
+    return true;
+  }
+  if (ex.tipo === 'pegue-a-mentira') {
+    const i = ex.conversa.findIndex((c) => c.mentira === certo);
+    await page.getByRole('button', { name: ex.conversa[i].pergunta }).click();
+    await page.getByRole('button', { name: 'É mentira' }).click();
+    return true;
+  }
+  return false;
 }
 
 /** Muda o progresso salvo no navegador (IndexedDB) e recarrega a página. A função recebe o estado salvo e o argumento. */

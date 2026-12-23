@@ -130,3 +130,26 @@ exercicios:
         temErro: true
         porque: O acerto zerou a contagem. Com 1 erro, a conta não bloqueia.
     explicacao: Estados guardam histórico. Siga o modelo passo a passo para conferir cada resultado.
+  - id: i3-l6-app-consulta
+    tipo: teste-o-app
+    topico: transicao-estados
+    enunciado: "Teste as transições, inclusive as proibidas, e marque uma que falha."
+    app: "Status da consulta"
+    regras:
+      - "Agendada pode ser confirmada ou cancelada."
+      - "Confirmada pode ser concluída ou cancelada."
+      - "Cancelada e Concluída são finais: não mudam mais."
+      - "Qualquer outra tentativa: Ação não permitida."
+    campos:
+      - { id: estado, rotulo: "Estado atual", tipo: escolha, opcoes: ["Agendada", "Confirmada", "Cancelada", "Concluída"] }
+      - { id: acao, rotulo: "Ação", tipo: escolha, opcoes: ["Confirmar", "Cancelar", "Concluir"] }
+    botao: "Aplicar"
+    esperado:
+      - { quando: [{ campo: estado, op: "=", valor: "Agendada" }, { campo: acao, op: "=", valor: "Confirmar" }], mostra: "Novo estado: Confirmada" }
+      - { quando: [{ campo: estado, op: "=", valor: "Agendada" }, { campo: acao, op: "=", valor: "Cancelar" }], mostra: "Novo estado: Cancelada" }
+      - { quando: [{ campo: estado, op: "=", valor: "Confirmada" }, { campo: acao, op: "=", valor: "Concluir" }], mostra: "Novo estado: Concluída" }
+      - { quando: [{ campo: estado, op: "=", valor: "Confirmada" }, { campo: acao, op: "=", valor: "Cancelar" }], mostra: "Novo estado: Cancelada" }
+      - { quando: [], mostra: "Ação não permitida" }
+    defeito:
+      - { quando: [{ campo: estado, op: "=", valor: "Cancelada" }, { campo: acao, op: "=", valor: "Confirmar" }], mostra: "Novo estado: Confirmada" }
+    explicacao: "As transições válidas funcionam. O defeito é uma transição proibida que o app aceita: uma consulta cancelada volta a ficar confirmada."

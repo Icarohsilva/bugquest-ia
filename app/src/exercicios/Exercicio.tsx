@@ -1,5 +1,5 @@
 /**
- * Componentes dos 8 tipos de exercício. Todos são controlados: recebem a
+ * Componentes dos tipos de exercício (os três interativos ficam em Interativos.tsx). Todos são controlados: recebem a
  * resposta atual e avisam mudanças; a lição decide quando corrigir.
  * Todos funcionam só com teclado e leitores de tela.
  */
@@ -7,8 +7,10 @@ import { useMemo } from 'react';
 import type { Exercicio } from '../schemas';
 import { embaralhar } from '../jogo/aleatorio';
 import { chavePasso, type Resposta } from '../jogo/corrigir';
+import { acharFalha, descreverEntrada, saidaDoApp, saidaEsperada } from '../jogo/miniApp';
+import { MonteATabela, PegueAMentira, TesteOApp } from './Interativos';
 
-interface Props<T extends Exercicio['tipo']> {
+export interface Props<T extends Exercicio['tipo']> {
   exercicio: Extract<Exercicio, { tipo: T }>;
   resposta: Extract<Resposta, { tipo: T }> | null;
   aoMudar: (r: Extract<Resposta, { tipo: T }> | null) => void;
@@ -275,6 +277,12 @@ export function ExercicioView(props: { exercicio: Exercicio; resposta: Resposta 
       return <JulgueAIA {...p} />;
     case 'melhore-o-prompt':
       return <MelhoreOPrompt {...p} />;
+    case 'teste-o-app':
+      return <TesteOApp {...p} />;
+    case 'monte-a-tabela':
+      return <MonteATabela {...p} />;
+    case 'pegue-a-mentira':
+      return <PegueAMentira {...p} />;
   }
 }
 
@@ -287,6 +295,9 @@ export const NOME_TIPO: Record<Exercicio['tipo'], string> = {
   classifique: 'Classifique',
   'julgue-a-ia': 'Julgue a IA',
   'melhore-o-prompt': 'Melhore o prompt',
+  'teste-o-app': 'Teste o app',
+  'monte-a-tabela': 'Monte a tabela',
+  'pegue-a-mentira': 'Pegue a IA na mentira',
 };
 
 /** A resposta está completa o suficiente para "Verificar"? */
@@ -295,6 +306,7 @@ export function respostaPronta(ex: Exercicio, r: Resposta | null): boolean {
   if (r.tipo === 'classifique' && ex.tipo === 'classifique') return ex.itens.every((i) => r.escolhas[i.texto]);
   if (r.tipo === 'complete-gherkin' && ex.tipo === 'complete-gherkin') return r.passos.length === ex.passos.length;
   if (r.tipo === 'melhore-o-prompt') return r.texto.trim().length >= 20;
+  if (r.tipo === 'monte-a-tabela') return r.regras.every((x) => x.acao !== null && !x.valores.includes(null));
   return true;
 }
 
@@ -320,5 +332,15 @@ export function respostaCorretaTexto(ex: Exercicio): string {
         .join(' ');
     case 'melhore-o-prompt':
       return `Exemplo: ${ex.exemploMelhorado}`;
+    case 'teste-o-app': {
+      const e = acharFalha(ex)!;
+      return `um teste que falha é ${descreverEntrada(ex, e)}. O app mostra “${saidaDoApp(ex, e)}”, e a regra pede “${saidaEsperada(ex, e)}”.`;
+    }
+    case 'monte-a-tabela':
+      return ex.regras.map((r) => `${ex.condicoes.map((c, i) => `${c} ${r.valores[i] ? 'Sim' : 'Não'}`).join(' + ')} → ${r.acao}`).join('; ');
+    case 'pegue-a-mentira': {
+      const c = ex.conversa.find((x) => x.mentira)!;
+      return `“${c.resposta}” ${c.porque}`;
+    }
   }
 }

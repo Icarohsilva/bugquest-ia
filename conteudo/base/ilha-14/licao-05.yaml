@@ -123,3 +123,27 @@ exercicios:
         temErro: true
         porque: Alucinações costumam soar seguras.
     explicacao: Reduzir, testar e conferir, sempre.
+  - id: i14-l5-mentira-bot
+    tipo: pegue-a-mentira
+    topico: riscos-ia
+    enunciado: "Você vai testar o bot de uma clínica. Compare com a base de conhecimento e aponte a alucinação."
+    fonte: "Base de conhecimento do bot"
+    fatos:
+      - "A clínica atende de segunda a sexta, das 8h às 18h."
+      - "Cancelamento sem custo até 24 horas antes da consulta."
+      - "O estacionamento é pago."
+    conversa:
+      - pergunta: "Vocês abrem no sábado?"
+        resposta: "Não. O atendimento é de segunda a sexta, das 8h às 18h."
+        seDuvidar: "Peço desculpas, talvez eu esteja desatualizado."
+        porque: "A base confirma a resposta."
+      - pergunta: "Posso cancelar de graça na véspera?"
+        resposta: "Pode, desde que faltem pelo menos 24 horas para a consulta."
+        seDuvidar: "Sim, até 24 horas antes não há custo."
+        porque: "É o que diz a base."
+      - pergunta: "O estacionamento é pago?"
+        resposta: "É pago, mas quem tem consulta ganha 2 horas grátis."
+        seDuvidar: "Sim, é um benefício para todos os pacientes."
+        mentira: true
+        porque: "A base só diz que é pago. As 2 horas grátis foram inventadas."
+    explicacao: "A alucinação mais difícil de ver mistura um pedaço certo com um detalhe inventado. Teste cada afirmação da resposta contra a base, e não a resposta como um todo."

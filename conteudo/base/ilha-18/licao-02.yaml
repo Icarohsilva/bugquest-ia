@@ -128,3 +128,15 @@ exercicios:
       - "Apagar o risco da lista"
     correta: 1
     explicacao: Quem decide a entrega precisa saber o risco que sobrou.
+  - id: i18-l2-monte-risco
+    tipo: monte-a-tabela
+    topico: teste-baseado-em-risco
+    enunciado: "Monte a tabela do time: risco com probabilidade e impacto altos é testado primeiro. Com só um dos dois alto, entra no ciclo normal. Com os dois baixos, o time só monitora."
+    condicoes: ["Probabilidade alta?", "Impacto alto?"]
+    acoes: ["Testa primeiro", "Ciclo normal", "Só monitora"]
+    regras:
+      - { valores: [true, true], acao: "Testa primeiro" }
+      - { valores: [true, false], acao: "Ciclo normal" }
+      - { valores: [false, true], acao: "Ciclo normal" }
+      - { valores: [false, false], acao: "Só monitora" }
+    explicacao: "Duas combinações levam à mesma ação. Numa análise de verdade, muitos times separam as duas e dão mais atenção ao impacto alto."

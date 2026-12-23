@@ -123,3 +123,15 @@ exercicios:
       - "Testes ponta a ponta"
       - "Aprovação humana para produção"
     explicacao: Falhar cedo no que é barato economiza tempo e máquinas.
+  - id: i6-l5-monte-gate
+    tipo: monte-a-tabela
+    topico: quality-gates
+    enunciado: "Monte a tabela do gate: teste vermelho sempre bloqueia. Com os testes verdes, a mudança é liberada, a não ser que a cobertura tenha caído; nesse caso, pede revisão."
+    condicoes: ["Testes verdes?", "Cobertura caiu?"]
+    acoes: ["Libera", "Pede revisão", "Bloqueia"]
+    regras:
+      - { valores: [true, false], acao: "Libera" }
+      - { valores: [true, true], acao: "Pede revisão" }
+      - { valores: [false, true], acao: "Bloqueia" }
+      - { valores: [false, false], acao: "Bloqueia" }
+    explicacao: "O teste vermelho decide sozinho, então duas combinações bloqueiam. A queda de cobertura só faz diferença quando os testes passam."

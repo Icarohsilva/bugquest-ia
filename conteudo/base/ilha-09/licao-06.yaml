@@ -125,3 +125,15 @@ exercicios:
         temErro: true
         porque: A API pode ser chamada diretamente, sem a tela.
     explicacao: Autorização se testa na API, com usuários diferentes.
+  - id: i9-l6-monte-autorizacao
+    tipo: monte-a-tabela
+    topico: cenarios-negativos-api
+    enunciado: "Monte a tabela de GET /prontuarios/{id}: sem token válido, a resposta é sempre 401. Com token válido, cada paciente só vê o próprio prontuário; o de outra pessoa dá 403."
+    condicoes: ["Token válido?", "O prontuário é da pessoa?"]
+    acoes: ["200", "401", "403"]
+    regras:
+      - { valores: [true, true], acao: "200" }
+      - { valores: [true, false], acao: "403" }
+      - { valores: [false, true], acao: "401" }
+      - { valores: [false, false], acao: "401" }
+    explicacao: "Primeiro vem “quem é você?” (401) e depois “você pode?” (403). O teste de BOLA é a coluna do token válido com o prontuário de outra pessoa."

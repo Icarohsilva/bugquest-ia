@@ -135,3 +135,22 @@ exercicios:
       SFDIPOT e gere 2 ideias concretas e executáveis por dimensão, cada uma
       com o risco que ela investiga. Não invente regras.
     explicacao: Nomear a heurística e dar as regras faz a IA sair do óbvio e ficar no que importa.
+  - id: i4-l3-app-zero-um-muitos
+    tipo: teste-o-app
+    topico: heuristicas-exploratorias
+    enunciado: "Explore com a heurística “zero, um, muitos” e marque um teste que falha."
+    app: "Pedido da livraria"
+    regras:
+      - "De 1 a 20 livros: Pedido enviado."
+      - "Nenhum livro: Escolha pelo menos um livro."
+      - "Mais de 20: Fale com o atendimento."
+    campos:
+      - { id: livros, rotulo: "Quantidade de livros", tipo: numero }
+    botao: "Enviar pedido"
+    esperado:
+      - { quando: [{ campo: livros, op: "<=", valor: 0 }], mostra: "Escolha pelo menos um livro" }
+      - { quando: [{ campo: livros, op: "<=", valor: 20 }], mostra: "Pedido enviado" }
+      - { quando: [], mostra: "Fale com o atendimento" }
+    defeito:
+      - { quando: [{ campo: livros, op: "=", valor: 0 }], mostra: "Pedido enviado" }
+    explicacao: "O “zero” da heurística revela o problema: o app aceita um pedido sem nenhum livro. É um valor que quase ninguém digita quando segue só o caminho feliz."

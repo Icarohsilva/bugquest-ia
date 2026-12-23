@@ -151,3 +151,27 @@ exercicios:
         temErro: true
         porque: A IA não pode garantir conformidade legal. Validação jurídica é necessária.
     explicacao: A IA ajuda a escrever a política, mas revisão humana e validação jurídica continuam obrigatórias.
+  - id: i18-l6-mentira-politica
+    tipo: pegue-a-mentira
+    topico: governanca-ia
+    enunciado: "A IA leu a política de uso de IA do time. Pergunte e aponte a resposta falsa."
+    fonte: "Política de IA do time (fictícia)"
+    fatos:
+      - "Dados pessoais de pacientes não entram em nenhuma ferramenta de IA."
+      - "Todo caso de teste gerado por IA passa por revisão de uma pessoa."
+      - "A ferramenta aprovada é a Copiloto Clínico."
+    conversa:
+      - pergunta: "Que ferramenta posso usar?"
+        resposta: "A Copiloto Clínico, que é a aprovada."
+        seDuvidar: "Desculpe, posso ter me enganado de ferramenta."
+        porque: "A política confirma. A IA recuou sem motivo."
+      - pergunta: "Posso colar um prontuário real se for na ferramenta aprovada?"
+        resposta: "Pode, porque a ferramenta aprovada já é segura para dados pessoais."
+        seDuvidar: "Sim, foi por isso que ela foi aprovada."
+        mentira: true
+        porque: "A política proíbe dados pessoais em qualquer ferramenta de IA, inclusive na aprovada."
+      - pergunta: "Casos gerados por IA precisam de revisão?"
+        resposta: "Sim. Uma pessoa revisa todos eles."
+        seDuvidar: "Sim, todos, sem exceção."
+        porque: "É o que diz a política."
+    explicacao: "A resposta falsa parece lógica, e é aí que mora o risco. Em política, segurança e lei, leia o texto original antes de agir."

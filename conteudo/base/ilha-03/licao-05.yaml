@@ -136,3 +136,15 @@ exercicios:
       todas as combinações nas colunas e a ação esperada. Não invente regras:
       marque como PERGUNTA as combinações que a regra não responde.
     explicacao: Dar a regra inteira e proibir invenções evita tabelas bonitas e erradas.
+  - id: i3-l5-monte-emprestimo
+    tipo: monte-a-tabela
+    topico: tabela-decisao
+    enunciado: "Monte a tabela: quem está com a carteirinha vencida nunca leva o livro. Com a carteirinha em dia, a pessoa leva se houver exemplar e, se não houver, entra na fila."
+    condicoes: ["Carteirinha em dia?", "Tem exemplar?"]
+    acoes: ["Empresta", "Põe na fila", "Recusa"]
+    regras:
+      - { valores: [true, true], acao: "Empresta" }
+      - { valores: [true, false], acao: "Põe na fila" }
+      - { valores: [false, true], acao: "Recusa" }
+      - { valores: [false, false], acao: "Recusa" }
+    explicacao: "São 2 condições e 4 combinações. A mais esquecida é “vencida e sem exemplar”: pela regra, a carteirinha vencida recusa sempre, sem ir para a fila."

@@ -123,3 +123,20 @@ exercicios:
         temErro: true
         porque: Mudando tudo junto, você não sabe qual variável importa.
     explicacao: Investigação boa é sistemática e honesta sobre o que foi observado.
+  - id: i5-l2-app-isolar
+    tipo: teste-o-app
+    topico: anatomia-bug-report
+    enunciado: "Um usuário disse que “a exportação dá erro às vezes”. Descubra uma combinação que falha."
+    app: "Exportar agenda da clínica"
+    regras:
+      - "Toda combinação de período e formato deve mostrar: Arquivo gerado."
+    campos:
+      - { id: periodo, rotulo: "Período", tipo: escolha, opcoes: ["Dia", "Semana", "Mês"] }
+      - { id: formato, rotulo: "Formato", tipo: escolha, opcoes: ["PDF", "Planilha", "Calendário"] }
+    botao: "Exportar"
+    esperado:
+      - { quando: [{ campo: periodo, op: "=", valor: "Dia" }], mostra: "Arquivo gerado" }
+      - { quando: [], mostra: "Arquivo gerado" }
+    defeito:
+      - { quando: [{ campo: periodo, op: "=", valor: "Mês" }, { campo: formato, op: "=", valor: "Planilha" }], mostra: "Erro 500" }
+    explicacao: "O “às vezes” virou uma condição exata: só falha com Mês e Planilha juntos. Mude uma coisa por vez para isolar, e escreva essa combinação no bug report."

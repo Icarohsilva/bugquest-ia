@@ -126,3 +126,21 @@ exercicios:
       - "65"
       - "66"
     explicacao: Três valores em cada fronteira, seis casos no total.
+  - id: i3-l4-app-sala
+    tipo: teste-o-app
+    topico: valor-limite
+    enunciado: "Use a análise de valor-limite e marque um teste que falha."
+    app: "Reserva de salas"
+    regras:
+      - "A sala aceita de 2 a 8 pessoas, incluindo 2 e 8."
+      - "Fora disso: Reserva recusada."
+    campos:
+      - { id: pessoas, rotulo: "Número de pessoas", tipo: numero }
+    botao: "Reservar"
+    esperado:
+      - { quando: [{ campo: pessoas, op: "<", valor: 2 }], mostra: "Reserva recusada" }
+      - { quando: [{ campo: pessoas, op: "<=", valor: 8 }], mostra: "Sala reservada" }
+      - { quando: [], mostra: "Reserva recusada" }
+    defeito:
+      - { quando: [{ campo: pessoas, op: "=", valor: 8 }], mostra: "Reserva recusada" }
+    explicacao: "Os valores 1, 2, 8 e 9 bastam para achar. Alguém escreveu “menor que 8” no lugar de “menor ou igual a 8”."

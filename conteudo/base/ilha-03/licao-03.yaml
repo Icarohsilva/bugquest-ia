@@ -120,3 +120,25 @@ exercicios:
       - "Escrever um caso por partição inválida, isoladamente"
       - "Combinar as válidas no menor número de casos"
     explicacao: Válidas podem ser combinadas num mesmo caso; inválidas, uma por vez.
+  - id: i3-l3-app-clinica
+    tipo: teste-o-app
+    topico: particao-equivalencia
+    enunciado: "Teste pelo menos um valor de cada partição e marque um teste que falha."
+    app: "Agenda da clínica"
+    regras:
+      - "0 a 11 anos: Pediatria."
+      - "12 a 59 anos: Clínica geral."
+      - "60 a 120 anos: Geriatria."
+      - "Qualquer outra idade: Idade inválida."
+    campos:
+      - { id: idade, rotulo: "Idade", tipo: numero }
+    botao: "Ver especialidade"
+    esperado:
+      - { quando: [{ campo: idade, op: "<", valor: 0 }], mostra: "Idade inválida" }
+      - { quando: [{ campo: idade, op: "<=", valor: 11 }], mostra: "Pediatria" }
+      - { quando: [{ campo: idade, op: "<=", valor: 59 }], mostra: "Clínica geral" }
+      - { quando: [{ campo: idade, op: "<=", valor: 120 }], mostra: "Geriatria" }
+      - { quando: [], mostra: "Idade inválida" }
+    defeito:
+      - { quando: [{ campo: idade, op: ">", valor: 120 }], mostra: "Geriatria" }
+    explicacao: "As três partições válidas funcionam. O defeito mora numa partição inválida, a das idades acima de 120. Quem testa só o caminho feliz não encontra."
