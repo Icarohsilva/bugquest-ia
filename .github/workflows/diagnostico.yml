@@ -1,0 +1,17 @@
+name: Diagnóstico temporário
+on:
+  push:
+    branches: [claude/diagnostico-ci]
+permissions:
+  contents: read
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: cd app && npx playwright test -c playwright.web.config.ts --trace off --retries 0 --repeat-each 3 -g "convite no mapa"

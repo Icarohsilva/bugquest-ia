@@ -136,16 +136,36 @@ test('o manifesto e os ícones estão certos para o navegador oferecer a instala
 });
 
 test('convite no mapa: instala pelo botão, aceita "agora não" e continua em Configurações', async ({ page, site }) => {
+  page.on('console', (m) => console.log('  [pagina]', m.text()));
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (v: unknown, k?: IDBValidKey) {
+      const c = typeof v === 'string' ? JSON.parse(v).state?.config?.instalarDispensado : '?';
+      const n = Math.round(performance.now());
+      console.log(`put ${n} dispensado=${c}`);
+      this.transaction.addEventListener('complete', () => console.log(`gravou ${n}`));
+      this.transaction.addEventListener('abort', () => console.log(`ABORTOU ${n} ${this.transaction.error}`));
+      return put.call(this, v, k);
+    };
+    addEventListener('pagehide', () => console.log(`saindo ${Math.round(performance.now())}`));
+    addEventListener('beforeinstallprompt', (e) => console.log(`convite do navegador real=${e.isTrusted}`));
+    addEventListener('click', (e) => console.log(`clique ${Math.round(performance.now())} ${(e.target as HTMLElement).innerText}`), true);
+  });
+  const estado = (onde: string) => page.evaluate(() => new Promise<string>((r) => { const o = indexedDB.open('keyval-store'); o.onsuccess = () => { const g = o.result.transaction('keyval').objectStore('keyval').get('bugquest-ia'); g.onsuccess = () => r(`dispensado=${JSON.parse(g.result).state.config.instalarDispensado} convites=${document.querySelectorAll('#instalar-mapa').length} sw=${!!navigator.serviceWorker.controller}`); }; })).then((x) => console.log('  >>', onde, x));
   await cadastrar(page, site.url);
   await page.getByRole('button', { name: 'Ver como instalar' }).click();
   await expect(page.getByText(/Adicionar à tela inicial/)).toBeVisible();
   expect((await new AxeBuilder({ page } as unknown as ConstructorParameters<typeof AxeBuilder>[0]).include('section[aria-labelledby="instalar-mapa"]').analyze()).violations).toEqual([]);
 
   await convidar(page, 'dismissed');
+  await estado('antes do clique');
   await page.getByRole('button', { name: 'Agora não' }).click();
   await expect(page.getByRole('heading', { name: /Instale o BugQuest/ })).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('heading', { name: /Olá, Ana/ })).toBeVisible();
+  await estado('depois de recarregar');
+  await page.waitForTimeout(500);
+  await estado('500 ms depois');
   await expect(page.getByRole('heading', { name: /Instale o BugQuest/ })).toHaveCount(0);
 
   await page.goto(`${site.url}#/config`);
