@@ -15,6 +15,7 @@
 - Primeira lição sem cadastro: quem chega pelo link faz a lição 1 e o progresso fica guardado quando se cadastra.
 - Caçada na Loja Bugada: placar com os defeitos ainda escondidos como “???”, relatos conferidos pela IA (chave própria ou Claude Code) ou pela honra.
 - Chefão no fim de cada ilha: 18 vilões, um por tema. Cada acerto tira vida, três seguidos viram golpe crítico e três erros encerram a batalha. É opcional e não gasta vidas ([desenho](docs/superpowers/specs/2026-12-23-chefao-da-ilha-design.md)).
+- Duelo por link no modo relâmpago: mesmas perguntas, com o “fantasma” de quem desafiou, placar e revanche, sem servidor.
 - Exercícios interativos: testar um mini app com defeito, montar uma tabela de decisão e pegar uma IA na mentira.
 - Modo relâmpago: 60 segundos de verdadeiro ou falso com as afirmações das lições, sem cadastro, com recorde, conquistas e texto para desafiar os amigos.
 - Conquistas secretas: 5 bugs escondidos no próprio BugQuest (URL, console, estresse, valor-limite e injeção de script), com galeria de conquistas no Mentor.
@@ -39,13 +40,12 @@
 
 ### Engajamento (do brainstorm de dezembro de 2026)
 10. Mapa vivo: caminho animado, cenário por ilha e mascote que evolui.
-11. Duelo por link com um amigo, sem servidor.
-12. Ligas semanais opcionais por temporada no placar.
+11. Ligas semanais opcionais por temporada no placar.
 
 ### Plataforma
-13. Instalar como PWA (funcionar offline e com notificações).
-14. Tema de alto contraste e modo dislexia.
-15. Exportar o portfólio do aluno como site estático.
+12. Instalar como PWA (funcionar offline e com notificações).
+13. Tema de alto contraste e modo dislexia.
+14. Exportar o portfólio do aluno como site estático.
 
 ## Ideias em aberto
 

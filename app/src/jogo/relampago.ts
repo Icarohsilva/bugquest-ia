@@ -23,6 +23,7 @@ export interface Afirmacao {
 }
 
 export interface Relampago {
+  inicioMs: number;
   fimMs: number;
   ultimaMs: number;
   pontos: number;
@@ -31,6 +32,8 @@ export interface Relampago {
   melhorSequencia: number;
   /** Uma por afirmação, na ordem do sorteio: acertou ou não. */
   respostas: boolean[];
+  /** Quando cada resposta foi dada, em décimos de segundo desde o começo. */
+  decimos: number[];
 }
 
 /** O que fica guardado no progresso do aluno. */
@@ -39,14 +42,17 @@ export interface RecordeRelampago {
   /** Dia (AAAA-MM-DD) do recorde. */
   em?: string;
   partidas: number;
+  /** Partidas de duelo já jogadas: semente (base 36) → respostas gravadas. Veja duelo.ts. */
+  duelos?: Record<string, string>;
+  duelosVencidos?: number;
 }
 
-export const iniciarRelampago = (agora: number): Relampago => ({ fimMs: agora + DURACAO_MS, ultimaMs: 0, pontos: 0, sequencia: 0, melhorSequencia: 0, respostas: [] });
+export const iniciarRelampago = (agora: number): Relampago => ({ inicioMs: agora, fimMs: agora + DURACAO_MS, ultimaMs: -Infinity, pontos: 0, sequencia: 0, melhorSequencia: 0, respostas: [], decimos: [] });
 
 /** Erro tira 1 ponto e 3 segundos: chutar sem ler, na média, não rende nada. */
 export function responderRelampago(j: Relampago, acertou: boolean, agora: number): Relampago {
   if (agora >= j.fimMs || agora - j.ultimaMs < INTERVALO_MINIMO_MS) return j;
-  const base = { ...j, ultimaMs: agora, respostas: [...j.respostas, acertou] };
+  const base = { ...j, ultimaMs: agora, respostas: [...j.respostas, acertou], decimos: [...j.decimos, Math.floor((agora - j.inicioMs) / 100)] };
   if (!acertou) return { ...base, sequencia: 0, pontos: Math.max(0, j.pontos - 1), fimMs: j.fimMs - PENALIDADE_RELAMPAGO_MS };
   const sequencia = j.sequencia + 1;
   return { ...base, sequencia, melhorSequencia: Math.max(j.melhorSequencia, sequencia), pontos: j.pontos + (sequencia >= SEQUENCIA_DOBRO ? 2 : 1) };

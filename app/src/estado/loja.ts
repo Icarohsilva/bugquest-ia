@@ -13,6 +13,7 @@ import { diaLocal } from '../jogo/datas';
 import { registrarTentativa } from '../jogo/dominio';
 import { XP } from '../jogo/niveis';
 import { ganharCongelamento, registrarEstudo, verificarOfensiva } from '../jogo/ofensiva';
+import { guardarDuelo } from '../jogo/duelo';
 import { xpDoRelampago } from '../jogo/relampago';
 import { agendarErro, responderRevisao } from '../jogo/revisao';
 import { atualizarVidas, MAX_VIDAS } from '../jogo/vidas';
@@ -103,7 +104,7 @@ interface EstadoJogo {
   /** Fim da batalha, com vitória ou derrota. Devolve o XP ganho. */
   terminarChefao: (args: { ilha: number; venceu: boolean; erros: number; minutos: number }) => number;
   /** Fim de uma partida relâmpago: guarda o recorde e devolve o XP ganho. Sem nenhum acerto, não conta como estudo. */
-  terminarRelampago: (args: { pontos: number; acertos: number }) => number;
+  terminarRelampago: (args: { pontos: number; acertos: number; duelo?: { chave: string; lances: string; venceu: boolean } }) => number;
   /** Começa a partida de hoje (ou descarta a que estava aberta, com null). */
   abrirPartidaDoDia: (p: PartidaDoDia | null) => void;
   atualizarPartidaDoDia: (mudanca: Partial<Pick<PartidaDoDia, 'achados' | 'respostas' | 'erros' | 'testes'>>) => void;
@@ -307,8 +308,15 @@ export const useJogo = create<EstadoJogo>()(
           return xp;
         },
 
-        terminarRelampago: ({ pontos, acertos }) => {
+        terminarRelampago: ({ pontos, acertos, duelo }) => {
           const hoje = diaLocal();
+          if (duelo) {
+            const { chave, lances, venceu } = duelo;
+            set((s) => {
+              const r = s.progresso.relampago;
+              return { progresso: { ...s.progresso, relampago: { ...r, duelos: guardarDuelo(r.duelos, chave, lances), duelosVencidos: (r.duelosVencidos ?? 0) + Number(venceu) } } };
+            });
+          }
           if (!acertos) return 0;
           const xp = xpDoRelampago(acertos, get().progresso.xp.filter((e) => e.data === hoje && e.motivo === 'relampago').length);
           set((s) => {
@@ -316,7 +324,7 @@ export const useJogo = create<EstadoJogo>()(
             const bateu = pontos > p.relampago.recorde;
             const base: Progresso = {
               ...p,
-              relampago: { recorde: bateu ? pontos : p.relampago.recorde, em: bateu ? hoje : p.relampago.em, partidas: p.relampago.partidas + 1 },
+              relampago: { ...p.relampago, recorde: bateu ? pontos : p.relampago.recorde, em: bateu ? hoje : p.relampago.em, partidas: p.relampago.partidas + 1 },
               xp: xp ? [...p.xp, { data: hoje, xp, motivo: 'relampago' }] : p.xp,
               ofensiva: registrarEstudo(p.ofensiva, hoje),
               minutosPorDia: { ...p.minutosPorDia, [hoje]: (p.minutosPorDia[hoje] ?? 0) + 1 },

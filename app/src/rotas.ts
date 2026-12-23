@@ -15,6 +15,7 @@ export type Rota =
   | { tela: 'bug-do-dia' }
   | { tela: 'cacada' }
   | { tela: 'relampago' }
+  | { tela: 'duelo'; codigo: string }
   | { tela: 'nao-encontrada' };
 
 export function lerRota(hash: string): Rota {
@@ -29,6 +30,8 @@ export function lerRota(hash: string): Rota {
       return Number.isInteger(n) ? { tela: 'avaliacao', ilha: n } : { tela: 'mapa' };
     case 'chefao':
       return Number.isInteger(n) && n >= 1 && n <= 18 ? { tela: 'chefao', ilha: n } : { tela: 'mapa' };
+    case 'duelo':
+      return { tela: 'duelo', codigo: partes[1] ?? '' };
     case 'revisao':
     case 'reaquecimento':
     case 'certificados':
@@ -59,6 +62,8 @@ export function caminho(r: Rota): string {
       return `#/avaliacao/${r.ilha}`;
     case 'chefao':
       return `#/chefao/${r.ilha}`;
+    case 'duelo':
+      return `#/duelo/${r.codigo}`;
     default:
       return `#/${r.tela}`;
   }

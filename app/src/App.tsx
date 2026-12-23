@@ -50,6 +50,8 @@ function Tela({ rota }: { rota: Rota }) {
       return <TelaCacada />;
     case 'relampago':
       return <TelaRelampago />;
+    case 'duelo':
+      return <TelaRelampago key={rota.codigo} codigo={rota.codigo} />;
     case 'nao-encontrada':
       return <TelaNaoEncontrada />;
     default:
@@ -93,11 +95,11 @@ export function App() {
   }
 
   if (!temPerfil) {
-    // Sem cadastro dá para jogar o Bug do Dia e o modo relâmpago: são os primeiros 5 minutos de quem chega pelo link.
+    // Sem cadastro dá para jogar o Bug do Dia, o modo relâmpago e os duelos: são os primeiros 5 minutos de quem chega pelo link.
     // E a primeira lição também: quem chega pelo link experimenta antes de se cadastrar.
     const primeira = ilhasBase[1]?.licoes[0];
     const ehPrimeiraLicao = rota.tela === 'licao' && !!primeira && rota.ilha === 1 && rota.licao === primeira.id;
-    if (rota.tela === 'bug-do-dia' || rota.tela === 'relampago' || ehPrimeiraLicao) {
+    if (rota.tela === 'bug-do-dia' || rota.tela === 'relampago' || rota.tela === 'duelo' || ehPrimeiraLicao) {
       return (
         <>
           <main id="conteudo" className="mx-auto max-w-2xl px-4 py-8">
@@ -117,7 +119,7 @@ export function App() {
     );
   }
 
-  const imersiva = rota.tela === 'licao' || rota.tela === 'revisao' || rota.tela === 'reaquecimento' || rota.tela === 'bug-do-dia' || rota.tela === 'chefao' || rota.tela === 'relampago';
+  const imersiva = rota.tela === 'licao' || rota.tela === 'revisao' || rota.tela === 'reaquecimento' || rota.tela === 'bug-do-dia' || rota.tela === 'chefao' || rota.tela === 'relampago' || rota.tela === 'duelo';
   return (
     <>
       {!imersiva && <Topo rota={rota} />}

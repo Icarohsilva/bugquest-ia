@@ -97,7 +97,7 @@ export function Mapa() {
         <span className="flex-1">
           <span className="block text-xs font-extrabold tracking-wide text-amber-800 uppercase dark:text-amber-300">60 segundos</span>
           <span className="block text-lg font-extrabold">Modo relâmpago</span>
-          <span className="ajuda block">{recorde > 0 ? `Seu recorde: ${recorde} · dá para passar?` : 'Verdadeiro ou falso contra o relógio'}</span>
+          <span className="ajuda block">{recorde > 0 ? `Seu recorde: ${recorde} · dá para passar?` : 'Verdadeiro ou falso contra o relógio, com duelo por link'}</span>
         </span>
       </a>
 

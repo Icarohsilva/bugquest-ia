@@ -12,3 +12,5 @@ export const URL_JOGO = `${URL_PAGES}/jogar/`;
 /** Abre direto o desafio de hoje. */
 export const URL_BUG_DO_DIA = `${URL_JOGO}#/bug-do-dia`;
 export const URL_RELAMPAGO = `${URL_JOGO}#/relampago`;
+/** Abre um duelo do modo relâmpago (jogo/duelo.ts). */
+export const urlDoDuelo = (codigo: string) => `${URL_JOGO}#/duelo/${codigo}`;

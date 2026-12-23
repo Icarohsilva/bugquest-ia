@@ -1,30 +1,9 @@
-import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { parse } from 'yaml';
-import { fazerOnboarding, lerSalvo } from './ajudantes';
-
-// O sorteio muda a cada partida, então a resposta sai do conteúdo, pela afirmação na tela.
-const base = new URL('../../conteudo/base/', import.meta.url);
-const gabarito = new Map<string, boolean>();
-for (const ilha of readdirSync(base)) {
-  for (const arquivo of readdirSync(new URL(`${ilha}/`, base)).filter((a) => a.startsWith('licao-'))) {
-    for (const e of parse(readFileSync(new URL(`${ilha}/${arquivo}`, base), 'utf8')).exercicios) if (e.tipo === 'verdadeiro-falso') gabarito.set(e.afirmacao, e.resposta);
-  }
-}
+import { fazerOnboarding, lerSalvo, responderAfirmacao as responder } from './ajudantes';
 
 const violacoes = async (page: Page) => (await new AxeBuilder({ page } as unknown as ConstructorParameters<typeof AxeBuilder>[0]).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`);
 const semRolagemLateral = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-
-async function responder(page: Page, certo: boolean, teclado = false) {
-  const afirmacao = await page.getByRole('heading', { level: 1 }).innerText();
-  expect(gabarito.has(afirmacao), afirmacao).toBe(true);
-  const valor = gabarito.get(afirmacao) === certo;
-  await page.clock.runFor(400);
-  if (teclado) await page.keyboard.press(valor ? 'ArrowLeft' : 'ArrowRight');
-  else await page.getByRole('button', { name: valor ? 'Verdadeiro' : 'Falso' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(afirmacao);
-}
 
 test('sem cadastro: joga, erra, o tempo acaba, compartilha e joga de novo', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -51,7 +30,7 @@ test('sem cadastro: joga, erra, o tempo acaba, compartilha e joga de novo', asyn
   await expect(page.getByText('5 acertos · 1 erro · melhor sequência: 5 · +5 XP')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Para acertar na próxima' }).getByRole('listitem')).toHaveCount(1);
   await page.getByRole('button', { name: 'Copiar texto' }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Você passa de 5 pontos? https://icarohsilva.github.io/bugquest-ia/jogar/#/relampago');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Passa de 5 pontos? https://icarohsilva.github.io/bugquest-ia/jogar/#/duelo/1.');
   await page.clock.runFor(5000); // confete
   expect(await violacoes(page)).toEqual([]);
   await semRolagemLateral(page);
@@ -80,7 +59,7 @@ test('com cadastro: abre pelo mapa, joga só com as setas e o recorde aparece no
   await expect(page.getByRole('heading', { name: '10 pontos em 60 segundos' })).toBeVisible();
   await page.clock.runFor(1000);
   const { progresso } = await lerSalvo(page);
-  expect(progresso.relampago).toEqual({ recorde: 10, em: '2026-12-23', partidas: 1 });
+  expect(progresso.relampago).toEqual({ recorde: 10, em: '2026-12-23', partidas: 1, duelos: { [Object.keys(progresso.relampago.duelos ?? {})[0]]: expect.any(String) }, duelosVencidos: 0 });
   expect(progresso.conquistas['relampago-10']).toBeTruthy();
   expect(progresso.vidas.quantidade).toBe(5);
   await expect(page.getByText('Conquista: Reflexo de QA')).toBeVisible();

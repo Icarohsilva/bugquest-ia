@@ -1,4 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
+import { parse } from 'yaml';
 import type { Progresso } from '../src/estado/tipos';
 import { acharFalha, falhou, type Entrada } from '../src/jogo/miniApp';
 import type { Exercicio } from '../src/schemas';
@@ -117,3 +119,23 @@ export const lerSalvo = (page: Page): Promise<{ perfil: { id: string }; progress
         };
       }),
   );
+
+// O sorteio muda a cada partida, então a resposta sai do conteúdo, pela afirmação na tela.
+const base = new URL('../../conteudo/base/', import.meta.url);
+const gabarito = new Map<string, boolean>();
+for (const ilha of readdirSync(base)) {
+  for (const arquivo of readdirSync(new URL(`${ilha}/`, base)).filter((a) => a.startsWith('licao-'))) {
+    for (const e of parse(readFileSync(new URL(`${ilha}/${arquivo}`, base), 'utf8')).exercicios) if (e.tipo === 'verdadeiro-falso') gabarito.set(e.afirmacao, e.resposta);
+  }
+}
+
+/** Responde uma afirmação do modo relâmpago. Precisa do relógio de mentira (page.clock). */
+export async function responderAfirmacao(page: Page, certo: boolean, teclado = false) {
+  const afirmacao = await page.getByRole('heading', { level: 1 }).innerText();
+  expect(gabarito.has(afirmacao), afirmacao).toBe(true);
+  const valor = gabarito.get(afirmacao) === certo;
+  await page.clock.runFor(400);
+  if (teclado) await page.keyboard.press(valor ? 'ArrowLeft' : 'ArrowRight');
+  else await page.getByRole('button', { name: valor ? 'Verdadeiro' : 'Falso' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(afirmacao);
+}
