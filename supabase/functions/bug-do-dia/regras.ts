@@ -2,11 +2,11 @@
 import { desafioDoDia, DURACAO_MAXIMA_MS, PENALIDADE_MS } from './agenda.ts';
 
 /** Menos que isto por acerto não é uma pessoa jogando. */
-const MINIMO_POR_ACERTO_MS = { perguntas: 2_000, 'ache-os-bugs': 3_000 } as const;
+const MINIMO_POR_ACERTO_MS = { perguntas: 2_000, 'ache-os-bugs': 3_000, 'sete-erros': 1_000 } as const;
 const ERROS_MAXIMO = 100;
 
 export interface FimDePartida {
-  /** Números dos bugs achados (Ache os bugs). */
+  /** Números dos bugs ou das diferenças que a pessoa achou (Ache os bugs e 7 erros). */
   achados?: unknown;
   /** Quantidade de respostas certas (Perguntas). */
   acertos?: unknown;
@@ -23,7 +23,7 @@ export function conferirFim(dia: string, duracaoMs: number, fim: FimDePartida): 
   if (!inteiroEntre(erros, 0, ERROS_MAXIMO)) return { ok: false, erro: 'invalido' };
 
   let acertos: number;
-  if (desafio.formato === 'ache-os-bugs') {
+  if (desafio.formato !== 'perguntas') {
     const { achados } = fim;
     if (!Array.isArray(achados) || achados.length > desafio.total || new Set(achados).size !== achados.length) return { ok: false, erro: 'invalido' };
     if (!achados.every((n) => desafio.bugs.includes(n as number))) return { ok: false, erro: 'invalido' };

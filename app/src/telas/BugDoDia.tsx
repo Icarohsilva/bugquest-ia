@@ -1,17 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AcheOsBugs } from '../componentes/AcheOsBugs';
+import { CartaoParaPostar } from '../componentes/CartaoParaPostar';
 import { Confete } from '../componentes/Confete';
 import { Mascote } from '../componentes/Mascote';
 import { PainelRanking } from '../componentes/PainelRanking';
 import { PerguntasDoDia } from '../componentes/PerguntasDoDia';
+import { SeteErros } from '../componentes/SeteErros';
 import { URL_JOGO, URL_RANKING } from '../config';
 import { ilhasBase } from '../conteudo/repositorio';
-import { bugsDoSorteio, SISTEMAS } from '../desafio/sistemas';
+import { apresentar, nomeDoDesafio, respostasDoDesafio } from '../desafio/apresentacao';
+import { SISTEMAS } from '../desafio/sistemas';
 import { useJogo } from '../estado/loja';
 import { respostaCorretaTexto } from '../exercicios/Exercicio';
 import { desafioDoDia, diaBrasilia, msAteViradaBrasilia, numeroDoBug, PENALIDADE_MS, type DesafioSorteado } from '../jogo/agenda';
 import { APELIDO_MAX, conferirApelido } from '../jogo/apelido';
 import { achouOBug, desafiosDoDia, formatarContagem, formatarTempo, gradeEmojis, sequenciaBugDoDia, tempoDaPartida, textoParaCompartilhar, type DesafioDoDia, type ResultadoBugDoDia } from '../jogo/bugDoDia';
+import { svgCartaoResultado } from '../jogo/cartao';
 import { somarDias } from '../jogo/datas';
 import { XP } from '../jogo/niveis';
 import { ErroRanking, iniciarNoRanking } from '../jogo/ranking';
@@ -19,8 +23,6 @@ import { somVitoria } from '../jogo/sons';
 
 const URL_COMPARTILHAR = `${URL_JOGO}#/bug-do-dia`;
 const primeiraLicao = ilhasBase[1]?.licoes[0];
-
-const nomeDoDesafio = (d: DesafioSorteado) => (d.formato === 'perguntas' ? 'Perguntas rápidas ⚡' : `Ache os bugs: ${SISTEMAS[d.sistema].titulo} ${SISTEMAS[d.sistema].emoji}`);
 
 export function TelaBugDoDia() {
   const [dia] = useState(() => diaBrasilia());
@@ -56,21 +58,13 @@ export function TelaBugDoDia() {
 
   // Sem ranking, o tempo só aparece no fim: dá para jogar sem pressa.
   const comTempo = !!partida.ranking;
-  return desafio.formato === 'ache-os-bugs' ? (
-    <AcheOsBugs
-      desafio={desafio}
-      partida={partida}
-      comTempo={comTempo}
-      aoTerminar={(achados, erros) =>
-        terminar(
-          desafio.bugs.map((b) => achados.includes(b)),
-          erros,
-        )
-      }
-    />
-  ) : (
-    <PerguntasDoDia desafios={perguntas} partida={partida} comTempo={comTempo} aoTerminar={(respostas) => terminar(respostas, 0)} />
-  );
+  if (desafio.formato === 'perguntas') return <PerguntasDoDia desafios={perguntas} partida={partida} comTempo={comTempo} aoTerminar={(respostas) => terminar(respostas, 0)} />;
+  const aoTerminar = (achados: number[], erros: number) =>
+    terminar(
+      desafio.bugs.map((b) => achados.includes(b)),
+      erros,
+    );
+  return desafio.formato === 'sete-erros' ? <SeteErros desafio={desafio} partida={partida} comTempo={comTempo} aoTerminar={aoTerminar} /> : <AcheOsBugs desafio={desafio} partida={partida} comTempo={comTempo} aoTerminar={aoTerminar} />;
 }
 
 function Inicio({ dia, numero, desafio, sequencia, temPerfil }: { dia: string; numero: number; desafio: DesafioSorteado; sequencia: number; temPerfil: boolean }) {
@@ -79,7 +73,7 @@ function Inicio({ dia, numero, desafio, sequencia, temPerfil }: { dia: string; n
   const [apelido, setApelido] = useState(ultimoApelido ?? '');
   const [erro, setErro] = useState('');
   const [ocupado, setOcupado] = useState(false);
-  const sistema = desafio.formato === 'ache-os-bugs' ? SISTEMAS[desafio.sistema] : null;
+  const { formato, tema, emoji } = apresentar(desafio);
 
   const comecar = (ranking?: { codigo: string; apelido: string }) => abrir({ dia, formato: desafio.formato, inicioMs: Date.now(), achados: [], respostas: [], erros: 0, ranking });
 
@@ -102,23 +96,22 @@ function Inicio({ dia, numero, desafio, sequencia, temPerfil }: { dia: string; n
       <h1 id="bdd" className="titulo-tela">
         🐞 Bug do Dia #{numero}
       </h1>
-      {sistema ? (
-        <>
-          <p className="text-xl font-extrabold">
-            {sistema.emoji} {sistema.titulo}
-          </p>
-          <p className="max-w-md">
-            Este sistema tem <strong>{desafio.total} bugs escondidos</strong>. {sistema.resumo} Compare com as regras e aponte o que está errado.
-          </p>
-        </>
-      ) : (
-        <>
-          <p className="text-xl font-extrabold">⚡ Perguntas rápidas</p>
-          <p className="max-w-md">{desafio.total} perguntas de testes de software contra o relógio. A última é o bug do dia: será que você acha?</p>
-        </>
+      <p className="text-xl font-extrabold">
+        {emoji} {tema || formato}
+      </p>
+      {desafio.formato === 'ache-os-bugs' && (
+        <p className="max-w-md">
+          Este sistema tem <strong>{desafio.total} bugs escondidos</strong>. {SISTEMAS[desafio.sistema].resumo} Compare com as regras e aponte o que está errado.
+        </p>
       )}
+      {desafio.formato === 'sete-erros' && (
+        <p className="max-w-md">
+          A tela ficou pronta, mas <strong>{desafio.total} coisas saíram diferentes do combinado</strong>. Compare as duas versões e toque no que está errado.
+        </p>
+      )}
+      {desafio.formato === 'perguntas' && <p className="max-w-md">{desafio.total} perguntas de testes de software contra o relógio. A última é o bug do dia: será que você acha?</p>}
       <ul className="ajuda grid gap-1">
-        <li>⏱️ Uns 2 minutos{sistema && `, e cada erro soma ${PENALIDADE_MS / 1000} segundos`}</li>
+        <li>⏱️ Uns 2 minutos{tema && `, e cada toque errado soma ${PENALIDADE_MS / 1000} segundos`}</li>
         <li>❤️ Não gasta vidas{!temPerfil && ' e não precisa de cadastro'}</li>
       </ul>
       {sequencia > 0 && <p className="font-extrabold text-amber-700 dark:text-amber-300">🔥 {sequencia} dia(s) seguidos no Bug do Dia</p>}
@@ -174,14 +167,17 @@ function Inicio({ dia, numero, desafio, sequencia, temPerfil }: { dia: string; n
 
 function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }: { dia: string; resultado: ResultadoBugDoDia; desafio: DesafioSorteado; perguntas: DesafioDoDia[]; sequencia: number; temPerfil: boolean }) {
   const { numero, respostas, tempoMs } = resultado;
-  const caca = resultado.formato === 'ache-os-bugs' && desafio.formato === 'ache-os-bugs' ? desafio : null;
-  const bugs = caca ? bugsDoSorteio(SISTEMAS[caca.sistema], caca.bugs) : [];
+  const caca = resultado.formato === desafio.formato && desafio.formato !== 'perguntas' ? desafio : null;
+  const bugs = caca ? respostasDoDesafio(caca) : [];
+  const oQue = caca?.formato === 'sete-erros' ? 'erros' : 'bugs';
   const achados = caca ? caca.bugs.filter((_, i) => respostas[i]) : [];
   const acertos = respostas.filter(Boolean).length;
   const achou = achouOBug(resultado);
-  const titulo = !caca ? (achou ? 'Você achou o Bug do Dia!' : 'O bug escapou hoje') : acertos === bugs.length ? 'Você achou todos os bugs!' : achou ? `Você achou ${acertos} de ${bugs.length} bugs` : 'Os bugs escaparam hoje';
+  const amanha = desafioDoDia(somarDias(dia, 1));
+  const titulo = !caca ? (achou ? 'Você achou o Bug do Dia!' : 'O bug escapou hoje') : acertos === bugs.length ? `Você achou todos os ${oQue}!` : achou ? `Você achou ${acertos} de ${bugs.length} ${oQue}` : `Os ${oQue} escaparam hoje`;
   const texto = textoParaCompartilhar(resultado, URL_COMPARTILHAR);
   const [aviso, setAviso] = useState('');
+  const [cartao, setCartao] = useState(false);
   const [falta, setFalta] = useState(() => msAteViradaBrasilia());
   useEffect(() => {
     const t = setInterval(() => setFalta(msAteViradaBrasilia()), 1000);
@@ -217,7 +213,7 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
         <h1 id="res" className="titulo-tela">
           {titulo}
         </h1>
-        <p className="text-4xl tracking-widest" aria-label={`Bug do Dia número ${numero}: ${acertos} de ${respostas.length} acertos`}>
+        <p className={respostas.length > 5 ? 'text-3xl whitespace-nowrap' : 'text-4xl tracking-widest'} aria-label={`Bug do Dia número ${numero}: ${acertos} de ${respostas.length} acertos`}>
           {gradeEmojis(respostas)}
         </p>
         {tempoMs !== undefined && (
@@ -236,6 +232,9 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
           <button type="button" className="botao-secundario" onClick={copiar}>
             Copiar texto
           </button>
+          <button type="button" className="botao-secundario" onClick={() => setCartao(true)}>
+            📸 Criar imagem
+          </button>
           <a className="botao-secundario" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(URL_COMPARTILHAR)}`} target="_blank" rel="noopener noreferrer">
             Postar no LinkedIn
           </a>
@@ -249,9 +248,13 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
         <p className="ajuda">
           Próximo bug em <strong className="font-mono text-base">{formatarContagem(falta)}</strong>
           <br />
-          Amanhã: <strong>{nomeDoDesafio(desafioDoDia(somarDias(dia, 1)))}</strong>
+          Amanhã: <strong>
+            {nomeDoDesafio(amanha)} {apresentar(amanha).emoji}
+          </strong>
         </p>
       </section>
+
+      {cartao && <CartaoParaPostar nivel="h2" nome={`Bug do Dia #${numero}`} svg={svgCartaoResultado(resultado, dia, apresentar(desafio))} texto={texto} arquivo={`bug-do-dia-${numero}.png`} aoFechar={() => setCartao(false)} />}
 
       {URL_RANKING && <PainelRanking dia={dia} resultado={resultado} achados={achados} />}
 
@@ -282,7 +285,7 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
         <summary className="cursor-pointer font-extrabold">Ver as respostas de hoje</summary>
         <ol className="mt-3 grid gap-3">
           {bugs.map((b, i) => (
-            <li key={b.id} className="rounded-2xl border-2 border-slate-200 p-3 dark:border-slate-700">
+            <li key={b.frase} className="rounded-2xl border-2 border-slate-200 p-3 dark:border-slate-700">
               <p className="font-bold">
                 {respostas[i] ? '🟩' : '🟥'} {b.frase}
               </p>

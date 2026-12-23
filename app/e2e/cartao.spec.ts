@@ -15,7 +15,7 @@ test('cria o cartão de uma conquista: imagem 1080x1350 e texto do post com o li
   await expect(galeria.getByRole('button', { name: /Criar cartão para postar/ })).toHaveCount(1);
   await galeria.getByRole('button', { name: 'Criar cartão para postar: Explorador(a) de URL' }).click();
 
-  const painel = page.locator('section[aria-labelledby="cartao-conquista"]');
+  const painel = page.locator('section[aria-labelledby="cartao-para-postar"]');
   await expect(painel.getByRole('heading', { name: /Cartão para postar: Explorador\(a\) de URL/ })).toBeFocused();
   await expect(painel.getByRole('img', { name: /Prévia do cartão/ })).toBeVisible();
   // A secreta não conta como achar.

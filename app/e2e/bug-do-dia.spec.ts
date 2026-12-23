@@ -1,7 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { alvosDe } from '../src/desafio/sete-erros/motor';
+import { TELAS_DOS_ERROS } from '../src/desafio/sete-erros/telas';
 import { bugsDoSorteio, SISTEMAS } from '../src/desafio/sistemas';
-import { desafioDoDia, INICIO_ACHE_OS_BUGS, SISTEMAS_DO_DIA } from '../src/jogo/agenda';
+import { desafioDoDia, INICIO_ACHE_OS_BUGS, SISTEMAS_DO_DIA, TELAS_SETE_ERROS } from '../src/jogo/agenda';
 import { somarDias } from '../src/jogo/datas';
 import { fazerOnboarding } from './ajudantes';
 
@@ -127,6 +130,78 @@ test('com o ranking fora do ar, dá para jogar e desistir', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Você achou 1 de 3 bugs' })).toBeVisible();
   await page.getByText('Ver as respostas de hoje').click();
   await expect(page.locator('details li')).toHaveCount(3);
+});
+
+const diaDaTela = (id: string) => {
+  for (let dia = INICIO_ACHE_OS_BUGS; ; dia = somarDias(dia, 1)) {
+    const d = desafioDoDia(dia);
+    if (d.formato === 'sete-erros' && d.tela === id) return { dia, numeros: d.bugs, alvos: d.bugs.map((n) => alvosDe(TELAS_DOS_ERROS[d.tela].diferencas[n])) };
+  }
+};
+const sobraNaLargura = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+for (const id of TELAS_SETE_ERROS) {
+  test(`7 erros: ${id}, do começo ao resultado`, async ({ page }) => {
+    const { dia, alvos } = diaDaTela(id);
+    const pedidos = await simularRanking(page);
+    await abrirNoDia(page, dia);
+    await expect(page.getByText('7 coisas saíram diferentes do combinado')).toBeVisible();
+    await page.getByRole('button', { name: 'Jogar sem ranking' }).click();
+    await expect(page.getByRole('heading', { name: 'Toque no que ficou diferente' })).toBeFocused();
+    expect(await violacoes(page)).toEqual([]);
+    expect(await sobraNaLargura(page)).toBe(0);
+
+    // Cada diferença pode ser achada em qualquer um dos seus pedaços: aqui, sempre o último.
+    for (const [i, a] of alvos.entries()) {
+      await page.locator(`[data-parte="${a.at(-1)}"]`).click();
+      if (i === 2) expect(await violacoes(page)).toEqual([]);
+    }
+    await expect(page.getByRole('heading', { name: 'Você achou todos os erros!' })).toBeVisible();
+    await page.getByText('Ver as respostas de hoje').click();
+    await expect(page.locator('details li')).toHaveCount(7);
+    expect(await sobraNaLargura(page)).toBe(0);
+    expect(pedidos).toEqual([]);
+  });
+}
+
+test('7 erros valendo ranking, só com o teclado, e imagem do resultado', async ({ page }) => {
+  const { dia, numeros, alvos } = diaDaTela('clima');
+  const pedidos = await simularRanking(page);
+  await abrirNoDia(page, dia);
+  await page.getByLabel('Apelido no ranking').fill('ana_qa');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('timer')).toBeVisible();
+
+  // Um toque no que está igual soma 10 segundos; repetir um acerto não custa nada.
+  const igual = TELAS_DOS_ERROS.clima.fileiras.flat().find((p) => !alvos.flat().includes(p.id))!;
+  const teclar = async (parte: string) => {
+    await page.locator(`[data-parte="${parte}"]`).focus();
+    await page.keyboard.press('Enter');
+  };
+  await teclar(igual.id);
+  await expect(page.getByText(/está igual ao combinado\. \+10 s/)).toBeVisible();
+  await teclar(alvos[0][0]);
+  await teclar(alvos[0][0]);
+  await expect(page.getByText('Este você já achou.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('1 de 7 erros achados')).toBeVisible();
+  for (const a of alvos.slice(1)) await teclar(a[0]);
+
+  await expect(page.getByText('Você está em 12º de 87 hoje.')).toBeVisible();
+  const fim = pedidos.find((p) => p.acao === 'terminar')!;
+  const emOrdem = (n: number[]) => [...n].sort((a, b) => a - b);
+  expect({ ...fim, achados: emOrdem(fim.achados as number[]) }).toEqual({ acao: 'terminar', codigo: 'codigo-de-teste', apelido: 'ana_qa', erros: 1, achados: emOrdem(numeros) });
+
+  await page.getByRole('button', { name: 'Criar imagem' }).click();
+  await expect(page.getByRole('heading', { name: /Cartão para postar: Bug do Dia #/ })).toBeFocused();
+  await expect(page.getByRole('img', { name: /Prévia do cartão/ })).toContainText('ana_qa · 12º de 87 no ranking');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar imagem' }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^bug-do-dia-\d+\.png$/);
+  const png = readFileSync((await download.path())!);
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1350]);
+  expect(await sobraNaLargura(page)).toBe(0);
+  await page.waitForTimeout(400);
+  expect(await violacoes(page)).toEqual([]);
 });
 
 test('segunda-feira tem perguntas, sem cadastro', async ({ page, context }) => {

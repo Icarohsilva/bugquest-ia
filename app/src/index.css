@@ -52,7 +52,7 @@ body {
   @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-extrabold uppercase tracking-wide transition active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility botao-primario {
-  @apply botao bg-uva-600 text-white shadow-[0_4px_0_var(--color-uva-800)] hover:bg-uva-500 active:shadow-none;
+  @apply botao bg-uva-600 text-white shadow-[0_4px_0_var(--color-uva-800)] hover:bg-uva-700 active:shadow-none;
 }
 @utility botao-sucesso {
   @apply botao bg-limao-500 text-slate-900 shadow-[0_4px_0_var(--color-limao-700)] hover:bg-limao-400 active:shadow-none;

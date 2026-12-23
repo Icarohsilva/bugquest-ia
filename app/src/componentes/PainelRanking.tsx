@@ -35,7 +35,7 @@ export function PainelRanking({ dia, resultado, achados }: { dia: string; result
     if (!meu) return;
     const acertos = resultado.respostas.filter(Boolean).length;
     try {
-      const r = await mostrar(terminarNoRanking({ codigo: meu.codigo, apelido: meu.apelido, erros: resultado.erros ?? 0, ...(resultado.formato === 'ache-os-bugs' ? { achados } : { acertos }) }));
+      const r = await mostrar(terminarNoRanking({ codigo: meu.codigo, apelido: meu.apelido, erros: resultado.erros ?? 0, ...(resultado.formato === 'perguntas' ? { acertos } : { achados }) }));
       if (r.voce) atualizar(dia, { estado: 'dentro', posicao: r.voce.posicao, jogadores: r.jogadores }, r.voce.tempoMs);
       else atualizar(dia, { estado: 'fora', motivo: 'Para entrar no ranking, é preciso acertar pelo menos um.' });
     } catch (e) {
