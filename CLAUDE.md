@@ -11,7 +11,7 @@ Este repositório é o **BugQuest.IA**, um jogo local de aprendizado (estilo Duo
 2. **A grade é só mapa de temas.** Todo conteúdo é original ou vem de fontes abertas citadas. Não copie textos, aulas, marcas, logos nem nomes de professores de nenhum curso.
 3. **Nada de segredo no repositório.** Chaves e tokens ficam em `.env.local` (ignorado) ou no navegador. Nunca escreva chaves em arquivos versionados.
 4. **Fontes externas sempre verificadas.** Cada fonte tem link, data de verificação, preço e indicação de certificado. Não invente cursos, URLs nem preços. Se não conseguir verificar abrindo a página, **não inclua**.
-5. **Dados do aluno ficam na máquina dele.** `meu-progresso/` é ignorado pelo git. Só vai para `alunos/<usuario>/` o que o aluno escolheu publicar (use `npm run exportar-publico`).
+5. **Dados do aluno ficam na máquina dele.** `meu-progresso/` é ignorado pelo git. Só vai para `alunos/<usuario>/` o que o aluno escolheu publicar (use `npm run exportar-publico`). Não há telemetria. **Única exceção:** quem escolhe "Jogar valendo ranking" no Bug do Dia envia apelido, tempo, acertos e erros para o ranking (`supabase/`), e pode apagar quando quiser. Não envie mais nada sem o mantenedor aprovar.
 6. **Sempre passo a passo.** Ao orientar o aluno, use passos numerados: onde clicar, o que digitar e como confirmar que deu certo.
 
 ## Mapa do repositório
@@ -23,6 +23,8 @@ Este repositório é o **BugQuest.IA**, um jogo local de aprendizado (estilo Duo
 - `curadoria/fontes-verificadas.yaml`: fontes externas verificadas.
 - `app/src/ia/prompts/*.md`: prompts versionados do Curador, Reforço, Avaliador e nota de prompt. **No Modo B, siga as mesmas instruções desses prompts.**
 - `app-referencia/`: a Loja Bugada (`npm run loja`), loja fictícia com defeitos plantados. A especificação está em `app-referencia/ESPECIFICACAO.md`.
+- `supabase/`: ranking do Bug do Dia (função e banco) e a agenda dos desafios, que o jogo e o servidor compartilham. Mudou a agenda ou as regras? Publique a função de novo (veja `supabase/README.md`).
+- `app/src/desafio/`: os mini sistemas do "Ache os bugs". Cada um tem 10 bugs em ordem fixa e um teste que prova todos os trios.
 - `meu-progresso/`: dados locais do aluno (espelho de `progresso.json`, ilhas geradas, entregas e resultados).
 
 ## Arquivos que o jogo lê no Modo B

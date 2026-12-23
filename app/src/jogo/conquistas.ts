@@ -1,3 +1,4 @@
+import { achouOBug } from './bugDoDia';
 import type { Progresso } from '../estado/tipos';
 
 export interface Conquista {
@@ -46,7 +47,7 @@ export const CONQUISTAS: Conquista[] = [
   { id: 'nota-dez', titulo: 'Banca impressionada', descricao: 'Tirou nota 9 ou mais numa avaliação prática.', emoji: '🎓', checar: (p) => p.avaliacoes.some((a) => a.nota >= 9) },
   { id: 'primeiro-certificado', titulo: 'Para o LinkedIn', descricao: 'Recebeu o primeiro certificado.', emoji: '📜', checar: (p) => p.certificados.length >= 1 },
   { id: 'bug-do-dia', titulo: 'Caçador(a) do dia', descricao: 'Jogou o primeiro Bug do Dia.', emoji: '🗓️', checar: (p) => Object.keys(p.bugDoDia ?? {}).length >= 1 },
-  { id: 'bug-do-dia-7', titulo: 'Faro de bug', descricao: 'Achou o bug em 7 Bugs do Dia.', emoji: '🔎', daCongelamento: true, checar: (p) => Object.values(p.bugDoDia ?? {}).filter((r) => r.respostas.at(-1)).length >= 7 },
+  { id: 'bug-do-dia-7', titulo: 'Faro de bug', descricao: 'Achou o bug em 7 Bugs do Dia.', emoji: '🔎', daCongelamento: true, checar: (p) => Object.values(p.bugDoDia ?? {}).filter(achouOBug).length >= 7 },
   { id: 'cacada-1', titulo: 'Primeira presa', descricao: 'Achou o primeiro defeito escondido na Loja Bugada.', emoji: '🪲', checar: (p) => achadosCacada(p) >= 1 },
   { id: 'cacada-5', titulo: 'Caçador(a) de bugs', descricao: 'Achou 5 defeitos escondidos na Loja Bugada.', emoji: '🏹', daCongelamento: true, checar: (p) => achadosCacada(p) >= 5 },
   { id: 'cacada-10', titulo: 'Lupa de ouro', descricao: 'Achou 10 defeitos escondidos na Loja Bugada.', emoji: '🥇', checar: (p) => achadosCacada(p) >= 10 },

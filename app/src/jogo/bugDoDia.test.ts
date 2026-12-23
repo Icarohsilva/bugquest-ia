@@ -2,15 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { ilhasBase } from '../conteudo/repositorio';
 import { mesclarPersistido, progressoInicial, useJogo } from '../estado/loja';
 import { licoesFeitas } from '../estado/seletores';
-import { desafiosDoDia, formatarContagem, gradeEmojis, msAteOProximo, numeroDoBug, sequenciaBugDoDia, textoParaCompartilhar, TOTAL_BUG_DO_DIA, type ResultadoBugDoDia } from './bugDoDia';
+import { achouOBug, desafiosDoDia, formatarContagem, formatarTempo, gradeEmojis, sequenciaBugDoDia, tempoDaPartida, textoParaCompartilhar, TOTAL_BUG_DO_DIA, type PartidaDoDia, type ResultadoBugDoDia } from './bugDoDia';
+import { diaLocal } from './datas';
 
 describe('Bug do Dia', () => {
-  it('numera a partir de 22/12/2026', () => {
-    expect(numeroDoBug('2026-12-22')).toBe(1);
-    expect(numeroDoBug('2027-01-01')).toBe(11);
-    expect(numeroDoBug('2026-12-01')).toBe(1);
-  });
-
   it('sorteia os mesmos desafios para todo mundo no mesmo dia', () => {
     const a = desafiosDoDia('2026-12-25', ilhasBase).map((d) => d.exercicio.id);
     const b = desafiosDoDia('2026-12-25', ilhasBase).map((d) => d.exercicio.id);
@@ -46,8 +41,30 @@ describe('Bug do Dia', () => {
     expect(sequenciaBugDoDia(registro, '2027-01-05')).toBe(0);
   });
 
+  it('mostra tempo e posição no texto do "Ache os bugs", sem dizer o que são os bugs', () => {
+    const r = { numero: 9, formato: 'ache-os-bugs' as const, respostas: [true, true, true], tempoMs: 102_400 };
+    expect(textoParaCompartilhar(r, 'x').split('\n')[0]).toBe('Bug do Dia #9 · 3/3 em 1:42');
+    const ranking = { codigo: 'segredo', apelido: 'ana', estado: 'dentro' as const, posicao: 12, jogadores: 87 };
+    const t = textoParaCompartilhar({ ...r, ranking }, 'x');
+    expect(t).toContain('3/3 em 1:42 · 12º no ranking');
+    expect(t).toContain('Você acha os 3 bugs?');
+    expect(t).not.toContain('segredo');
+    expect(textoParaCompartilhar({ ...r, ranking: { ...ranking, estado: 'fora' } }, 'x')).not.toContain('ranking');
+  });
+
+  it('soma 10 segundos por erro ao tempo', () => {
+    expect(tempoDaPartida({ inicioMs: 1000, erros: 2 }, 61_000)).toBe(80_000);
+    expect(formatarTempo(80_000)).toBe('1:20');
+    expect(formatarTempo(605_000)).toBe('10:05');
+  });
+
+  it('sabe se a pessoa achou o bug em cada formato', () => {
+    expect(achouOBug({ respostas: [true, false] })).toBe(false);
+    expect(achouOBug({ formato: 'ache-os-bugs', respostas: [true, false, false] })).toBe(true);
+    expect(achouOBug({ formato: 'ache-os-bugs', respostas: [false, false, false] })).toBe(false);
+  });
+
   it('conta o tempo até o próximo bug', () => {
-    expect(msAteOProximo(new Date(2027, 0, 1, 23, 59, 0))).toBe(60_000);
     expect(formatarContagem(3_723_000)).toBe('01:02:03');
   });
 
@@ -58,11 +75,28 @@ describe('Bug do Dia', () => {
     registrar({ dia: '2027-01-05', numero: 15, respostas: [false, false, false, false, false], minutos: 2 });
     const p = useJogo.getState().progresso;
     expect(p.bugDoDia['2027-01-05'].respostas).toEqual([true, true, false, true, true]);
-    expect(p.xp.filter((e) => e.motivo.startsWith('bug-do-dia'))).toEqual([{ data: '2027-01-05', xp: 55, motivo: 'bug-do-dia:15' }]);
-    expect(p.ofensiva.ultimoDia).toBe('2027-01-05');
+    expect(p.xp.filter((e) => e.motivo.startsWith('bug-do-dia'))).toEqual([{ data: diaLocal(), xp: 55, motivo: 'bug-do-dia:15' }]);
+    expect(p.ofensiva.ultimoDia).toBe(diaLocal());
     expect(p.conquistas['bug-do-dia']).toBeDefined();
     expect(Object.keys(p.licoes)).toHaveLength(0);
     expect(licoesFeitas(p, ilhasBase[1])).toBe(0);
+  });
+
+  it('guarda a partida em andamento e a fecha ao registrar o resultado', () => {
+    useJogo.setState({ progresso: progressoInicial(), notificacoes: [] });
+    const partida: PartidaDoDia = { dia: '2027-01-06', formato: 'ache-os-bugs', inicioMs: 1, achados: [], respostas: [], erros: 0, ranking: { codigo: 'c1', apelido: 'ana_qa' } };
+    const j = useJogo.getState();
+    j.abrirPartidaDoDia(partida);
+    j.atualizarPartidaDoDia({ achados: [4], erros: 1 });
+    expect(useJogo.getState().progresso.partidaDoDia).toMatchObject({ achados: [4], erros: 1, ranking: { codigo: 'c1' } });
+    expect(useJogo.getState().progresso.apelidoRanking).toBe('ana_qa');
+    j.registrarBugDoDia({ dia: '2027-01-06', numero: 16, formato: 'ache-os-bugs', respostas: [true, false, false], tempoMs: 9, erros: 1, ranking: { codigo: 'c1', apelido: 'ana_qa', estado: 'enviando' }, minutos: 1 });
+    expect(useJogo.getState().progresso.partidaDoDia).toBeUndefined();
+    j.atualizarRankingDoDia('2027-01-06', { estado: 'dentro', posicao: 2 }, 12);
+    expect(useJogo.getState().progresso.bugDoDia['2027-01-06']).toMatchObject({ tempoMs: 12, ranking: { estado: 'dentro', posicao: 2, apelido: 'ana_qa' } });
+    j.esquecerRanking();
+    expect(useJogo.getState().progresso.bugDoDia['2027-01-06'].ranking).toBeUndefined();
+    expect(useJogo.getState().progresso.bugDoDia['2027-01-06'].respostas).toEqual([true, false, false]);
   });
 
   it('abre dados antigos sem bugDoDia', () => {

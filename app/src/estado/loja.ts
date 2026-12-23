@@ -16,6 +16,8 @@ import { agendarErro, responderRevisao } from '../jogo/revisao';
 import { atualizarVidas, MAX_VIDAS } from '../jogo/vidas';
 import { armazenamentoLocal, salvarArquivoLocal } from './armazenamento';
 import { resultadoAtual } from './resultados';
+import { sairDoRanking } from '../jogo/ranking';
+import type { PartidaDoDia, RankingDoDia, ResultadoBugDoDia } from '../jogo/bugDoDia';
 import type { CertificadoExterno, Configuracoes, EntregaPendente, GastoTokens, ItemRevisao, Perfil, Progresso, Segredos } from './tipos';
 
 export const VERSAO_DADOS = 1;
@@ -91,7 +93,14 @@ interface EstadoJogo {
   concluirLicao: (args: { ilha: number; licao: string; pontuacao: number; perfeita: boolean; minutos: number; desde?: string }) => void;
   concluirRevisao: (minutos: number) => void;
   /** Guarda o Bug do Dia (uma vez por dia) e dá XP; conta para a ofensiva. */
-  registrarBugDoDia: (args: { dia: string; numero: number; respostas: boolean[]; minutos: number }) => void;
+  registrarBugDoDia: (args: { dia: string; minutos: number } & Omit<ResultadoBugDoDia, 'em'>) => void;
+  /** Começa a partida de hoje (ou descarta a que estava aberta, com null). */
+  abrirPartidaDoDia: (p: PartidaDoDia | null) => void;
+  atualizarPartidaDoDia: (mudanca: Partial<Pick<PartidaDoDia, 'achados' | 'respostas' | 'erros'>>) => void;
+  /** Guarda o que o servidor respondeu sobre a partida daquele dia. */
+  atualizarRankingDoDia: (dia: string, mudanca: Partial<RankingDoDia>, tempoMs?: number) => void;
+  /** Esquece as partidas que foram apagadas do ranking. */
+  esquecerRanking: () => void;
   /** Bug escondido achado: desbloqueia a conquista secreta (uma vez). */
   acharSegredo: (id: IdSegredo) => void;
   /** Caçada na Loja Bugada: guarda um relato novo e devolve o id. */
@@ -233,22 +242,37 @@ export const useJogo = create<EstadoJogo>()(
           espelhar();
         },
 
-        registrarBugDoDia: ({ dia, numero, respostas, minutos }) => {
+        registrarBugDoDia: ({ dia, minutos, ...resultado }) => {
+          // O desafio é do dia de Brasília; estudo, XP e ofensiva seguem o dia do aluno.
+          const hoje = diaLocal();
           set((s) => {
             const p = s.progresso;
             if (p.bugDoDia[dia]) return {};
-            const acertos = respostas.filter(Boolean).length;
+            const acertos = resultado.respostas.filter(Boolean).length;
             const base: Progresso = {
               ...p,
-              bugDoDia: { ...p.bugDoDia, [dia]: { numero, respostas, em: new Date().toISOString() } },
-              xp: [...p.xp, { data: dia, xp: acertos * XP.acerto + XP.bugDoDia, motivo: `bug-do-dia:${numero}` }],
-              ofensiva: registrarEstudo(p.ofensiva, dia),
-              minutosPorDia: { ...p.minutosPorDia, [dia]: (p.minutosPorDia[dia] ?? 0) + Math.max(1, Math.round(minutos)) },
+              bugDoDia: { ...p.bugDoDia, [dia]: { ...resultado, em: new Date().toISOString() } },
+              partidaDoDia: undefined,
+              xp: [...p.xp, { data: hoje, xp: acertos * XP.acerto + XP.bugDoDia, motivo: `bug-do-dia:${resultado.numero}` }],
+              ofensiva: registrarEstudo(p.ofensiva, hoje),
+              minutosPorDia: { ...p.minutosPorDia, [hoje]: (p.minutosPorDia[hoje] ?? 0) + Math.min(30, Math.max(1, Math.round(minutos))) },
             };
             const { progresso, novas } = comConquistas(base);
             return { progresso, notificacoes: [...s.notificacoes, ...notificarConquistas(novas)] };
           });
         },
+
+        abrirPartidaDoDia: (partida) =>
+          set((s) => ({ progresso: { ...s.progresso, partidaDoDia: partida ?? undefined, apelidoRanking: partida?.ranking?.apelido ?? s.progresso.apelidoRanking } })),
+        atualizarPartidaDoDia: (mudanca) => set((s) => (s.progresso.partidaDoDia ? { progresso: { ...s.progresso, partidaDoDia: { ...s.progresso.partidaDoDia, ...mudanca } } } : {})),
+        atualizarRankingDoDia: (dia, mudanca, tempoMs) =>
+          set((s) => {
+            const r = s.progresso.bugDoDia[dia];
+            if (!r?.ranking) return {};
+            return { progresso: { ...s.progresso, bugDoDia: { ...s.progresso.bugDoDia, [dia]: { ...r, tempoMs: tempoMs ?? r.tempoMs, ranking: { ...r.ranking, ...mudanca } } } } };
+          }),
+        esquecerRanking: () =>
+          set((s) => ({ progresso: { ...s.progresso, apelidoRanking: undefined, bugDoDia: Object.fromEntries(Object.entries(s.progresso.bugDoDia).map(([dia, r]) => [dia, { ...r, ranking: undefined }])) } })),
 
         concluirRevisao: (minutos) => {
           const hoje = diaLocal();
@@ -373,7 +397,12 @@ export const useJogo = create<EstadoJogo>()(
         dispensarNotificacao: (id) => set((s) => ({ notificacoes: s.notificacoes.filter((n) => n.id !== id) })),
         notificar: (n) => set((s) => ({ notificacoes: [...s.notificacoes, { ...n, id: ++contadorNotificacao }] })),
         importarProgresso: ({ perfil, config, progresso }) => set({ perfil, config: { ...configuracoesPadrao(), ...config }, progresso: { ...progressoInicial(), ...progresso } }),
-        apagarTudo: () => set({ perfil: null, config: configuracoesPadrao(), segredos: { chaves: {} }, progresso: progressoInicial(), notificacoes: [] }),
+        apagarTudo: () => {
+          // Quem apaga tudo também sai do ranking (se o servidor responder).
+          const codigos = Object.values(get().progresso.bugDoDia).flatMap((r) => (r.ranking ? [r.ranking.codigo] : []));
+          if (codigos.length) void sairDoRanking(codigos).catch(() => {});
+          set({ perfil: null, config: configuracoesPadrao(), segredos: { chaves: {} }, progresso: progressoInicial(), notificacoes: [] });
+        },
       };
     },
     {

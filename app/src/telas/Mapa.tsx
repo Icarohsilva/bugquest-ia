@@ -3,7 +3,9 @@ import { BugoClicavel } from '../componentes/BugoClicavel';
 import { grade } from '../conteudo/repositorio';
 import { useJogo, xpTotal } from '../estado/loja';
 import { conteudoDaIlha, ilhaAtual, ilhaDesbloqueada, ilhasConcluidas, licoesFeitas, revisoesPendentes, useConteudoLocal } from '../estado/seletores';
-import { numeroDoBug, sequenciaBugDoDia, gradeEmojis } from '../jogo/bugDoDia';
+import { SISTEMAS } from '../desafio/sistemas';
+import { desafioDoDia, diaBrasilia, numeroDoBug } from '../jogo/agenda';
+import { gradeEmojis, sequenciaBugDoDia } from '../jogo/bugDoDia';
 import { diaLocal } from '../jogo/datas';
 import { diasSemEstudar } from '../jogo/mentor';
 import { nivelPorXP } from '../jogo/niveis';
@@ -21,7 +23,8 @@ export function Mapa() {
   const nivel = nivelPorXP(xpTotal(progresso));
   const parado = diasSemEstudar(progresso, diaLocal());
   const pend = revisoesPendentes(progresso, locais, locaisReforco);
-  const hoje = diaLocal();
+  const hoje = diaBrasilia();
+  const desafio = desafioDoDia(hoje);
   const bugHoje = progresso.bugDoDia?.[hoje];
   const seqBug = sequenciaBugDoDia(progresso.bugDoDia ?? {}, hoje);
   const achadosCacada = Object.keys(progresso.cacada?.achados ?? {}).length;
@@ -74,7 +77,7 @@ export function Mapa() {
         <span className="flex-1">
           <span className="block text-xs font-extrabold tracking-wide text-rose-700 uppercase dark:text-rose-300">Desafio diário{seqBug > 0 && ` · 🔥 ${seqBug} dia(s)`}</span>
           <span className="block text-lg font-extrabold">Bug do Dia #{numeroDoBug(hoje)}</span>
-          <span className="ajuda block">{bugHoje ? `Feito hoje: ${gradeEmojis(bugHoje.respostas)} · ver e compartilhar` : '5 desafios, 2 minutos, iguais para todo mundo'}</span>
+          <span className="ajuda block">{bugHoje ? `Feito hoje: ${gradeEmojis(bugHoje.respostas)} · ver e compartilhar` : desafio.formato === 'perguntas' ? '5 perguntas contra o relógio' : `Ache os 3 bugs: ${SISTEMAS[desafio.sistema].titulo} ${SISTEMAS[desafio.sistema].emoji}`}</span>
         </span>
       </a>
 

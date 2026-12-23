@@ -1,6 +1,6 @@
 # Bug do Dia imersivo: desenho
 
-Data: 2026-12-23. Situação: **aguardando aprovação do mantenedor**.
+Data: 2026-12-23. Situação: **aprovado em 23/12**, com 6 mini sistemas e o ranking no projeto Supabase de jogos do mantenedor. Etapa 1 construída.
 
 ## Por quê
 
@@ -64,7 +64,7 @@ Agenda fixa por semana, para criar expectativa: segunda, perguntas; terça, quin
 
 Cada mini sistema é escrito uma vez com cerca de 10 bugs que ligam e desligam separadamente. A data sorteia o sistema e os bugs do dia, como já acontece hoje com as perguntas. Com 10 bugs, um sistema rende 120 trios, então não é preciso escrever um desafio por dia. O mesmo sistema não aparece em dois dias seguidos do formato.
 
-Primeiros três: carrinho de cafeteria (preço, quantidade, cupom, total), formulário de cadastro (campos obrigatórios, limites, senha) e um joguinho original de clicar em alvos (pontos, vidas, tempo). Um teste automático garante que cada bug muda o comportamento e que, com todos desligados, o sistema segue a especificação.
+Primeiros seis: carrinho de cafeteria, formulário de cadastro, caixa eletrônico, bilheteria de cinema e dois joguinhos originais, Pega-Estrela e o do robô. Os dois jogos são por jogada, e não por tempo, para funcionarem com teclado e leitor de tela. A agenda passa pelos 6 antes de repetir, e nenhum bug se repete nas 3 primeiras semanas. Um teste automático garante que cada bug muda o comportamento e que, com todos desligados, o sistema segue a especificação.
 
 ### Escreva o teste: o limite
 
@@ -81,7 +81,7 @@ A tela diz que é uma simulação. O teste já vem começado e, no celular, bot�
 - Apontar errado soma 10 segundos.
 - Ordem do ranking: mais acertos, depois menor tempo (com as penalidades), depois quem terminou antes.
 - Vale a primeira partida do dia em cada navegador. Depois dela, a pessoa vê as respostas.
-- Partida com mais de 30 minutos termina fora do ranking.
+- Partida com mais de 30 minutos, ou sem nenhum acerto, termina fora do ranking.
 - O dia vira à meia-noite de Brasília para todo mundo. Hoje vira no horário do aparelho, o que daria rankings diferentes.
 - XP, sequência e conquistas continuam. O histórico já salvo é mantido.
 
@@ -99,11 +99,11 @@ A tela diz que é uma simulação. O teste já vem começado e, no celular, bot�
 2. No fim, o jogo manda o código, os acertos e os erros. O servidor calcula o tempo e devolve a posição e os 10 primeiros.
 3. O servidor sorteia o desafio do dia com o mesmo código do jogo e confere se os acertos existem naquele dia.
 
-O site fala só com uma função do Supabase, sem nenhuma chave no código. As tabelas ficam num esquema próprio (`bugquest`), fora da API pública, e a função usa um usuário de banco que só enxerga esse esquema. O código da função e as migrações ficam no repositório.
+O site fala só com uma função do Supabase, sem nenhuma chave no código. As tabelas ficam num esquema próprio (`bugquest`), fora da API pública, e cada consulta da função roda com um papel de banco que só enxerga esse esquema. O código da função e as migrações ficam no repositório.
 
 ### O que é guardado
 
-Apelido, dia, tempo, acertos, erros, horários de início e fim, e um código aleatório da partida. Nada disso é enviado por quem joga sem ranking. As linhas são apagadas depois de 90 dias, e "Tirar meu nome do ranking" apaga na hora. Não guardamos IP nas nossas tabelas, mas o provedor registra dados técnicos da conexão, e o aviso na tela diz isso.
+Apelido, dia, tempo, acertos, erros, horários de início e fim, e um código aleatório da partida. Nada disso é enviado por quem joga sem ranking. As linhas são apagadas depois de 90 dias (a faxina roda quando alguém começa uma partida), e "Tirar meu nome do ranking" apaga na hora. Não guardamos IP nas nossas tabelas, mas o provedor registra dados técnicos da conexão, e o aviso na tela diz isso.
 
 ### Trapaça e abuso
 
@@ -119,7 +119,7 @@ O jogo continua: a pessoa joga, vê seu tempo e lê "Ranking fora do ar agora". 
 
 README, CLAUDE.md e AGENTS.md passam a dizer:
 
-> Os dados do aluno ficam na máquina dele por padrão. Não há telemetria. **Única exceção:** quem escolhe "Jogar valendo ranking" no Bug do Dia envia apelido, tempo e acertos para o ranking, e pode apagar quando quiser.
+> Os dados do aluno ficam na máquina dele por padrão. Não há telemetria. **Única exceção:** quem escolhe "Jogar valendo ranking" no Bug do Dia envia apelido, tempo, acertos e erros para o ranking, e pode apagar quando quiser.
 
 ## Para divulgar
 
@@ -135,7 +135,7 @@ Dá para apontar bugs só com o teclado. O cronômetro não é lido a cada segun
 
 Cada uma vai para o ar sozinha, com testes:
 
-1. **Ache os bugs + cronômetro + ranking**, com os 3 sistemas, a regra de privacidade nova e as perguntas com tempo.
+1. **Ache os bugs + cronômetro + ranking**, com os 6 sistemas, a regra de privacidade nova e as perguntas com tempo.
 2. **7 erros** e a imagem do resultado.
 3. **Escreva o teste** (Playwright e Cypress).
 4. **Post do dia** por comando.
@@ -143,7 +143,3 @@ Cada uma vai para o ar sozinha, com testes:
 ## Fica a critério de quem constrói
 
 Textos dos bugs, visual dos mini sistemas, nomes internos, forma do cache do ranking e valores exatos do tempo mínimo por formato.
-
-## Em aberto
-
-Onde o ranking fica hospedado: num projeto Supabase que já existe, em esquema separado, ou num projeto novo.

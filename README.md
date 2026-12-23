@@ -4,7 +4,7 @@
 
 ### ▶ [Jogar agora no navegador](https://icarohsilva.github.io/bugquest-ia/jogar/) · 🐞 [Bug do Dia](https://icarohsilva.github.io/bugquest-ia/jogar/#/bug-do-dia)
 
-Sem instalar e sem cadastro para o Bug do Dia: 5 desafios em 2 minutos, iguais para todo mundo no mesmo dia, com resultado para compartilhar. Também dá para fazer a primeira lição antes de se cadastrar. Seu progresso fica salvo no seu navegador. Para a Loja Bugada e o Claude Code (Modo B), instale no computador (abaixo).
+Sem instalar e sem cadastro para o Bug do Dia: um desafio novo por dia, em uns 2 minutos, igual para todo mundo, com ranking dos mais rápidos para quem quiser entrar. Também dá para fazer a primeira lição antes de se cadastrar. Seu progresso fica salvo no seu navegador. Para a Loja Bugada e o Claude Code (Modo B), instale no computador (abaixo).
 
 > ⚠️ **Importante:** o BugQuest.IA é uma **trilha comunitária de estudos**. **Não é pós-graduação**, não é especialização nem curso lato sensu, e **não tem reconhecimento do MEC**. O certificado do jogo é um *certificado de conclusão de trilha comunitária, sem valor de pós-graduação*.
 
@@ -54,7 +54,7 @@ Abra **http://localhost:5173** no navegador. Em menos de 2 minutos você está n
 - **18 ilhas em 4 temporadas**, uma ou duas por mês. As Ilhas 1 (Fundamentos de teste e qualidade), 2 (Fundamentos de IA generativa para QA), 3 (Requisitos e design de testes), 4 (Execução e testes exploratórios), 5 (Reporte e gestão de defeitos), 6 (Automação e CI), 7 (Testes de unidade, integração e componentes), 8 (Automação Web), 9 (Automação de API REST), 10 (Testes de banco de dados), 11 (Testes mobile), 12 (Acessibilidade), 13 (Testes de servidores MCP), 14 (Testes de aplicações com IA), 15 (Testes de performance), 16 (Testes de segurança), 17 (Gestão de dados de teste) e 18 (Gestão de testes e qualidade) já vêm prontas: 111 lições e 890 exercícios.
 - **8 tipos de exercício**: múltipla escolha, verdadeiro ou falso, ache o bug, complete o Gherkin, ordene, classifique, julgue a IA e melhore o prompt. Os mini-desafios práticos ficam na Loja Bugada (o mini-desafio de código dentro do jogo está no [ROADMAP](ROADMAP.md)).
 - **Gamificação**: XP, 5 vidas por dia, ofensiva com congelamento, conquistas, liga semanal (você contra você da semana passada) e níveis de Estagiário(a) de QA até Arquiteto(a) de Qualidade com IA.
-- **Bug do Dia**: 5 desafios por dia, os mesmos para todo mundo, com resultado em quadradinhos (🟩🟥) para postar e contagem até o próximo. Dá XP, conta para a ofensiva e não gasta vidas.
+- **Bug do Dia**: um desafio por dia, igual para todo mundo, que vira à meia-noite de Brasília. De terça a domingo, **ache os 3 bugs** escondidos num mini sistema ou joguinho (cafeteria, cadastro, caixa eletrônico, cinema, Pega-Estrela e robô); na segunda, 5 perguntas. Quem quiser joga com cronômetro e apelido, valendo **ranking online**. Dá XP, conta para a ofensiva e não gasta vidas.
 - **Caçada na Loja Bugada**: teste a loja cheia de defeitos plantados, registre cada bug achado e confira com a IA ou pela honra. O placar mostra o que falta como “???”, sem spoiler.
 - **Conquistas secretas**: há 5 bugs escondidos no próprio jogo. Achar cada um treina uma técnica de teste e desbloqueia uma conquista secreta. A galeria fica na aba Mentor, com uma dica para cada uma.
 - **Cartão para postar**: cada conquista ganha vira uma imagem no formato do LinkedIn, com o texto do post pronto e o link do jogo. Fica na galeria de conquistas, na aba Mentor.
@@ -64,7 +64,7 @@ Abra **http://localhost:5173** no navegador. Em menos de 2 minutos você está n
 - **Certificados** verificáveis por ID, em PNG, PDF e SVG, com botão para o LinkedIn.
 - **Curadoria com orçamento**: você define quanto quer gastar por ilha (de R$ 0 a R$ 100; padrão R$ 0). A prioridade é sempre grátis com certificado, depois grátis, depois pago barato.
 
-Seus dados ficam **só no seu computador** (navegador + pasta `meu-progresso/`). Não há servidor nem telemetria.
+Seus dados ficam **no seu computador** (navegador + pasta `meu-progresso/`). Não há telemetria. **Única exceção:** quem escolhe "Jogar valendo ranking" no Bug do Dia envia apelido, tempo, acertos e erros para o ranking, e pode apagar quando quiser. Os detalhes estão em [supabase/README.md](supabase/README.md).
 
 ## Escolha como usar a IA
 

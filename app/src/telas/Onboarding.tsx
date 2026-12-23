@@ -9,7 +9,7 @@ import { PROVEDORES } from '../ia/provedores';
 import { ilhasBase } from '../conteudo/repositorio';
 import { ir } from '../rotas';
 import { MODO_WEB } from '../config';
-import { numeroDoBug } from '../jogo/bugDoDia';
+import { diaBrasilia, numeroDoBug } from '../jogo/agenda';
 
 const OBJETIVOS = ['Conseguir meu primeiro emprego em QA', 'Virar QA de automação', 'Usar IA no meu trabalho de QA', 'Chegar a QA Sênior / Lead', 'Migrar de outra área para QA'];
 const TOTAL = 5;
@@ -85,8 +85,8 @@ export function Onboarding() {
               🐞
             </span>
             <span>
-              <strong className="block">Quer provar antes? Jogue o Bug do Dia #{numeroDoBug(diaLocal())}</strong>
-              <span className="ajuda">5 desafios em 2 minutos, sem cadastro. Depois é só voltar aqui.</span>
+              <strong className="block">Quer provar antes? Jogue o Bug do Dia #{numeroDoBug(diaBrasilia())}</strong>
+              <span className="ajuda">Um desafio novo por dia, em 2 minutos e sem cadastro. Depois é só voltar aqui.</span>
             </span>
           </a>
           {primeira &&
@@ -118,7 +118,7 @@ export function Onboarding() {
             </label>
             <input id="apelido" className="campo" value={apelido} onChange={(e) => setApelido(e.target.value)} autoComplete="nickname" />
           </div>
-          <p className="ajuda">🔒 Seus dados ficam só {MODO_WEB ? 'neste navegador' : 'no seu computador'}. Não há servidor nem telemetria.</p>
+          <p className="ajuda">🔒 Seus dados ficam só {MODO_WEB ? 'neste navegador' : 'no seu computador'}. Não há telemetria. Só o ranking do Bug do Dia é online, e você escolhe se quer entrar.</p>
         </section>
       )}
 

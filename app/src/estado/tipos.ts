@@ -1,5 +1,5 @@
 import type { Certificado, ConteudoIlha, Fonte, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
-import type { ResultadoBugDoDia } from '../jogo/bugDoDia';
+import type { PartidaDoDia, ResultadoBugDoDia } from '../jogo/bugDoDia';
 import type { RelatoCacada } from '../schemas';
 
 export type NivelDeclarado = 'iniciante' | 'intermediario' | 'avancado';
@@ -126,6 +126,10 @@ export interface Progresso {
   fontesAtualizadas: Record<number, { fontes: Fonte[]; atualizadoEm: string }>;
   /** Bug do Dia já jogados (chave: AAAA-MM-DD). Fica fora de lições feitas, desbloqueio e certificado. */
   bugDoDia: Record<string, ResultadoBugDoDia>;
+  /** Bug do Dia começado e ainda não terminado. */
+  partidaDoDia?: PartidaDoDia;
+  /** Último apelido usado no ranking do Bug do Dia. */
+  apelidoRanking?: string;
   /** Caçada na Loja Bugada: relatos do aluno e defeitos já confirmados (sem nada do gabarito além do id). */
   cacada: EstadoCacada;
   /** Bugs escondidos no próprio jogo que o aluno já achou (ids de SEGREDOS). */
