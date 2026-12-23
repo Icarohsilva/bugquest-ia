@@ -1,10 +1,12 @@
 import { URL_JOGO } from '../config';
+import type { Apresentacao } from '../desafio/apresentacao';
 import type { Progresso } from '../estado/tipos';
+import { conviteDoResultado, formatarTempo, type ResultadoBugDoDia } from './bugDoDia';
 import type { Conquista } from './conquistas';
 import { formatarData } from './datas';
 import { nivelPorXP } from './niveis';
 
-/** Cartão de conquista para postar: formato 4:5, o que o feed do LinkedIn mais mostra. */
+/** Cartões para postar (conquista e Bug do Dia): formato 4:5, o que o feed do LinkedIn mais mostra. */
 export const LARGURA_CARTAO = 1080;
 export const ALTURA_CARTAO = 1350;
 
@@ -54,15 +56,12 @@ export function quebrarLinhas(texto: string, max: number, limite = 3): string[] 
 const FONTE = 'Nunito, Arial, sans-serif';
 const enderecoCurto = URL_JOGO.replace(/^https:\/\//, '').replace(/\/$/, '');
 
-export function svgCartaoConquista(d: DadosCartao): string {
-  const rotulo = d.secreta ? 'CONQUISTA SECRETA DESBLOQUEADA' : 'CONQUISTA DESBLOQUEADA';
-  const titulo = quebrarLinhas(d.titulo, 24, 2);
-  const texto = quebrarLinhas(d.texto, 36, 3);
-  const yTitulo = 745;
-  const yTexto = yTitulo + titulo.length * 70 + 10;
-  const rodape = [d.data && formatarData(d.data), d.ofensiva > 0 && `${d.ofensiva} ${d.ofensiva === 1 ? 'dia' : 'dias'} de ofensiva`].filter(Boolean).join(' · ');
-  const linhas = (ls: string[], y: number, passo: number, attrs: string) => ls.map((l, i) => `<text x="540" y="${y + i * passo}" text-anchor="middle" ${attrs}>${escapar(l)}</text>`).join('\n  ');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${LARGURA_CARTAO}" height="${ALTURA_CARTAO}" viewBox="0 0 ${LARGURA_CARTAO} ${ALTURA_CARTAO}" role="img" aria-label="${escapar(`${rotulo}: ${d.titulo}`)}">
+const centrado = (texto: string, y: number, attrs: string) => `<text x="540" y="${y}" text-anchor="middle" ${attrs}>${escapar(texto)}</text>`;
+const emLinhas = (ls: string[], y: number, passo: number, attrs: string) => ls.map((l, i) => centrado(l, y + i * passo, attrs)).join('\n  ');
+
+/** Fundo, marca e rodapé, iguais em todos os cartões. `miolo` fica no quadro branco (y de 210 a 1110). */
+function moldura({ rotulo, descricao, chamada, miolo }: { rotulo: string; descricao: string; chamada: string; miolo: string }): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${LARGURA_CARTAO}" height="${ALTURA_CARTAO}" viewBox="0 0 ${LARGURA_CARTAO} ${ALTURA_CARTAO}" role="img" aria-label="${escapar(descricao)}">
   <defs>
     <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4c1d95"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
   </defs>
@@ -73,17 +72,62 @@ export function svgCartaoConquista(d: DadosCartao): string {
   </g>
   <text x="430" y="128" font-family="${FONTE}" font-size="56" font-weight="800" fill="#ffffff">BugQuest.IA</text>
   <rect x="80" y="210" width="920" height="900" rx="48" fill="#ffffff"/>
-  <text x="540" y="300" text-anchor="middle" font-family="${FONTE}" font-size="30" font-weight="800" letter-spacing="3" fill="#7c3aed">${rotulo}</text>
-  <circle cx="540" cy="490" r="140" fill="#ecfccb" stroke="#a3e635" stroke-width="10"/>
-  <text x="540" y="545" text-anchor="middle" font-size="150">${escapar(d.emoji)}</text>
-  ${linhas(titulo, yTitulo, 70, `font-family="${FONTE}" font-size="62" font-weight="800" fill="#1f2937"`)}
-  ${linhas(texto, yTexto, 46, `font-family="${FONTE}" font-size="36" fill="#4b5563"`)}
-  <line x1="200" y1="975" x2="880" y2="975" stroke="#e5e7eb" stroke-width="3"/>
-  <text x="540" y="1032" text-anchor="middle" font-family="${FONTE}" font-size="34" font-weight="800" fill="#1f2937">${escapar(encurtar(d.nome, 28))} · ${escapar(d.nivel)}</text>
-  <text x="540" y="1078" text-anchor="middle" font-family="${FONTE}" font-size="28" fill="#6b7280">${escapar(rodape)}</text>
-  <text x="540" y="1200" text-anchor="middle" font-family="${FONTE}" font-size="34" fill="#ffffff">Trilha gratuita de Testes de Software com IA</text>
-  <text x="540" y="1258" text-anchor="middle" font-family="${FONTE}" font-size="32" font-weight="800" fill="#a3e635">Jogue grátis: ${enderecoCurto}</text>
+  ${centrado(rotulo, 300, `font-family="${FONTE}" font-size="30" font-weight="800" letter-spacing="3" fill="#7c3aed"`)}
+  ${miolo}
+  ${centrado(chamada, 1200, `font-family="${FONTE}" font-size="34" fill="#ffffff"`)}
+  ${centrado(`Jogue grátis: ${enderecoCurto}`, 1258, `font-family="${FONTE}" font-size="32" font-weight="800" fill="#a3e635"`)}
 </svg>`;
+}
+
+export function svgCartaoConquista(d: DadosCartao): string {
+  const rotulo = d.secreta ? 'CONQUISTA SECRETA DESBLOQUEADA' : 'CONQUISTA DESBLOQUEADA';
+  const titulo = quebrarLinhas(d.titulo, 24, 2);
+  const yTitulo = 745;
+  const rodape = [d.data && formatarData(d.data), d.ofensiva > 0 && `${d.ofensiva} ${d.ofensiva === 1 ? 'dia' : 'dias'} de ofensiva`].filter(Boolean).join(' · ');
+  return moldura({
+    rotulo,
+    descricao: `${rotulo}: ${d.titulo}`,
+    chamada: 'Trilha gratuita de Testes de Software com IA',
+    miolo: `<circle cx="540" cy="490" r="140" fill="#ecfccb" stroke="#a3e635" stroke-width="10"/>
+  ${centrado(d.emoji, 545, 'font-size="150"')}
+  ${emLinhas(titulo, yTitulo, 70, `font-family="${FONTE}" font-size="62" font-weight="800" fill="#1f2937"`)}
+  ${emLinhas(quebrarLinhas(d.texto, 36, 3), yTitulo + titulo.length * 70 + 10, 46, `font-family="${FONTE}" font-size="36" fill="#4b5563"`)}
+  <line x1="200" y1="975" x2="880" y2="975" stroke="#e5e7eb" stroke-width="3"/>
+  ${centrado(`${encurtar(d.nome, 28)} · ${d.nivel}`, 1032, `font-family="${FONTE}" font-size="34" font-weight="800" fill="#1f2937"`)}
+  ${centrado(rodape, 1078, `font-family="${FONTE}" font-size="28" fill="#6b7280"`)}`,
+  });
+}
+
+/** Cartão com o resultado do Bug do Dia. Mostra o desafio, nunca as respostas. */
+export function svgCartaoResultado(r: ResultadoBugDoDia, dia: string, desafio: Apresentacao): string {
+  const n = r.respostas.length;
+  const placar = `${r.respostas.filter(Boolean).length}/${n}${r.tempoMs ? ` em ${formatarTempo(r.tempoMs)}` : ''}`;
+  const { ranking } = r;
+  const posicao = ranking?.estado === 'dentro' && ranking.posicao ? `${ranking.apelido} · ${ranking.posicao}º de ${ranking.jogadores ?? ranking.posicao} no ranking` : '';
+  const LADO = 84;
+  const PASSO = LADO + 16;
+  const x0 = 540 - (n * PASSO - 16) / 2;
+  // Certo e errado têm desenho próprio, além da cor.
+  const quadrados = r.respostas
+    .map((certo, i) => {
+      const x = x0 + i * PASSO;
+      const traco = certo ? `M${x + 22} 832 l14 16 l27 -32` : `M${x + 26} 814 l32 32 m0 -32 l-32 32`;
+      return `<rect x="${x}" y="788" width="${LADO}" height="${LADO}" rx="18" fill="${certo ? '#4d7c0f' : '#be123c'}"/><path d="${traco}" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+    })
+    .join('\n  ');
+  return moldura({
+    rotulo: `BUG DO DIA #${r.numero}`,
+    descricao: `Bug do Dia #${r.numero}, ${desafio.formato} ${desafio.tema}: ${placar}. ${posicao}`,
+    chamada: conviteDoResultado(r),
+    miolo: `<circle cx="540" cy="465" r="125" fill="#ecfccb" stroke="#a3e635" stroke-width="10"/>
+  ${centrado(desafio.emoji, 513, 'font-size="130"')}
+  ${centrado(desafio.formato, 675, `font-family="${FONTE}" font-size="60" font-weight="800" fill="#1f2937"`)}
+  ${centrado(desafio.tema, 735, `font-family="${FONTE}" font-size="38" fill="#4b5563"`)}
+  ${quadrados}
+  ${centrado(placar, 965, `font-family="${FONTE}" font-size="74" font-weight="800" fill="#1f2937"`)}
+  ${centrado(posicao, 1025, `font-family="${FONTE}" font-size="34" font-weight="800" fill="#7c3aed"`)}
+  ${centrado(formatarData(dia), 1075, `font-family="${FONTE}" font-size="28" fill="#6b7280"`)}`,
+  });
 }
 
 export function textoPostConquista(d: DadosCartao): string {

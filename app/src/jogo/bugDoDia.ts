@@ -1,6 +1,6 @@
 /**
  * Bug do Dia: um desafio por dia, igual para todo mundo. A agenda (agenda.ts) diz o
- * formato: "Ache os bugs" num mini sistema ou 5 perguntas tiradas das lições.
+ * formato: "Ache os bugs" num mini sistema, 7 erros ou 5 perguntas tiradas das lições.
  * O sorteio usa só a data como semente, então joga-se sem servidor nenhum.
  */
 import type { ConteudoIlha, Exercicio } from '../schemas';
@@ -34,7 +34,7 @@ export interface RankingDoDia {
 
 export interface ResultadoBugDoDia {
   numero: number;
-  /** Perguntas: certa ou errada. Ache os bugs: um item por bug do dia, na ordem da agenda. */
+  /** Perguntas: certa ou errada. Nos outros formatos: um item por bug do dia, na ordem da agenda. */
   respostas: boolean[];
   /** Data e hora (ISO 8601) em que terminou. */
   em: string;
@@ -51,7 +51,7 @@ export interface PartidaDoDia {
   dia: string;
   formato: FormatoDoDia;
   inicioMs: number;
-  /** Bugs achados (números da agenda), em "Ache os bugs". */
+  /** Bugs ou diferenças que já achou (números da agenda). */
   achados: number[];
   /** Respostas dadas, em "Perguntas". */
   respostas: boolean[];
@@ -67,8 +67,11 @@ export function formatarTempo(ms: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-/** Nas perguntas, o bug do dia é a última; em "Ache os bugs", vale achar pelo menos um. */
-export const achouOBug = (r: Pick<ResultadoBugDoDia, 'respostas' | 'formato'>): boolean => (r.formato === 'ache-os-bugs' ? r.respostas.some(Boolean) : !!r.respostas.at(-1));
+/** Resultados antigos não têm formato e eram sempre de perguntas. */
+const ehPerguntas = (r: Pick<ResultadoBugDoDia, 'formato'>) => (r.formato ?? 'perguntas') === 'perguntas';
+
+/** Nas perguntas, o bug do dia é a última; nos outros formatos, vale achar pelo menos um. */
+export const achouOBug = (r: Pick<ResultadoBugDoDia, 'respostas' | 'formato'>): boolean => (ehPerguntas(r) ? !!r.respostas.at(-1) : r.respostas.some(Boolean));
 
 /**
  * Os desafios do dia: 4 de aquecimento (lições diferentes) e, por último,
@@ -99,13 +102,15 @@ export function gradeEmojis(respostas: boolean[]): string {
   return respostas.map((r) => (r ? '🟩' : '🟥')).join('');
 }
 
+/** Desafio a quem lê o post, sem contar nenhuma resposta. */
+export const conviteDoResultado = (r: Pick<ResultadoBugDoDia, 'formato' | 'respostas'>): string => (ehPerguntas(r) ? `Você acerta as ${r.respostas.length}?` : `Você acha os ${r.respostas.length} ${r.formato === 'sete-erros' ? 'erros' : 'bugs'}?`);
+
 export function textoParaCompartilhar(r: Pick<ResultadoBugDoDia, 'numero' | 'respostas' | 'formato' | 'tempoMs' | 'ranking'>, url: string): string {
   const acertos = r.respostas.filter(Boolean).length;
   const partes = [`Bug do Dia #${r.numero}`, `${acertos}/${r.respostas.length}${r.tempoMs ? ` em ${formatarTempo(r.tempoMs)}` : ''}`];
   if (r.ranking?.estado === 'dentro' && r.ranking.posicao) partes.push(`${r.ranking.posicao}º no ranking`);
-  if (r.formato !== 'ache-os-bugs') partes.push(achouOBug(r) ? 'achei o bug 🐞' : 'o bug escapou 🫣');
-  const convite = r.formato === 'ache-os-bugs' ? `Você acha os ${r.respostas.length} bugs? ${url}` : `Testa aí: ${url}`;
-  return [partes.join(' · '), gradeEmojis(r.respostas), '', convite, '#BugQuestIA #QA #TestesDeSoftware'].join('\n');
+  if (ehPerguntas(r)) partes.push(achouOBug(r) ? 'achei o bug 🐞' : 'o bug escapou 🫣');
+  return [partes.join(' · '), gradeEmojis(r.respostas), '', `${conviteDoResultado(r)} ${url}`, '#BugQuestIA #QA #TestesDeSoftware'].join('\n');
 }
 
 /** Dias seguidos jogando o Bug do Dia, terminando hoje ou ontem. */

@@ -3,7 +3,7 @@ import { BugoClicavel } from '../componentes/BugoClicavel';
 import { grade } from '../conteudo/repositorio';
 import { useJogo, xpTotal } from '../estado/loja';
 import { conteudoDaIlha, ilhaAtual, ilhaDesbloqueada, ilhasConcluidas, licoesFeitas, revisoesPendentes, useConteudoLocal } from '../estado/seletores';
-import { SISTEMAS } from '../desafio/sistemas';
+import { apresentar, nomeDoDesafio } from '../desafio/apresentacao';
 import { desafioDoDia, diaBrasilia, numeroDoBug } from '../jogo/agenda';
 import { gradeEmojis, sequenciaBugDoDia } from '../jogo/bugDoDia';
 import { diaLocal } from '../jogo/datas';
@@ -77,7 +77,7 @@ export function Mapa() {
         <span className="flex-1">
           <span className="block text-xs font-extrabold tracking-wide text-rose-700 uppercase dark:text-rose-300">Desafio diário{seqBug > 0 && ` · 🔥 ${seqBug} dia(s)`}</span>
           <span className="block text-lg font-extrabold">Bug do Dia #{numeroDoBug(hoje)}</span>
-          <span className="ajuda block">{bugHoje ? `Feito hoje: ${gradeEmojis(bugHoje.respostas)} · ver e compartilhar` : desafio.formato === 'perguntas' ? '5 perguntas contra o relógio' : `Ache os 3 bugs: ${SISTEMAS[desafio.sistema].titulo} ${SISTEMAS[desafio.sistema].emoji}`}</span>
+          <span className="ajuda block">{bugHoje ? `Feito hoje: ${gradeEmojis(bugHoje.respostas)} · ver e compartilhar` : `${nomeDoDesafio(desafio)} ${apresentar(desafio).emoji}`}</span>
         </span>
       </a>
 

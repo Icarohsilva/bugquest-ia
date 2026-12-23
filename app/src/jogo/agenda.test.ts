@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUGS_POR_DIA, desafioDoDia, diaBrasilia, formatoDoDia, INICIO_ACHE_OS_BUGS, msAteViradaBrasilia, numeroDoBug, SISTEMAS_DO_DIA } from './agenda';
+import { BUGS_POR_DIA, desafioDoDia, diaBrasilia, ERROS_POR_DIA, formatoDoDia, INICIO_ACHE_OS_BUGS, msAteViradaBrasilia, numeroDoBug, TELAS_SETE_ERROS } from './agenda';
 import { somarDias } from './datas';
 
 const dias = (n: number) => Array.from({ length: n }, (_, i) => somarDias(INICIO_ACHE_OS_BUGS, i));
@@ -17,11 +17,17 @@ describe('agenda do Bug do Dia', () => {
     expect(numeroDoBug('2027-01-01')).toBe(11);
   });
 
-  it('segunda tem perguntas; os outros dias, ache os bugs', () => {
+  it('segue a semana: perguntas na segunda, 7 erros na quarta e no sábado, bugs nos outros dias', () => {
     expect(formatoDoDia('2026-12-22')).toBe('perguntas'); // antes da novidade
-    expect(formatoDoDia('2026-12-23')).toBe('ache-os-bugs');
-    expect(formatoDoDia('2026-12-28')).toBe('perguntas');
-    expect(formatoDoDia('2026-12-29')).toBe('ache-os-bugs');
+    const semana = Array.from({ length: 7 }, (_, i) => formatoDoDia(somarDias('2026-12-28', i)));
+    expect(semana).toEqual(['perguntas', 'ache-os-bugs', 'sete-erros', 'ache-os-bugs', 'ache-os-bugs', 'sete-erros', 'ache-os-bugs']);
+  });
+
+  it('não muda os dias que já foram ao ar', () => {
+    expect(desafioDoDia('2026-12-23')).toEqual({ formato: 'ache-os-bugs', total: 3, sistema: 'cinema', bugs: [2, 7, 8] });
+    expect(desafioDoDia('2026-12-24')).toEqual({ formato: 'ache-os-bugs', total: 3, sistema: 'cadastro', bugs: [4, 7, 9] });
+    expect(desafioDoDia('2026-12-25')).toEqual({ formato: 'ache-os-bugs', total: 3, sistema: 'caixa', bugs: [0, 3, 9] });
+    expect(desafioDoDia('2026-12-26').formato).toBe('sete-erros');
   });
 
   it('sorteia sempre o mesmo desafio para o mesmo dia', () => {
@@ -37,16 +43,18 @@ describe('agenda do Bug do Dia', () => {
     for (let i = 0; i + 6 <= sistemas.length; i += 6) expect(new Set(sistemas.slice(i, i + 6)).size).toBe(6);
   });
 
-  it('não repete nenhum bug nas 3 primeiras semanas', () => {
+  it('não repete nenhum bug nem diferença nas 4 primeiras semanas', () => {
     const vistos: string[] = [];
-    for (const d of dias(21)) {
+    let telas: string[] = [];
+    for (const d of dias(28)) {
       const x = desafioDoDia(d);
-      if (x.formato === 'ache-os-bugs') {
-        expect(new Set(x.bugs).size).toBe(BUGS_POR_DIA);
-        vistos.push(...x.bugs.map((b) => `${x.sistema}:${b}`));
-      }
+      if (x.formato === 'perguntas') continue;
+      expect(new Set(x.bugs).size).toBe(x.formato === 'sete-erros' ? ERROS_POR_DIA : BUGS_POR_DIA);
+      if (x.formato === 'sete-erros') telas = [...telas, x.tela];
+      vistos.push(...x.bugs.map((b) => `${x.formato === 'sete-erros' ? x.tela : x.sistema}:${b}`));
     }
-    expect(vistos).toHaveLength(SISTEMAS_DO_DIA.length * 3 * BUGS_POR_DIA);
     expect(new Set(vistos).size).toBe(vistos.length);
+    expect(new Set(telas.slice(0, 4)).size).toBe(TELAS_SETE_ERROS.length);
+    for (let i = 1; i < telas.length; i++) expect(telas[i]).not.toBe(telas[i - 1]);
   });
 });
