@@ -59,7 +59,7 @@ export function CartaoParaPostar({ nome, svg, texto, arquivo, nivel: Titulo = 'h
       <Titulo id="cartao-para-postar" ref={titulo} tabIndex={-1} className="text-lg font-extrabold outline-none">
         📸 Cartão para postar: {nome}
       </Titulo>
-      <div className="mx-auto w-full max-w-xs overflow-hidden rounded-2xl shadow-lg" role="img" aria-label={`Prévia do cartão: ${nome}`} dangerouslySetInnerHTML={{ __html: svg.replace(`width="${LARGURA_CARTAO}" height="${ALTURA_CARTAO}"`, 'width="100%" height="auto"').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"') }} />
+      <div className="mx-auto w-full max-w-xs overflow-hidden rounded-2xl shadow-lg" role="img" aria-label={`Prévia do cartão: ${nome}`} dangerouslySetInnerHTML={{ __html: svg.replace(`width="${LARGURA_CARTAO}" height="${ALTURA_CARTAO}"`, 'width="100%"').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"') }} />
       <ol className="list-decimal space-y-1 pl-6 text-sm">
         <li>Baixe a imagem{podeCompartilhar ? ' ou toque em Compartilhar' : ''}.</li>
         <li>Copie o texto do post (ele já traz o link do jogo).</li>

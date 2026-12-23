@@ -6,6 +6,8 @@ import { fazerOnboarding } from './ajudantes';
 const violacoes = async (page: Page) => (await new AxeBuilder({ page } as unknown as ConstructorParameters<typeof AxeBuilder>[0]).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations;
 
 test('cria o cartão de uma conquista: imagem 1080x1350 e texto do post com o link do jogo', async ({ page, context, browserName }) => {
+  const erros: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
   await fazerOnboarding(page);
   // Ganha uma conquista secreta e abre a galeria.
   await page.goto('/#/endereco-que-nao-existe');
@@ -39,4 +41,5 @@ test('cria o cartão de uma conquista: imagem 1080x1350 e texto do post com o li
 
   await painel.getByRole('button', { name: 'Fechar' }).click();
   await expect(painel).toHaveCount(0);
+  expect(erros).toEqual([]);
 });
