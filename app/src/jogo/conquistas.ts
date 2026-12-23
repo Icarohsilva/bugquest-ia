@@ -53,6 +53,8 @@ export const CONQUISTAS: Conquista[] = [
   { id: 'chefao-sem-erros', titulo: 'Sem um arranhão', descricao: 'Venceu um chefão sem errar nenhuma pergunta.', emoji: '🥷', daCongelamento: true, checar: (p) => Object.values(p.chefoes ?? {}).some((c) => c.semErros) },
   { id: 'chefao-9', titulo: 'Terror dos chefões', descricao: 'Venceu 9 chefões de ilha.', emoji: '👑', daCongelamento: true, checar: (p) => chefoesVencidos(p) >= 9 },
   { id: 'chefao-18', titulo: 'Fim de jogo', descricao: 'Venceu os 18 chefões da trilha.', emoji: '🐉', checar: (p) => chefoesVencidos(p) >= 18 },
+  { id: 'relampago-10', titulo: 'Reflexo de QA', descricao: 'Fez 10 pontos no modo relâmpago.', emoji: '⚡', checar: (p) => (p.relampago?.recorde ?? 0) >= 10 },
+  { id: 'relampago-25', titulo: 'Mais rápido que o bug', descricao: 'Fez 25 pontos no modo relâmpago.', emoji: '🌩️', daCongelamento: true, checar: (p) => (p.relampago?.recorde ?? 0) >= 25 },
   { id: 'cacada-1', titulo: 'Primeira presa', descricao: 'Achou o primeiro defeito escondido na Loja Bugada.', emoji: '🪲', checar: (p) => achadosCacada(p) >= 1 },
   { id: 'cacada-5', titulo: 'Caçador(a) de bugs', descricao: 'Achou 5 defeitos escondidos na Loja Bugada.', emoji: '🏹', daCongelamento: true, checar: (p) => achadosCacada(p) >= 5 },
   { id: 'cacada-10', titulo: 'Lupa de ouro', descricao: 'Achou 10 defeitos escondidos na Loja Bugada.', emoji: '🥇', checar: (p) => achadosCacada(p) >= 10 },

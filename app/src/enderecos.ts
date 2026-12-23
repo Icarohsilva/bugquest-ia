@@ -11,3 +11,4 @@ export const URL_PAGES = `https://${DONO_REPO.toLowerCase()}.github.io/${NOME_RE
 export const URL_JOGO = `${URL_PAGES}/jogar/`;
 /** Abre direto o desafio de hoje. */
 export const URL_BUG_DO_DIA = `${URL_JOGO}#/bug-do-dia`;
+export const URL_RELAMPAGO = `${URL_JOGO}#/relampago`;

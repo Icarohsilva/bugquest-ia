@@ -28,6 +28,7 @@ export function Mapa() {
   const desafio = desafioDoDia(hoje);
   const bugHoje = progresso.bugDoDia?.[hoje];
   const seqBug = sequenciaBugDoDia(progresso.bugDoDia ?? {}, hoje);
+  const { recorde } = progresso.relampago;
   const achadosCacada = Object.keys(progresso.cacada?.achados ?? {}).length;
 
   return (
@@ -86,6 +87,17 @@ export function Mapa() {
           <span className="block text-xs font-extrabold tracking-wide text-rose-700 uppercase dark:text-rose-300">Desafio diário{seqBug > 0 && ` · 🔥 ${seqBug} dia(s)`}</span>
           <span className="block text-lg font-extrabold">Bug do Dia #{numeroDoBug(hoje)}</span>
           <span className="ajuda block">{bugHoje ? `Feito hoje: ${gradeEmojis(bugHoje.respostas)} · ver e compartilhar` : `${nomeDoDesafio(desafio)} ${apresentar(desafio).emoji}`}</span>
+        </span>
+      </a>
+
+      <a href="#/relampago" className="flex items-center gap-4 rounded-3xl border-2 border-b-8 border-amber-400 bg-amber-50 p-4 transition hover:-translate-y-0.5 dark:bg-amber-950/40">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-amber-400 text-3xl" aria-hidden="true">
+          ⚡
+        </span>
+        <span className="flex-1">
+          <span className="block text-xs font-extrabold tracking-wide text-amber-800 uppercase dark:text-amber-300">60 segundos</span>
+          <span className="block text-lg font-extrabold">Modo relâmpago</span>
+          <span className="ajuda block">{recorde > 0 ? `Seu recorde: ${recorde} · dá para passar?` : 'Verdadeiro ou falso contra o relógio'}</span>
         </span>
       </a>
 

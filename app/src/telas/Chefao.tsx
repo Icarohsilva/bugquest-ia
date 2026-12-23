@@ -1,8 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { BotaoComFoco } from '../componentes/BotaoComFoco';
 import { ChefaoArte } from '../componentes/ChefaoArte';
 import { Confete } from '../componentes/Confete';
+import { TituloComFoco } from '../componentes/TituloComFoco';
 import { useJogo } from '../estado/loja';
 import { conteudoDaIlha, ilhasConcluidas, licoesFeitas, useConteudoLocal } from '../estado/seletores';
 import { ExercicioView, NOME_TIPO, respostaCorretaTexto, respostaPronta } from '../exercicios/Exercicio';
@@ -284,17 +285,6 @@ function Luta({ ilha, chefao, conteudo, aoRepetir }: { ilha: number; chefao: Che
         </div>
       </div>
     </div>
-  );
-}
-
-/** Recebe o foco ao aparecer: quem usa teclado ou leitor de tela segue dali. */
-function TituloComFoco({ id, className, children }: { id?: string; className: string; children: string }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  useEffect(() => ref.current?.focus({ preventScroll: true }), []);
-  return (
-    <h1 id={id} ref={ref} tabIndex={-1} className={`${className} outline-none`}>
-      {children}
-    </h1>
   );
 }
 

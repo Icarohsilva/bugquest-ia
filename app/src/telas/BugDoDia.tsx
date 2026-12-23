@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AcheOsBugs } from '../componentes/AcheOsBugs';
 import { CartaoParaPostar } from '../componentes/CartaoParaPostar';
+import { CompartilharTexto } from '../componentes/CompartilharTexto';
 import { Confete } from '../componentes/Confete';
 import { EscrevaOTeste } from '../componentes/EscrevaOTeste';
 import { Mascote } from '../componentes/Mascote';
@@ -201,34 +202,12 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
     return achou ? `Você achou ${acertos} de ${bugs.length} ${oQue}` : `Os ${oQue} escaparam hoje`;
   }
   const texto = textoParaCompartilhar(resultado, URL_BUG_DO_DIA);
-  const [aviso, setAviso] = useState('');
   const [cartao, setCartao] = useState(false);
   const [falta, setFalta] = useState(() => msAteViradaBrasilia());
   useEffect(() => {
     const t = setInterval(() => setFalta(msAteViradaBrasilia()), 1000);
     return () => clearInterval(t);
   }, []);
-
-  async function copiar() {
-    try {
-      await navigator.clipboard.writeText(texto);
-      setAviso('Resultado copiado! Cole no LinkedIn, no WhatsApp ou onde quiser.');
-    } catch {
-      setAviso('Não consegui copiar sozinho. Selecione o texto abaixo e copie com Ctrl+C.');
-    }
-  }
-
-  async function compartilhar() {
-    if (navigator.share) {
-      try {
-        await navigator.share({ text: texto });
-        return;
-      } catch {
-        // A pessoa cancelou ou o navegador recusou: cai para copiar.
-      }
-    }
-    await copiar();
-  }
 
   return (
     <div className="grid grid-cols-1 gap-6">
@@ -250,26 +229,11 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
           Bug do Dia #{numero} · {acertos}/{respostas.length} acertos · +{acertos * XP.acerto + XP.bugDoDia} XP
         </p>
         {sequencia > 1 && <p className="font-extrabold text-amber-700 dark:text-amber-300">🔥 {sequencia} dias seguidos</p>}
-        <div className="flex flex-wrap justify-center gap-3">
-          <button type="button" className="botao-primario" onClick={compartilhar}>
-            Compartilhar resultado
-          </button>
-          <button type="button" className="botao-secundario" onClick={copiar}>
-            Copiar texto
-          </button>
+        <CompartilharTexto texto={texto} url={URL_BUG_DO_DIA}>
           <button type="button" className="botao-secundario" onClick={() => setCartao(true)}>
             📸 Criar imagem
           </button>
-          <a className="botao-secundario" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(URL_BUG_DO_DIA)}`} target="_blank" rel="noopener noreferrer">
-            Postar no LinkedIn
-          </a>
-        </div>
-        <p role="status" className="ajuda min-h-5">
-          {aviso}
-        </p>
-        <pre className="w-full max-w-md rounded-2xl bg-slate-100 wrap-anywhere p-3 text-left text-sm whitespace-pre-wrap dark:bg-slate-800" aria-label="Texto para compartilhar">
-          {texto}
-        </pre>
+        </CompartilharTexto>
         <p className="ajuda">
           Próximo bug em <strong className="font-mono text-base">{formatarContagem(falta)}</strong>
           <br />

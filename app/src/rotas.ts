@@ -14,6 +14,7 @@ export type Rota =
   | { tela: 'config' }
   | { tela: 'bug-do-dia' }
   | { tela: 'cacada' }
+  | { tela: 'relampago' }
   | { tela: 'nao-encontrada' };
 
 export function lerRota(hash: string): Rota {
@@ -36,6 +37,7 @@ export function lerRota(hash: string): Rota {
     case 'config':
     case 'bug-do-dia':
     case 'cacada':
+    case 'relampago':
       return { tela: partes[0] };
     case undefined:
       return { tela: 'mapa' };

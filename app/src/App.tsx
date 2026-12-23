@@ -17,6 +17,7 @@ import { TelaLicao } from './telas/Licao';
 import { Mapa } from './telas/Mapa';
 import { TelaMentor } from './telas/Mentor';
 import { TelaNaoEncontrada } from './telas/NaoEncontrada';
+import { TelaRelampago } from './telas/Relampago';
 import { useSegredoConsole } from './jogo/segredoConsole';
 import { Onboarding } from './telas/Onboarding';
 import { TelaPraca } from './telas/Praca';
@@ -47,6 +48,8 @@ function Tela({ rota }: { rota: Rota }) {
       return <TelaBugDoDia />;
     case 'cacada':
       return <TelaCacada />;
+    case 'relampago':
+      return <TelaRelampago />;
     case 'nao-encontrada':
       return <TelaNaoEncontrada />;
     default:
@@ -90,15 +93,15 @@ export function App() {
   }
 
   if (!temPerfil) {
-    // Sem cadastro dá para jogar o Bug do Dia: são os primeiros 5 minutos de quem chega pelo link.
+    // Sem cadastro dá para jogar o Bug do Dia e o modo relâmpago: são os primeiros 5 minutos de quem chega pelo link.
     // E a primeira lição também: quem chega pelo link experimenta antes de se cadastrar.
     const primeira = ilhasBase[1]?.licoes[0];
     const ehPrimeiraLicao = rota.tela === 'licao' && !!primeira && rota.ilha === 1 && rota.licao === primeira.id;
-    if (rota.tela === 'bug-do-dia' || ehPrimeiraLicao) {
+    if (rota.tela === 'bug-do-dia' || rota.tela === 'relampago' || ehPrimeiraLicao) {
       return (
         <>
           <main id="conteudo" className="mx-auto max-w-2xl px-4 py-8">
-            {rota.tela === 'licao' ? <TelaLicao key={`${rota.ilha}-${rota.licao}`} modo={{ tipo: 'licao', ilha: rota.ilha, licao: rota.licao }} /> : <TelaBugDoDia />}
+            <Tela rota={rota} />
           </main>
           <Notificacoes />
         </>
@@ -114,7 +117,7 @@ export function App() {
     );
   }
 
-  const imersiva = rota.tela === 'licao' || rota.tela === 'revisao' || rota.tela === 'reaquecimento' || rota.tela === 'bug-do-dia' || rota.tela === 'chefao';
+  const imersiva = rota.tela === 'licao' || rota.tela === 'revisao' || rota.tela === 'reaquecimento' || rota.tela === 'bug-do-dia' || rota.tela === 'chefao' || rota.tela === 'relampago';
   return (
     <>
       {!imersiva && <Topo rota={rota} />}
