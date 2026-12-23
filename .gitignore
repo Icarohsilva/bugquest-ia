@@ -16,6 +16,9 @@ test-results/
 # Progresso local do aluno (fica só na sua máquina)
 meu-progresso/
 
+# Posts gerados por npm run post-do-dia
+/posts/
+
 # Banco local da app de referência
 app-referencia/dados/*.db
 app-referencia/dados/*.db-*

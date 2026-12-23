@@ -30,7 +30,8 @@
     "evals": "tsx evals/rodar-evals.ts",
     "consolidar-fontes": "tsx scripts/consolidar-fontes.ts",
     "validar-arquivo": "tsx scripts/validar-arquivo.ts",
-    "exportar-publico": "tsx scripts/exportar-publico.ts"
+    "exportar-publico": "tsx scripts/exportar-publico.ts",
+    "post-do-dia": "tsx scripts/post-do-dia.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

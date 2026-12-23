@@ -1,5 +1,5 @@
-import { URL_JOGO } from '../config';
 import type { Apresentacao } from '../desafio/apresentacao';
+import { URL_JOGO } from '../enderecos';
 import type { Progresso } from '../estado/tipos';
 import { conviteDoResultado, formatarTempo, type ResultadoBugDoDia } from './bugDoDia';
 import type { Conquista } from './conquistas';
@@ -98,14 +98,16 @@ export function svgCartaoConquista(d: DadosCartao): string {
   });
 }
 
+/** Quadrados do placar. */
+const LADO = 84;
+const PASSO = LADO + 16;
+
 /** Cartão com o resultado do Bug do Dia. Mostra o desafio, nunca as respostas. */
 export function svgCartaoResultado(r: ResultadoBugDoDia, dia: string, desafio: Apresentacao): string {
   const n = r.respostas.length;
   const placar = `${r.respostas.filter(Boolean).length}/${n}${r.tempoMs ? ` em ${formatarTempo(r.tempoMs)}` : ''}`;
   const { ranking } = r;
   const posicao = ranking?.estado === 'dentro' && ranking.posicao ? `${ranking.apelido} · ${ranking.posicao}º de ${ranking.jogadores ?? ranking.posicao} no ranking` : '';
-  const LADO = 84;
-  const PASSO = LADO + 16;
   const x0 = 540 - (n * PASSO - 16) / 2;
   // Certo e errado têm desenho próprio, além da cor.
   const quadrados = r.respostas
@@ -127,6 +129,29 @@ export function svgCartaoResultado(r: ResultadoBugDoDia, dia: string, desafio: A
   ${centrado(placar, 965, `font-family="${FONTE}" font-size="74" font-weight="800" fill="#1f2937"`)}
   ${centrado(posicao, 1025, `font-family="${FONTE}" font-size="34" font-weight="800" fill="#7c3aed"`)}
   ${centrado(formatarData(dia), 1075, `font-family="${FONTE}" font-size="28" fill="#6b7280"`)}`,
+  });
+}
+
+/** Cartão que convida para o desafio de um dia: os quadrados ainda são "?". */
+export function svgCartaoConvite(c: { numero: number; dia: string; total: number; minutos: number; chamada: string; desafio: Apresentacao }): string {
+  const { formato, tema, emoji } = c.desafio;
+  const x0 = 540 - (c.total * PASSO - 16) / 2;
+  const quadrados = Array.from({ length: c.total }, (_, i) => {
+    const x = x0 + i * PASSO;
+    return `<rect x="${x}" y="788" width="${LADO}" height="${LADO}" rx="18" fill="#6d28d9"/><text x="${x + LADO / 2}" y="849" text-anchor="middle" font-family="${FONTE}" font-size="54" font-weight="800" fill="#ffffff">?</text>`;
+  }).join('\n  ');
+  return moldura({
+    rotulo: `BUG DO DIA #${c.numero}`,
+    descricao: `Bug do Dia #${c.numero}: ${formato} ${tema}. ${c.chamada}`,
+    chamada: c.chamada,
+    miolo: `<circle cx="540" cy="465" r="125" fill="#ecfccb" stroke="#a3e635" stroke-width="10"/>
+  ${centrado(emoji, 513, 'font-size="130"')}
+  ${centrado(formato, 675, `font-family="${FONTE}" font-size="68" font-weight="800" fill="#1f2937"`)}
+  ${centrado(tema || 'Testes de software', 738, `font-family="${FONTE}" font-size="40" fill="#4b5563"`)}
+  ${quadrados}
+  ${centrado(`Uns ${c.minutos} minutos, com ranking`, 955, `font-family="${FONTE}" font-size="46" font-weight="800" fill="#1f2937"`)}
+  ${centrado('Grátis, no navegador e sem cadastro', 1012, `font-family="${FONTE}" font-size="36" fill="#4b5563"`)}
+  ${centrado(formatarData(c.dia), 1070, `font-family="${FONTE}" font-size="28" fill="#6b7280"`)}`,
   });
 }
 

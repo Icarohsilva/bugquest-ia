@@ -1,12 +1,7 @@
-/**
- * Configuração pública do projeto (nada secreto aqui).
- * Forks podem trocar o dono do repositório num lugar só.
- */
-export const DONO_REPO = 'Icarohsilva';
-export const NOME_REPO = 'bugquest-ia';
-export const URL_REPO = `https://github.com/${DONO_REPO}/${NOME_REPO}`;
-export const URL_DISCUSSIONS = `${URL_REPO}/discussions`;
-export const URL_PAGES = `https://${DONO_REPO.toLowerCase()}.github.io/${NOME_REPO}`;
+/** Configuração pública do projeto (nada secreto aqui). */
+import { DONO_REPO, NOME_REPO } from './enderecos';
+
+export * from './enderecos';
 
 /**
  * giscus: preencha depois de ativar o Discussions e instalar o app giscus
@@ -26,8 +21,6 @@ export const CONFIG_GISCUS = {
  * Ligada no build com VITE_MODO_WEB=1 (veja .github/workflows/placar.yml).
  */
 export const MODO_WEB = import.meta.env.VITE_MODO_WEB === '1';
-/** Endereço público do jogo no navegador (usado no texto de compartilhar). */
-export const URL_JOGO = `${URL_PAGES}/jogar/`;
 
 /**
  * Servidor do ranking do Bug do Dia (supabase/functions/bug-do-dia). É um endereço

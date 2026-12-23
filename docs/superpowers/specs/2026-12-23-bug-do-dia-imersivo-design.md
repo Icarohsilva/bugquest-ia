@@ -1,6 +1,6 @@
 # Bug do Dia imersivo: desenho
 
-Data: 2026-12-23. Situação: **aprovado em 23/12**, com 6 mini sistemas e o ranking no projeto Supabase de jogos do mantenedor. Etapas 1 a 3 construídas.
+Data: 2026-12-23. Situação: **aprovado em 23/12**, com 6 mini sistemas e o ranking no projeto Supabase de jogos do mantenedor. As 4 etapas foram construídas.
 
 ## Por quê
 
@@ -127,7 +127,7 @@ README, CLAUDE.md e AGENTS.md passam a dizer:
 
 - O resultado para compartilhar ganha tempo e posição: "Bug do Dia #9 · 3/3 em 1:42 · 12º hoje", sem revelar os bugs.
 - Imagem do resultado no formato do cartão de conquista (1080x1350).
-- `npm run post-do-dia -- 2026-12-30` gera o texto e a imagem do post de qualquer dia, sem spoiler, para preparar a semana de uma vez.
+- `npm run post-do-dia -- 2026-12-30` gera o texto e a imagem do post de qualquer dia, sem spoiler, para preparar a semana de uma vez (`-- 2026-12-28 --dias 7`). Os arquivos ficam em `posts/`, fora do git, e nada é publicado sozinho.
 
 ## Acessibilidade
 

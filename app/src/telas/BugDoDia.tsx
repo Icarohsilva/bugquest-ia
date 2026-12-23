@@ -7,7 +7,7 @@ import { Mascote } from '../componentes/Mascote';
 import { PainelRanking } from '../componentes/PainelRanking';
 import { PerguntasDoDia } from '../componentes/PerguntasDoDia';
 import { SeteErros } from '../componentes/SeteErros';
-import { URL_JOGO, URL_RANKING } from '../config';
+import { URL_BUG_DO_DIA, URL_RANKING } from '../config';
 import { ilhasBase } from '../conteudo/repositorio';
 import { apresentar, nomeDoDesafio, respostasDoDesafio } from '../desafio/apresentacao';
 import { DESAFIOS_DE_TESTE } from '../desafio/escreva/desafios';
@@ -24,7 +24,6 @@ import { XP } from '../jogo/niveis';
 import { ErroRanking, iniciarNoRanking } from '../jogo/ranking';
 import { somVitoria } from '../jogo/sons';
 
-const URL_COMPARTILHAR = `${URL_JOGO}#/bug-do-dia`;
 const primeiraLicao = ilhasBase[1]?.licoes[0];
 
 export function TelaBugDoDia() {
@@ -201,7 +200,7 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
     if (acertos === bugs.length) return `Você achou todos os ${oQue}!`;
     return achou ? `Você achou ${acertos} de ${bugs.length} ${oQue}` : `Os ${oQue} escaparam hoje`;
   }
-  const texto = textoParaCompartilhar(resultado, URL_COMPARTILHAR);
+  const texto = textoParaCompartilhar(resultado, URL_BUG_DO_DIA);
   const [aviso, setAviso] = useState('');
   const [cartao, setCartao] = useState(false);
   const [falta, setFalta] = useState(() => msAteViradaBrasilia());
@@ -261,7 +260,7 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
           <button type="button" className="botao-secundario" onClick={() => setCartao(true)}>
             📸 Criar imagem
           </button>
-          <a className="botao-secundario" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(URL_COMPARTILHAR)}`} target="_blank" rel="noopener noreferrer">
+          <a className="botao-secundario" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(URL_BUG_DO_DIA)}`} target="_blank" rel="noopener noreferrer">
             Postar no LinkedIn
           </a>
         </div>

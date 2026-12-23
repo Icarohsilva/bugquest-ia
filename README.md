@@ -165,6 +165,7 @@ Ranking e verificação de certificados: https://icarohsilva.github.io/bugquest-
 | `npm run lint` | ESLint (com regras de acessibilidade) e checagem de tipos |
 | `npm run validar-conteudo` | Confere todo o conteúdo contra os schemas |
 | `npm run verificar-links` | Confere se os links da curadoria abrem |
+| `npm run post-do-dia -- 2026-12-28 --dias 7` | Gera o texto e a imagem para divulgar o Bug do Dia, sem as respostas, em `posts/` (sem data, faz o de hoje) |
 | `npm run evals` | Testa os prompts de IA (offline; `-- --ao-vivo` usa sua chave) |
 
 ## Estrutura
