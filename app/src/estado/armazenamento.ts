@@ -2,17 +2,31 @@
  * Persistência local: IndexedDB (via idb-keyval). Se o navegador não tiver
  * IndexedDB (ex.: alguns testes), cai para a memória. Nada sai da máquina.
  */
-import { del, get, set } from 'idb-keyval';
+import { createStore, del, get, promisifyRequest } from 'idb-keyval';
 import type { StateStorage } from 'zustand/middleware';
 import { MODO_WEB } from '../config';
 
 const memoria = new Map<string, string>();
 const temIDB = () => typeof indexedDB !== 'undefined';
 
+let banco: ReturnType<typeof createStore> | undefined;
+/**
+ * Como o set() do idb-keyval, mas com commit() explícito: sem ele, o navegador descarta a
+ * gravação de quem recarrega ou fecha o jogo logo depois de tocar em algo.
+ */
+function gravar(k: string, v: string): Promise<void> {
+  banco ??= createStore('keyval-store', 'keyval');
+  return banco('readwrite', (s) => {
+    s.put(v, k);
+    s.transaction.commit?.();
+    return promisifyRequest(s.transaction);
+  });
+}
+
 export const armazenamentoLocal: StateStorage = {
   getItem: async (k) => (temIDB() ? ((await get<string>(k)) ?? null) : (memoria.get(k) ?? null)),
   setItem: async (k, v) => {
-    if (temIDB()) await set(k, v);
+    if (temIDB()) await gravar(k, v);
     else memoria.set(k, v);
   },
   removeItem: async (k) => {
