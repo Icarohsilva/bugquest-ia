@@ -39,12 +39,10 @@ export function BarraDeBaixo({ aviso, children }: { aviso: Aviso | null; childre
   );
 }
 
-export function ConfirmarDesistencia({ achados, total, oQue, aoTerminar, aoContinuar }: { achados: number; total: number; oQue: string; aoTerminar: () => void; aoContinuar: () => void }) {
+export function ConfirmarDesistencia({ pergunta, aoTerminar, aoContinuar }: { pergunta: string; aoTerminar: () => void; aoContinuar: () => void }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <p className="flex-1 font-extrabold">
-        Terminar com {achados} de {total}? Os outros {oQue} serão revelados.
-      </p>
+      <p className="flex-1 font-extrabold">{pergunta}</p>
       <button type="button" className="botao-perigo" onClick={aoTerminar}>
         Terminar
       </button>

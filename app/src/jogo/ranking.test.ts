@@ -37,6 +37,13 @@ describe('conferência do servidor', () => {
     const deOutroDia = Array.from({ length: 14 }, (_, i) => i).find((n) => !sete.bugs.includes(n));
     expect(conferirFim('2026-12-26', 40_000, { achados: [deOutroDia] }).ok).toBe(false);
   });
+  it('confere o bug que o teste pegou', () => {
+    const sexta = desafioDoDia('2026-12-25');
+    if (sexta.formato !== 'escreva-o-teste') throw new Error('dia errado');
+    expect(conferirFim('2026-12-25', 60_000, { achados: sexta.bugs, erros: 2 })).toEqual({ ok: true, acertos: 1, total: 1, erros: 2, tempoMs: 80_000 });
+    expect(conferirFim('2026-12-25', 4_000, { achados: sexta.bugs })).toEqual({ ok: false, erro: 'rapido-demais' });
+    expect(conferirFim('2026-12-25', 60_000, { achados: [(sexta.bugs[0] + 1) % 10] }).ok).toBe(false);
+  });
   it('nas perguntas, confere só a quantidade', () => {
     expect(conferirFim('2026-12-28', 60_000, { acertos: 4 })).toMatchObject({ ok: true, acertos: 4, total: 5 });
     expect(conferirFim('2026-12-28', 60_000, { acertos: 6 }).ok).toBe(false);

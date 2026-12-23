@@ -42,6 +42,7 @@ export function Cadastro({ bugs }: { bugs: Bugs }) {
           <input
             id={`${prefixo}${c.id}`}
             className="campo"
+            data-testid={c.id}
             value={dados[c.id]}
             onChange={(e) => mudar({ [c.id]: e.target.value })}
             inputMode={c.numerico ? 'numeric' : undefined}
@@ -50,7 +51,7 @@ export function Cadastro({ bugs }: { bugs: Bugs }) {
             spellCheck={false}
             aria-describedby={`${prefixo}${c.id}-s`}
           />
-          <p id={`${prefixo}${c.id}-s`} className="min-h-6 text-sm font-bold">
+          <p id={`${prefixo}${c.id}-s`} data-testid={`aviso-${c.id}`} className="min-h-6 text-sm font-bold">
             {situacao(c.id)}
           </p>
         </Alvo>
@@ -59,15 +60,15 @@ export function Cadastro({ bugs }: { bugs: Bugs }) {
         <label htmlFor={`${prefixo}sobre`} className="rotulo">
           Sobre você
         </label>
-        <input id={`${prefixo}sobre`} className="campo" maxLength={50} value={dados.sobre} onChange={(e) => mudar({ sobre: e.target.value })} autoComplete="off" />
-        <p className="text-right text-sm font-bold">{contarSobre(dados.sobre, bugs)}/50</p>
+        <input id={`${prefixo}sobre`} className="campo" data-testid="sobre" maxLength={50} value={dados.sobre} onChange={(e) => mudar({ sobre: e.target.value })} autoComplete="off" />
+        <p className="text-right text-sm font-bold" data-testid="contador">{contarSobre(dados.sobre, bugs)}/50</p>
       </Alvo>
       <Alvo id="termos" nome="Termos">
         <label className="flex min-h-10 items-center gap-2 font-bold">
-          <input type="checkbox" className="size-5" checked={dados.termos} onChange={(e) => mudar({ termos: e.target.checked })} />
+          <input type="checkbox" className="size-5" data-testid="termos" checked={dados.termos} onChange={(e) => mudar({ termos: e.target.checked })} />
           Aceito os termos
         </label>
-        <p className="min-h-6 text-sm font-bold">{situacao('termos')}</p>
+        <p className="min-h-6 text-sm font-bold" data-testid="aviso-termos">{situacao('termos')}</p>
       </Alvo>
       <div className="flex flex-wrap items-center gap-2">
         <Tecla type="submit" className="border-uva-600!">
@@ -81,7 +82,7 @@ export function Cadastro({ bugs }: { bugs: Bugs }) {
         >
           Limpar
         </Tecla>
-        <p role="status" className="font-extrabold">
+        <p role="status" className="font-extrabold" data-testid="resultado">
           {criou ? '🎉 Conta criada!' : erros ? 'Conta não criada.' : ''}
         </p>
       </div>

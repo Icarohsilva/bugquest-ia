@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AcheOsBugs } from '../componentes/AcheOsBugs';
 import { CartaoParaPostar } from '../componentes/CartaoParaPostar';
 import { Confete } from '../componentes/Confete';
+import { EscrevaOTeste } from '../componentes/EscrevaOTeste';
 import { Mascote } from '../componentes/Mascote';
 import { PainelRanking } from '../componentes/PainelRanking';
 import { PerguntasDoDia } from '../componentes/PerguntasDoDia';
@@ -9,10 +10,12 @@ import { SeteErros } from '../componentes/SeteErros';
 import { URL_JOGO, URL_RANKING } from '../config';
 import { ilhasBase } from '../conteudo/repositorio';
 import { apresentar, nomeDoDesafio, respostasDoDesafio } from '../desafio/apresentacao';
+import { DESAFIOS_DE_TESTE } from '../desafio/escreva/desafios';
+import { escreverTeste } from '../desafio/escreva/elementos';
 import { SISTEMAS } from '../desafio/sistemas';
 import { useJogo } from '../estado/loja';
 import { respostaCorretaTexto } from '../exercicios/Exercicio';
-import { desafioDoDia, diaBrasilia, msAteViradaBrasilia, numeroDoBug, PENALIDADE_MS, type DesafioSorteado } from '../jogo/agenda';
+import { desafioDoDia, diaBrasilia, msAteViradaBrasilia, numeroDoBug, PENALIDADE_MS, type DesafioSorteado, type IdSistemaTestavel } from '../jogo/agenda';
 import { APELIDO_MAX, conferirApelido } from '../jogo/apelido';
 import { achouOBug, desafiosDoDia, formatarContagem, formatarTempo, gradeEmojis, sequenciaBugDoDia, tempoDaPartida, textoParaCompartilhar, type DesafioDoDia, type ResultadoBugDoDia } from '../jogo/bugDoDia';
 import { svgCartaoResultado } from '../jogo/cartao';
@@ -64,7 +67,15 @@ export function TelaBugDoDia() {
       desafio.bugs.map((b) => achados.includes(b)),
       erros,
     );
-  return desafio.formato === 'sete-erros' ? <SeteErros desafio={desafio} partida={partida} comTempo={comTempo} aoTerminar={aoTerminar} /> : <AcheOsBugs desafio={desafio} partida={partida} comTempo={comTempo} aoTerminar={aoTerminar} />;
+  const resto = { partida, comTempo, aoTerminar };
+  switch (desafio.formato) {
+    case 'sete-erros':
+      return <SeteErros desafio={desafio} {...resto} />;
+    case 'escreva-o-teste':
+      return <EscrevaOTeste desafio={desafio} {...resto} />;
+    case 'ache-os-bugs':
+      return <AcheOsBugs desafio={desafio} {...resto} />;
+  }
 }
 
 function Inicio({ dia, numero, desafio, sequencia, temPerfil }: { dia: string; numero: number; desafio: DesafioSorteado; sequencia: number; temPerfil: boolean }) {
@@ -74,6 +85,7 @@ function Inicio({ dia, numero, desafio, sequencia, temPerfil }: { dia: string; n
   const [erro, setErro] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const { formato, tema, emoji } = apresentar(desafio);
+  const escreva = desafio.formato === 'escreva-o-teste';
 
   const comecar = (ranking?: { codigo: string; apelido: string }) => abrir({ dia, formato: desafio.formato, inicioMs: Date.now(), achados: [], respostas: [], erros: 0, ranking });
 
@@ -109,9 +121,17 @@ function Inicio({ dia, numero, desafio, sequencia, temPerfil }: { dia: string; n
           A tela ficou pronta, mas <strong>{desafio.total} coisas saíram diferentes do combinado</strong>. Compare as duas versões e toque no que está errado.
         </p>
       )}
+      {desafio.formato === 'escreva-o-teste' && (
+        <>
+          <p className="max-w-md">
+            Alguém quebrou uma regra deste sistema. <strong>Escreva um teste</strong> em Playwright ou Cypress que passe na versão certa e falhe na versão com bug.
+          </p>
+          <p className="max-w-md font-bold">Não sabe programar? Toque nos botões: eles escrevem o código por você.</p>
+        </>
+      )}
       {desafio.formato === 'perguntas' && <p className="max-w-md">{desafio.total} perguntas de testes de software contra o relógio. A última é o bug do dia: será que você acha?</p>}
       <ul className="ajuda grid gap-1">
-        <li>⏱️ Uns 2 minutos{tema && `, e cada toque errado soma ${PENALIDADE_MS / 1000} segundos`}</li>
+        <li>⏱️ Uns {escreva ? 3 : 2} minutos{tema && `, e cada ${escreva ? 'teste que não pega o bug' : 'toque errado'} soma ${PENALIDADE_MS / 1000} segundos`}</li>
         <li>❤️ Não gasta vidas{!temPerfil && ' e não precisa de cadastro'}</li>
       </ul>
       {sequencia > 0 && <p className="font-extrabold text-amber-700 dark:text-amber-300">🔥 {sequencia} dia(s) seguidos no Bug do Dia</p>}
@@ -174,7 +194,13 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
   const acertos = respostas.filter(Boolean).length;
   const achou = achouOBug(resultado);
   const amanha = desafioDoDia(somarDias(dia, 1));
-  const titulo = !caca ? (achou ? 'Você achou o Bug do Dia!' : 'O bug escapou hoje') : acertos === bugs.length ? `Você achou todos os ${oQue}!` : achou ? `Você achou ${acertos} de ${bugs.length} ${oQue}` : `Os ${oQue} escaparam hoje`;
+  const titulo = tituloDoResultado();
+  function tituloDoResultado() {
+    if (!caca) return achou ? 'Você achou o Bug do Dia!' : 'O bug escapou hoje';
+    if (caca.formato === 'escreva-o-teste') return achou ? 'Seu teste pegou o bug!' : 'O bug escapou do teste hoje';
+    if (acertos === bugs.length) return `Você achou todos os ${oQue}!`;
+    return achou ? `Você achou ${acertos} de ${bugs.length} ${oQue}` : `Os ${oQue} escaparam hoje`;
+  }
   const texto = textoParaCompartilhar(resultado, URL_COMPARTILHAR);
   const [aviso, setAviso] = useState('');
   const [cartao, setCartao] = useState(false);
@@ -292,6 +318,7 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
               <p className="ajuda text-sm">{b.explicacao}</p>
             </li>
           ))}
+          {caca?.formato === 'escreva-o-teste' && <TestesQuePegam sistema={caca.sistema} numero={caca.bugs[0]} />}
           {!caca &&
             perguntas.map((d, i) => (
               <li key={d.exercicio.id} className="rounded-2xl border-2 border-slate-200 p-3 dark:border-slate-700">
@@ -309,4 +336,15 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
       </details>
     </div>
   );
+}
+
+/** Um teste que pega o bug, nos dois estilos. */
+function TestesQuePegam({ sistema, numero }: { sistema: IdSistemaTestavel; numero: number }) {
+  const { solucao } = DESAFIOS_DE_TESTE[sistema][SISTEMAS[sistema].bugs[numero].id];
+  return (['playwright', 'cypress'] as const).map((estilo) => (
+    <li key={estilo} className="min-w-0">
+      <p className="font-bold">Um teste que pega, em {estilo === 'playwright' ? 'Playwright' : 'Cypress'}:</p>
+      <pre className="mt-1 rounded-2xl bg-slate-900 p-3 text-sm wrap-anywhere whitespace-pre-wrap text-slate-100">{escreverTeste(sistema, solucao, estilo)}</pre>
+    </li>
+  ));
 }

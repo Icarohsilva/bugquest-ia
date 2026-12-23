@@ -96,7 +96,7 @@ interface EstadoJogo {
   registrarBugDoDia: (args: { dia: string; minutos: number } & Omit<ResultadoBugDoDia, 'em'>) => void;
   /** Começa a partida de hoje (ou descarta a que estava aberta, com null). */
   abrirPartidaDoDia: (p: PartidaDoDia | null) => void;
-  atualizarPartidaDoDia: (mudanca: Partial<Pick<PartidaDoDia, 'achados' | 'respostas' | 'erros'>>) => void;
+  atualizarPartidaDoDia: (mudanca: Partial<Pick<PartidaDoDia, 'achados' | 'respostas' | 'erros' | 'testes'>>) => void;
   /** Guarda o que o servidor respondeu sobre a partida daquele dia. */
   atualizarRankingDoDia: (dia: string, mudanca: Partial<RankingDoDia>, tempoMs?: number) => void;
   /** Esquece as partidas que foram apagadas do ranking. */

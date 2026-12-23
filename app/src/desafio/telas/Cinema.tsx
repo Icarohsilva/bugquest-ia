@@ -12,7 +12,7 @@ export function Cinema({ bugs }: { bugs: Bugs }) {
   return (
     <div className="grid gap-3">
       <Alvo id="livres" nome="Livres" className="justify-self-end">
-        <p className="font-extrabold">Livres: {r.livres}</p>
+        <p className="font-extrabold" data-testid="livres">Livres: {r.livres}</p>
       </Alvo>
       <Alvo id="sala" nome="Sala">
         <p className="mb-2 rounded bg-slate-300 text-center text-xs font-bold text-slate-900">TELA</p>
@@ -41,11 +41,11 @@ export function Cinema({ bugs }: { bugs: Bugs }) {
           </div>
         ))}
       </Alvo>
-      <p role="status" className="min-h-6 text-sm font-bold">
+      <p role="status" className="min-h-6 text-sm font-bold" data-testid="mensagem">
         {estado.mensagem}
       </p>
       <Alvo id="escolhidos" nome="Seus lugares">
-        <Linha nome="Seus lugares" valor={r.lista.join(', ') || '–'} />
+        <Linha nome="Seus lugares" teste="lugares" valor={r.lista.join(', ') || '–'} />
       </Alvo>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Alvo id="meias" nome="Quantidade de meias">
@@ -54,7 +54,7 @@ export function Cinema({ bugs }: { bugs: Bugs }) {
             <Tecla aria-label="Menos meia" onClick={() => setEstado((e) => mudarMeias(e, -1, bugs))}>
               −
             </Tecla>
-            <span className="w-6 text-center font-mono font-bold">{estado.meias}</span>
+            <span className="w-6 text-center font-mono font-bold" data-testid="quantidade-meias">{estado.meias}</span>
             <Tecla aria-label="Mais meia" onClick={() => setEstado((e) => mudarMeias(e, 1, bugs))}>
               +
             </Tecla>
@@ -64,17 +64,17 @@ export function Cinema({ bugs }: { bugs: Bugs }) {
       </div>
       <div className="grid gap-2 rounded-2xl bg-slate-100 p-3 dark:bg-slate-800">
         <Alvo id="ingressos" nome="Preço dos ingressos">
-          <Linha nome={`Inteiras (${r.inteiras})`} valor={preco(r.valorInteiras)} />
-          <Linha nome={`Meias (${estado.meias})`} valor={preco(r.valorMeias)} />
+          <Linha nome={`Inteiras (${r.inteiras})`} teste="valor-inteiras" valor={preco(r.valorInteiras)} />
+          <Linha nome={`Meias (${estado.meias})`} teste="valor-meias" valor={preco(r.valorMeias)} />
         </Alvo>
         <Alvo id="vip" nome="Adicional VIP">
-          <Linha nome="Adicional VIP" valor={preco(r.vip)} />
+          <Linha nome="Adicional VIP" teste="vip" valor={preco(r.vip)} />
         </Alvo>
         <Alvo id="taxa" nome="Taxa">
-          <Linha nome="Taxa" valor={preco(r.taxa)} />
+          <Linha nome="Taxa" teste="taxa" valor={preco(r.taxa)} />
         </Alvo>
         <Alvo id="total" nome="Total">
-          <Linha nome="Total" valor={preco(r.total)} forte />
+          <Linha nome="Total" teste="total" valor={preco(r.total)} forte />
         </Alvo>
       </div>
     </div>

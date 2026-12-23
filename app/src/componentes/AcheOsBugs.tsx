@@ -135,7 +135,7 @@ export function AcheOsBugs({ desafio, partida, comTempo, aoTerminar }: { desafio
             </BotaoComFoco>
           </div>
         )}
-        {passo.tipo === 'desistindo' && <ConfirmarDesistencia achados={achados.size} total={desafio.total} oQue="bugs" aoTerminar={() => terminar(partida.achados)} aoContinuar={() => setPasso({ tipo: 'mexendo' })} />}
+        {passo.tipo === 'desistindo' && <ConfirmarDesistencia pergunta={`Terminar com ${achados.size} de ${desafio.total}? Os outros bugs serão revelados.`} aoTerminar={() => terminar(partida.achados)} aoContinuar={() => setPasso({ tipo: 'mexendo' })} />}
       </BarraDeBaixo>
     </div>
   );

@@ -13,12 +13,14 @@ export function Tecla({ className = '', ...props }: ComponentProps<'button'>) {
   );
 }
 
-/** Linha "nome ........ valor". */
-export function Linha({ nome, valor, forte }: { nome: ReactNode; valor: ReactNode; forte?: boolean }) {
+/** Linha "nome ........ valor". `teste` é o data-testid do valor. */
+export function Linha({ nome, valor, forte, teste }: { nome: ReactNode; valor: ReactNode; forte?: boolean; teste?: string }) {
   return (
     <p className={`flex justify-between gap-3 py-1 ${forte ? 'text-lg font-extrabold' : ''}`}>
       <span>{nome}</span>
-      <span className="font-mono font-bold">{valor}</span>
+      <span className="font-mono font-bold" data-testid={teste}>
+        {valor}
+      </span>
     </p>
   );
 }

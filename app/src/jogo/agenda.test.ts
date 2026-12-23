@@ -17,16 +17,16 @@ describe('agenda do Bug do Dia', () => {
     expect(numeroDoBug('2027-01-01')).toBe(11);
   });
 
-  it('segue a semana: perguntas na segunda, 7 erros na quarta e no sábado, bugs nos outros dias', () => {
+  it('segue a semana: perguntas na segunda, 7 erros na quarta e no sábado, teste na sexta, bugs nos outros dias', () => {
     expect(formatoDoDia('2026-12-22')).toBe('perguntas'); // antes da novidade
     const semana = Array.from({ length: 7 }, (_, i) => formatoDoDia(somarDias('2026-12-28', i)));
-    expect(semana).toEqual(['perguntas', 'ache-os-bugs', 'sete-erros', 'ache-os-bugs', 'ache-os-bugs', 'sete-erros', 'ache-os-bugs']);
+    expect(semana).toEqual(['perguntas', 'ache-os-bugs', 'sete-erros', 'ache-os-bugs', 'escreva-o-teste', 'sete-erros', 'ache-os-bugs']);
   });
 
   it('não muda os dias que já foram ao ar', () => {
     expect(desafioDoDia('2026-12-23')).toEqual({ formato: 'ache-os-bugs', total: 3, sistema: 'cinema', bugs: [2, 7, 8] });
     expect(desafioDoDia('2026-12-24')).toEqual({ formato: 'ache-os-bugs', total: 3, sistema: 'cadastro', bugs: [4, 7, 9] });
-    expect(desafioDoDia('2026-12-25')).toEqual({ formato: 'ache-os-bugs', total: 3, sistema: 'caixa', bugs: [0, 3, 9] });
+    expect(desafioDoDia('2026-12-25').formato).toBe('escreva-o-teste');
     expect(desafioDoDia('2026-12-26').formato).toBe('sete-erros');
   });
 
@@ -49,9 +49,9 @@ describe('agenda do Bug do Dia', () => {
     for (const d of dias(28)) {
       const x = desafioDoDia(d);
       if (x.formato === 'perguntas') continue;
-      expect(new Set(x.bugs).size).toBe(x.formato === 'sete-erros' ? ERROS_POR_DIA : BUGS_POR_DIA);
+      expect(new Set(x.bugs).size).toBe({ 'sete-erros': ERROS_POR_DIA, 'ache-os-bugs': BUGS_POR_DIA, 'escreva-o-teste': 1 }[x.formato]);
       if (x.formato === 'sete-erros') telas = [...telas, x.tela];
-      vistos.push(...x.bugs.map((b) => `${x.formato === 'sete-erros' ? x.tela : x.sistema}:${b}`));
+      vistos.push(...x.bugs.map((b) => `${x.formato}:${x.formato === 'sete-erros' ? x.tela : x.sistema}:${b}`));
     }
     expect(new Set(vistos).size).toBe(vistos.length);
     expect(new Set(telas.slice(0, 4)).size).toBe(TELAS_SETE_ERROS.length);

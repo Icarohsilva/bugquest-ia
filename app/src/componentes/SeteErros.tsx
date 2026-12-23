@@ -113,7 +113,7 @@ export function SeteErros({ desafio, partida, comTempo, aoTerminar }: { desafio:
 
       <BarraDeBaixo aviso={desistindo ? null : aviso}>
         {desistindo ? (
-          <ConfirmarDesistencia achados={partida.achados.length} total={desafio.total} oQue="erros" aoTerminar={() => terminar(partida.achados)} aoContinuar={() => setDesistindo(false)} />
+          <ConfirmarDesistencia pergunta={`Terminar com ${partida.achados.length} de ${desafio.total}? Os outros erros serão revelados.`} aoTerminar={() => terminar(partida.achados)} aoContinuar={() => setDesistindo(false)} />
         ) : (
           <div className="flex items-center justify-between gap-3">
             <p className="ajuda">

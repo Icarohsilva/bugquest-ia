@@ -1,6 +1,6 @@
 # Bug do Dia imersivo: desenho
 
-Data: 2026-12-23. Situação: **aprovado em 23/12**, com 6 mini sistemas e o ranking no projeto Supabase de jogos do mantenedor. Etapas 1 e 2 construídas.
+Data: 2026-12-23. Situação: **aprovado em 23/12**, com 6 mini sistemas e o ranking no projeto Supabase de jogos do mantenedor. Etapas 1 a 3 construídas.
 
 ## Por quê
 
@@ -58,7 +58,7 @@ Os números são exemplos. O jogo nunca mostra jogadores inventados: sem ningué
 | **Escreva o teste** | Completa um teste em estilo Playwright ou Cypress e roda numa simulação. O teste vale quando **passa na versão certa e falha na versão com bug**. | O teste vale ou desistiu |
 | **Perguntas rápidas** | O formato atual, 5 perguntas, agora com tempo. | Respondeu as 5 |
 
-Agenda fixa por semana, para criar expectativa: segunda, perguntas; terça, quinta e domingo, ache os bugs; quarta e sábado, 7 erros; sexta, escreva o teste. Enquanto um formato não existe, o dia dele usa "Ache os bugs". Os 7 erros estreiam em 26/12/2026.
+Agenda fixa por semana, para criar expectativa: segunda, perguntas; terça, quinta e domingo, ache os bugs; quarta e sábado, 7 erros; sexta, escreva o teste. Enquanto um formato não existe, o dia dele usa "Ache os bugs". "Escreva o teste" estreia em 25/12/2026 e os 7 erros em 26/12/2026.
 
 ### De onde vêm os desafios
 

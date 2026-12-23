@@ -1,10 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { DESAFIOS_DE_TESTE } from '../src/desafio/escreva/desafios';
+import { ELEMENTOS, escreverLinha, escreverTeste } from '../src/desafio/escreva/elementos';
 import { alvosDe } from '../src/desafio/sete-erros/motor';
 import { TELAS_DOS_ERROS } from '../src/desafio/sete-erros/telas';
 import { bugsDoSorteio, SISTEMAS } from '../src/desafio/sistemas';
-import { desafioDoDia, INICIO_ACHE_OS_BUGS, SISTEMAS_DO_DIA, TELAS_SETE_ERROS } from '../src/jogo/agenda';
+import { desafioDoDia, INICIO_ACHE_OS_BUGS, SISTEMAS_DO_DIA, SISTEMAS_TESTAVEIS, TELAS_SETE_ERROS } from '../src/jogo/agenda';
 import { somarDias } from '../src/jogo/datas';
 import { fazerOnboarding } from './ajudantes';
 
@@ -202,6 +204,110 @@ test('7 erros valendo ranking, só com o teclado, e imagem do resultado', async 
   expect(await sobraNaLargura(page)).toBe(0);
   await page.waitForTimeout(400);
   expect(await violacoes(page)).toEqual([]);
+});
+
+const diaDoTeste = (sistema: (typeof SISTEMAS_TESTAVEIS)[number]) => {
+  for (let dia = INICIO_ACHE_OS_BUGS; ; dia = somarDias(dia, 1)) {
+    const d = desafioDoDia(dia);
+    if (d.formato === 'escreva-o-teste' && d.sistema === sistema) return { dia, numero: d.bugs[0], desafio: DESAFIOS_DE_TESTE[sistema][SISTEMAS[sistema].bugs[d.bugs[0]].id] };
+  }
+};
+
+for (const [i, sistema] of SISTEMAS_TESTAVEIS.entries()) {
+  const estilo = i % 2 ? 'cypress' : 'playwright';
+  test(`escreva o teste: ${sistema} em ${estilo}, do começo ao resultado`, async ({ page }) => {
+    const { dia, desafio } = diaDoTeste(sistema);
+    const pedidos = await simularRanking(page);
+    await abrirNoDia(page, dia);
+    await expect(page.getByText('passe na versão certa e falhe na versão com bug')).toBeVisible();
+    await page.getByRole('button', { name: 'Jogar sem ranking' }).click();
+    await expect(page.getByRole('heading', { name: 'Escreva um teste para esta regra' })).toBeFocused();
+    expect(await violacoes(page)).toEqual([]);
+    expect(await sobraNaLargura(page)).toBe(0);
+
+    if (estilo === 'cypress') await page.getByRole('button', { name: 'Cypress' }).click();
+    await page.getByLabel('Código do teste').fill(escreverTeste(sistema, desafio.solucao, estilo));
+    await page.getByRole('button', { name: 'Rodar o teste' }).click();
+    await expect(page.getByRole('heading', { name: 'Seu teste pegou o bug!' })).toBeVisible();
+    await page.getByText('Ver as respostas de hoje').click();
+    await expect(page.locator('details pre')).toHaveCount(2);
+    await page.waitForTimeout(400);
+    expect(await violacoes(page)).toEqual([]);
+    expect(await sobraNaLargura(page)).toBe(0);
+    expect(pedidos).toEqual([]);
+  });
+
+  test(`o código de ${sistema} funciona no Playwright de verdade`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'O tamanho da tela não muda nada aqui.');
+    const { dia } = diaDoTeste(sistema);
+    await abrirNoDia(page, dia);
+    await page.getByRole('button', { name: 'Jogar sem ranking' }).click();
+    const palco = page.locator('[data-palco]');
+    const executar = (corpo: string) => new Function('page', `return (async () => { ${corpo} })()`)(palco) as Promise<unknown>;
+    for (const { solucao } of Object.values(DESAFIOS_DE_TESTE[sistema])) {
+      await page.reload();
+      await expect(palco).toBeVisible();
+      for (const linha of escreverTeste(sistema, solucao, 'playwright').split('\n')) {
+        // Nas conferências, vale achar um elemento só: o texto o Vitest já confere.
+        const conferencia = /^await expect\((.+)\)\.to\w+\(/.exec(linha);
+        if (conferencia) expect(await executar(`return await ${conferencia[1]}.count()`), linha).toBe(1);
+        else await executar(linha);
+      }
+    }
+    await page.reload();
+    for (const e of ELEMENTOS[sistema].filter((x) => x.id !== 'extrato-topo')) {
+      const [, alvo] = /(page\.getBy\w+\((?:'[^']*'|[^')])*\))/.exec(escreverLinha(e, 'playwright', 'A1'))!;
+      // O extrato só existe depois do primeiro lançamento.
+      expect(await executar(`return await ${alvo}.count()`), alvo).toBe(e.id === 'extrato' ? 0 : 1);
+    }
+  });
+}
+
+test('escreva o teste valendo ranking: botões que escrevem código, erros, recarga e teclado', async ({ page }) => {
+  const { dia, numero, desafio } = diaDoTeste('cadastro');
+  const pedidos = await simularRanking(page);
+  await abrirNoDia(page, dia);
+  await page.getByLabel('Apelido no ranking').fill('ana_qa');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('timer')).toBeVisible();
+  const codigo = page.getByLabel('Código do teste');
+  const rodar = page.getByRole('button', { name: 'Rodar o teste' });
+
+  // Sem conferência nenhuma: explica e não cobra tempo.
+  await rodar.click();
+  await expect(page.getByText(/Seu teste não confere nada\. Falta um expect\(\)\.$/)).toBeVisible();
+
+  // O botão escreve a linha no fim, com o cursor dentro das aspas.
+  await page.getByRole('button', { name: 'Conferir Resultado do cadastro' }).click();
+  await expect(codigo).toBeFocused();
+  await page.keyboard.type('Conta');
+  await expect(codigo).toHaveValue(/toContainText\('Conta'\);$/);
+
+  // Passa nas duas versões: soma 10 segundos.
+  await page.keyboard.press('Control+Enter');
+  await expect(page.getByText(/o bug escapou\..* \+10 s/)).toBeVisible();
+  expect(await violacoes(page)).toEqual([]);
+  // Falha na versão certa: também soma.
+  await codigo.fill(`await expect(page.getByTestId('contador')).toHaveText('9/50');`);
+  await rodar.click();
+  await expect(page.getByText(/Falhou na versão certa, na linha 1\. Esperava "9\/50", e veio "0\/50"\. \+10 s/)).toBeVisible();
+
+  await page.reload();
+  await expect(codigo).toHaveValue(/9\/50/);
+  await codigo.fill(escreverTeste('cadastro', desafio.solucao, 'playwright'));
+  await page.keyboard.press('Control+Enter');
+  await expect(page.getByText('Você está em 12º de 87 hoje.')).toBeVisible();
+  expect(pedidos.find((p) => p.acao === 'terminar')).toEqual({ acao: 'terminar', codigo: 'codigo-de-teste', apelido: 'ana_qa', erros: 2, achados: [numero] });
+});
+
+test('escreva o teste: dá para desistir e ver a resposta', async ({ page }) => {
+  await abrirNoDia(page, diaDoTeste('caixa').dia);
+  await page.getByRole('button', { name: 'Jogar sem ranking' }).click();
+  await page.getByRole('button', { name: 'Desistir' }).click();
+  await page.getByRole('button', { name: 'Terminar', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'O bug escapou do teste hoje' })).toBeVisible();
+  await page.getByText('Ver as respostas de hoje').click();
+  await expect(page.locator('details pre')).toHaveCount(2);
 });
 
 test('segunda-feira tem perguntas, sem cadastro', async ({ page, context }) => {

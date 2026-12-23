@@ -1,6 +1,7 @@
 /**
  * Bug do Dia: um desafio por dia, igual para todo mundo. A agenda (agenda.ts) diz o
- * formato: "Ache os bugs" num mini sistema, 7 erros ou 5 perguntas tiradas das lições.
+ * formato: "Ache os bugs" num mini sistema, 7 erros, "Escreva o teste" ou 5 perguntas
+ * tiradas das lições.
  * O sorteio usa só a data como semente, então joga-se sem servidor nenhum.
  */
 import type { ConteudoIlha, Exercicio } from '../schemas';
@@ -46,6 +47,12 @@ export interface ResultadoBugDoDia {
   ranking?: RankingDoDia;
 }
 
+export interface TestesEscritos {
+  estilo: 'playwright' | 'cypress';
+  playwright?: string;
+  cypress?: string;
+}
+
 /** Partida começada e ainda não terminada: recarregar a página não zera o tempo. */
 export interface PartidaDoDia {
   dia: string;
@@ -56,6 +63,8 @@ export interface PartidaDoDia {
   /** Respostas dadas, em "Perguntas". */
   respostas: boolean[];
   erros: number;
+  /** "Escreva o teste": o que a pessoa já escreveu em cada estilo. */
+  testes?: TestesEscritos;
   ranking?: Pick<RankingDoDia, 'codigo' | 'apelido'>;
 }
 
@@ -103,7 +112,7 @@ export function gradeEmojis(respostas: boolean[]): string {
 }
 
 /** Desafio a quem lê o post, sem contar nenhuma resposta. */
-export const conviteDoResultado = (r: Pick<ResultadoBugDoDia, 'formato' | 'respostas'>): string => (ehPerguntas(r) ? `Você acerta as ${r.respostas.length}?` : `Você acha os ${r.respostas.length} ${r.formato === 'sete-erros' ? 'erros' : 'bugs'}?`);
+export const conviteDoResultado = (r: Pick<ResultadoBugDoDia, 'formato' | 'respostas'>): string => (ehPerguntas(r) ? `Você acerta as ${r.respostas.length}?` : r.formato === 'escreva-o-teste' ? 'Seu teste pega o bug?' : `Você acha os ${r.respostas.length} ${r.formato === 'sete-erros' ? 'erros' : 'bugs'}?`);
 
 export function textoParaCompartilhar(r: Pick<ResultadoBugDoDia, 'numero' | 'respostas' | 'formato' | 'tempoMs' | 'ranking'>, url: string): string {
   const acertos = r.respostas.filter(Boolean).length;

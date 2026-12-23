@@ -74,7 +74,7 @@ describe('cartão do resultado do Bug do Dia', () => {
   });
 
   it('é um SVG válido em todos os formatos, sem "undefined"', () => {
-    for (const d of ['2026-12-23', '2026-12-26', '2026-12-28']) {
+    for (const d of ['2026-12-23', '2026-12-25', '2026-12-26', '2026-12-28']) {
       const x = desafioDoDia(d);
       const svg = svgCartaoResultado({ numero: 1, formato: x.formato, respostas: Array(x.total).fill(true), em: '' }, d, apresentar(x));
       expect(new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror')).toBeNull();

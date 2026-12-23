@@ -15,7 +15,8 @@ export interface Apresentacao {
 export function apresentar(d: DesafioSorteado): Apresentacao {
   if (d.formato === 'perguntas') return { formato: 'Perguntas rápidas', tema: '', emoji: '⚡' };
   const { titulo, emoji } = d.formato === 'sete-erros' ? TELAS_DOS_ERROS[d.tela] : SISTEMAS[d.sistema];
-  return { formato: d.formato === 'sete-erros' ? '7 erros' : `Ache os ${d.total} bugs`, tema: titulo, emoji };
+  const formato = { 'sete-erros': '7 erros', 'ache-os-bugs': `Ache os ${d.total} bugs`, 'escreva-o-teste': 'Escreva o teste' }[d.formato];
+  return { formato, tema: titulo, emoji };
 }
 
 /** "Ache os 3 bugs: Bilheteria do cinema" */
@@ -24,7 +25,7 @@ export function nomeDoDesafio(d: DesafioSorteado): string {
   return tema ? `${formato}: ${tema}` : formato;
 }
 
-/** As respostas de "Ache os bugs" e dos 7 erros, na ordem da agenda. */
+/** As respostas de todos os formatos, menos Perguntas, na ordem da agenda. */
 export function respostasDoDesafio(d: DesafioSorteado): { frase: string; explicacao: string }[] {
   if (d.formato === 'perguntas') return [];
   return d.formato === 'sete-erros' ? d.bugs.map((n) => explicar(TELAS_DOS_ERROS[d.tela], n)) : bugsDoSorteio(SISTEMAS[d.sistema], d.bugs);

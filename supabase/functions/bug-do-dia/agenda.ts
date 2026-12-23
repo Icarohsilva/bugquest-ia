@@ -12,8 +12,10 @@ export const INICIO_BUG_DO_DIA = '2026-12-22';
 export const INICIO_ACHE_OS_BUGS = '2026-12-23';
 /** Primeiro dia com os 7 erros. */
 export const INICIO_SETE_ERROS = '2026-12-26';
+/** Primeira sexta com o "Escreva o teste". */
+export const INICIO_ESCREVA_O_TESTE = '2026-12-25';
 
-export type FormatoDoDia = 'perguntas' | 'ache-os-bugs' | 'sete-erros';
+export type FormatoDoDia = 'perguntas' | 'ache-os-bugs' | 'sete-erros' | 'escreva-o-teste';
 
 export const SISTEMAS_DO_DIA = ['cafeteria', 'cadastro', 'estrela', 'caixa', 'robo', 'cinema'] as const;
 export type IdSistema = (typeof SISTEMAS_DO_DIA)[number];
@@ -25,8 +27,21 @@ export type IdTela = (typeof TELAS_SETE_ERROS)[number];
 export const DIFERENCAS_POR_TELA = 14;
 export const ERROS_POR_DIA = 7;
 
+/**
+ * "Escreva o teste": os sistemas e os bugs (números da lista do sistema) que dá para pegar
+ * com um teste curto. São 8 por sistema: 32 sextas sem repetir.
+ */
+export const BUGS_TESTAVEIS = {
+  cafeteria: [0, 1, 4, 5, 6, 7, 8, 9],
+  cadastro: [0, 2, 3, 4, 6, 7, 8, 9],
+  caixa: [0, 1, 2, 3, 4, 6, 7, 8],
+  cinema: [0, 1, 3, 4, 5, 6, 7, 9],
+} as const satisfies Partial<Record<IdSistema, readonly number[]>>;
+export type IdSistemaTestavel = keyof typeof BUGS_TESTAVEIS;
+export const SISTEMAS_TESTAVEIS = Object.keys(BUGS_TESTAVEIS) as IdSistemaTestavel[];
+
 export const PERGUNTAS_POR_DIA = 5;
-/** Cada bug apontado errado soma isto ao tempo. */
+/** Cada erro (bug apontado errado, teste que não pega o bug) soma isto ao tempo. */
 export const PENALIDADE_MS = 10_000;
 /** Partida mais longa que isto não entra no ranking. */
 export const DURACAO_MAXIMA_MS = 30 * 60_000;
@@ -35,7 +50,8 @@ export const DURACAO_MAXIMA_MS = 30 * 60_000;
 export type DesafioSorteado =
   | { formato: 'perguntas'; total: number }
   | { formato: 'ache-os-bugs'; total: number; sistema: IdSistema; bugs: number[] }
-  | { formato: 'sete-erros'; total: number; tela: IdTela; bugs: number[] };
+  | { formato: 'sete-erros'; total: number; tela: IdTela; bugs: number[] }
+  | { formato: 'escreva-o-teste'; total: number; sistema: IdSistemaTestavel; bugs: number[] };
 
 const DIA_MS = 86_400_000;
 /** Brasília é UTC-3 o ano todo (não há horário de verão desde 2019). */
@@ -57,11 +73,12 @@ export function numeroDoBug(dia: string): number {
   return Math.max(1, Math.round((emMs(dia) - emMs(INICIO_BUG_DO_DIA)) / DIA_MS) + 1);
 }
 
-/** Segunda, perguntas; quarta e sábado, 7 erros; nos outros dias, ache os bugs. */
+/** Segunda, perguntas; quarta e sábado, 7 erros; sexta, escreva o teste; nos outros dias, ache os bugs. */
 export function formatoDoDia(dia: string): FormatoDoDia {
   if (dia < INICIO_ACHE_OS_BUGS) return 'perguntas';
   const semana = new Date(emMs(dia)).getUTCDay();
   if (semana === 1) return 'perguntas';
+  if (semana === 5 && dia >= INICIO_ESCREVA_O_TESTE) return 'escreva-o-teste';
   return (semana === 3 || semana === 6) && dia >= INICIO_SETE_ERROS ? 'sete-erros' : 'ache-os-bugs';
 }
 
@@ -97,7 +114,7 @@ function ordemDaRodada<T>(temas: readonly T[], semente: string, rodada: number):
 
 /**
  * Cada rodada passa por todos os temas, e cada tema gasta os seus itens sem repetir
- * nenhum antes de sortear tudo de novo (3 rodadas em "Ache os bugs", 2 nos 7 erros).
+ * nenhum antes de sortear tudo de novo (3 rodadas em "Ache os bugs", 2 nos 7 erros, 8 em "Escreva o teste").
  */
 function sortearDoTema<T extends string>(temas: readonly T[], itens: number, porDia: number, semente: string, ordinal: number): { tema: T; bugs: number[] } {
   const rodada = Math.floor(ordinal / temas.length);
@@ -118,6 +135,10 @@ export function desafioDoDia(dia: string): DesafioSorteado {
   if (formato === 'sete-erros') {
     const { tema, bugs } = sortearDoTema(TELAS_SETE_ERROS, DIFERENCAS_POR_TELA, ERROS_POR_DIA, 'bug-do-dia:sete-erros', ordinal);
     return { formato, total: ERROS_POR_DIA, tela: tema, bugs };
+  }
+  if (formato === 'escreva-o-teste') {
+    const { tema, bugs } = sortearDoTema(SISTEMAS_TESTAVEIS, 8, 1, 'bug-do-dia:escreva', ordinal);
+    return { formato, total: 1, sistema: tema, bugs: bugs.map((n) => BUGS_TESTAVEIS[tema][n]) };
   }
   const { tema, bugs } = sortearDoTema(SISTEMAS_DO_DIA, BUGS_POR_SISTEMA, BUGS_POR_DIA, 'bug-do-dia', ordinal);
   return { formato, total: BUGS_POR_DIA, sistema: tema, bugs };

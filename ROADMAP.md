@@ -11,7 +11,7 @@
 - Modo comunidade: sincronização por PR, merge automático validado, placar e verificação de certificados no GitHub Pages, Praça.
 - CI com lint, testes unitários, e2e e acessibilidade (axe-core).
 - Versão web no GitHub Pages (`/jogar/`), sem instalar, com prévia de link para redes sociais.
-- Bug do Dia: um desafio por dia igual para todo mundo, sem cadastro. “Ache os bugs” em 6 mini sistemas (nenhum bug se repete em 3 semanas), 7 erros na quarta e no sábado (4 telas com 14 diferenças), perguntas na segunda, imagem do resultado, cronômetro e ranking online opcional com apelido.
+- Bug do Dia: um desafio por dia igual para todo mundo, sem cadastro. “Ache os bugs” em 6 mini sistemas (nenhum bug se repete em 3 semanas), 7 erros na quarta e no sábado (4 telas com 14 diferenças), escreva o teste na sexta (Playwright ou Cypress, 32 semanas sem repetir), perguntas na segunda, imagem do resultado, cronômetro e ranking online opcional com apelido.
 - Primeira lição sem cadastro: quem chega pelo link faz a lição 1 e o progresso fica guardado quando se cadastra.
 - Caçada na Loja Bugada: placar com os defeitos ainda escondidos como “???”, relatos conferidos pela IA (chave própria ou Claude Code) ou pela honra.
 - Conquistas secretas: 5 bugs escondidos no próprio BugQuest (URL, console, estresse, valor-limite e injeção de script), com galeria de conquistas no Mentor.
@@ -35,7 +35,6 @@
 9. Tradução para espanhol.
 
 ### Bug do Dia imersivo ([desenho](docs/superpowers/specs/2026-12-23-bug-do-dia-imersivo-design.md))
-- Etapa 3: escreva o teste, em estilo Playwright ou Cypress, numa simulação.
 - Etapa 4: comando que gera o post do dia.
 
 ### Engajamento (do brainstorm de dezembro de 2026)

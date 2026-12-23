@@ -60,6 +60,12 @@ describe('Bug do Dia', () => {
     expect(t).not.toContain('achei o bug');
   });
 
+  it('convida para escrever o teste', () => {
+    const t = textoParaCompartilhar({ numero: 4, formato: 'escreva-o-teste', respostas: [true], tempoMs: 95_000 }, 'x');
+    expect(t).toContain('Bug do Dia #4 · 1/1 em 1:35');
+    expect(t).toContain('Seu teste pega o bug? x');
+  });
+
   it('soma 10 segundos por erro ao tempo', () => {
     expect(tempoDaPartida({ inicioMs: 1000, erros: 2 }, 61_000)).toBe(80_000);
     expect(formatarTempo(80_000)).toBe('1:20');

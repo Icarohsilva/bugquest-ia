@@ -2,11 +2,11 @@
 import { desafioDoDia, DURACAO_MAXIMA_MS, PENALIDADE_MS } from './agenda.ts';
 
 /** Menos que isto por acerto não é uma pessoa jogando. */
-const MINIMO_POR_ACERTO_MS = { perguntas: 2_000, 'ache-os-bugs': 3_000, 'sete-erros': 1_000 } as const;
+const MINIMO_POR_ACERTO_MS = { perguntas: 2_000, 'ache-os-bugs': 3_000, 'sete-erros': 1_000, 'escreva-o-teste': 5_000 } as const;
 const ERROS_MAXIMO = 100;
 
 export interface FimDePartida {
-  /** Números dos bugs ou das diferenças que a pessoa achou (Ache os bugs e 7 erros). */
+  /** Números dos bugs ou das diferenças que a pessoa achou (todos os formatos, menos Perguntas). */
   achados?: unknown;
   /** Quantidade de respostas certas (Perguntas). */
   acertos?: unknown;
