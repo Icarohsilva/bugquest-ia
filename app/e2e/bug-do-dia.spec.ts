@@ -33,7 +33,7 @@ async function simularRanking(page: Page, opcoes: { foraDoAr?: boolean } = {}) {
     if (corpo.acao === 'iniciar') return rota.fulfill({ json: { codigo: 'codigo-de-teste' }, headers: cabecalhos });
     if (corpo.acao === 'sair') return rota.fulfill({ json: { apagadas: 1 }, headers: cabecalhos });
     const voce = { posicao: 12, apelido: 'ana_qa', acertos: 3, total: 3, tempoMs: 102_000, voce: true };
-    const topo = Array.from({ length: 10 }, (_, i) => ({ posicao: i + 1, apelido: `pessoa${i + 1}`, acertos: 3, total: 3, tempoMs: 50_000 + i * 1000, voce: false }));
+    const topo = Array.from({ length: 10 }, (_, i) => ({ posicao: i + 1, apelido: i ? `pessoa${i + 1}` : 'WWWWWWWWWWWWWWWWWWWW', acertos: 3, total: 3, tempoMs: 50_000 + i * 1000, voce: false }));
     return rota.fulfill({ json: { jogadores: 87, topo, voce: corpo.codigo ? voce : null }, headers: cabecalhos });
   });
   return pedidos;
@@ -99,6 +99,8 @@ test('valendo ranking: cronômetro, penalidade, recarga da página, posição e 
   for (const b of bugs.slice(1)) await apontarBug(page, b.alvo, b.frase);
   await expect(page.getByText('Você está em 12º de 87 hoje.')).toBeVisible();
   await expect(page.getByText('ana_qa (você)')).toBeVisible();
+  // Nem o link do texto nem um apelido de 20 letras podem alargar a tela no celular.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   await expect(page.getByLabel('Texto para compartilhar')).toContainText('3/3 em 1:42 · 12º no ranking');
   await page.waitForTimeout(400);
   expect(await violacoes(page)).toEqual([]);

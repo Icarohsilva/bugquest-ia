@@ -74,7 +74,7 @@ export function PainelRanking({ dia, resultado, achados }: { dia: string; result
 
   const foraDoTopo = ranking?.voce && !ranking.topo.some((l) => l.voce) ? ranking.voce : null;
   return (
-    <section className="cartao grid gap-3" aria-labelledby="ranking" aria-busy={ocupado}>
+    <section className="cartao grid grid-cols-1 gap-3" aria-labelledby="ranking" aria-busy={ocupado}>
       <h2 id="ranking" className="text-xl font-extrabold">
         🏆 Ranking de hoje
       </h2>
@@ -90,7 +90,7 @@ export function PainelRanking({ dia, resultado, achados }: { dia: string; result
         </p>
       )}
       {ranking && ranking.topo.length > 0 && (
-        <ol className="grid gap-1">
+        <ol className="grid grid-cols-1 gap-1">
           {ranking.topo.map((l) => (
             <LinhaDoRanking key={l.posicao} linha={l} />
           ))}

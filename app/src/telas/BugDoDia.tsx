@@ -210,9 +210,9 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       {achou && <Confete />}
-      <section className="cartao grid justify-items-center gap-4 text-center" aria-labelledby="res">
+      <section className="cartao grid grid-cols-1 justify-items-center gap-4 text-center" aria-labelledby="res">
         <Mascote humor={achou ? 'festa' : 'pensando'} tamanho={120} />
         <h1 id="res" className="titulo-tela">
           {titulo}
@@ -243,7 +243,7 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
         <p role="status" className="ajuda min-h-5">
           {aviso}
         </p>
-        <pre className="w-full max-w-md rounded-2xl break-words bg-slate-100 p-3 text-left text-sm whitespace-pre-wrap dark:bg-slate-800" aria-label="Texto para compartilhar">
+        <pre className="w-full max-w-md rounded-2xl bg-slate-100 wrap-anywhere p-3 text-left text-sm whitespace-pre-wrap dark:bg-slate-800" aria-label="Texto para compartilhar">
           {texto}
         </pre>
         <p className="ajuda">
