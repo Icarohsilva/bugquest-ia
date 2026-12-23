@@ -15,6 +15,7 @@
 - Primeira lição sem cadastro: quem chega pelo link faz a lição 1 e o progresso fica guardado quando se cadastra.
 - Caçada na Loja Bugada: placar com os defeitos ainda escondidos como “???”, relatos conferidos pela IA (chave própria ou Claude Code) ou pela honra.
 - Conquistas secretas: 5 bugs escondidos no próprio BugQuest (URL, console, estresse, valor-limite e injeção de script), com galeria de conquistas no Mentor.
+- Cartão de conquista em imagem (1080x1350, formato do LinkedIn) com o texto do post pronto, para baixar ou compartilhar do celular.
 
 ## 🔜 Próximos passos
 
@@ -34,18 +35,17 @@
 9. Tradução para espanhol.
 
 ### Engajamento (do brainstorm de dezembro de 2026)
-10. Cartão de conquista em imagem para postar.
-11. Chefão no fim de cada ilha (cada acerto tira vida do chefão).
-12. Novos exercícios: testar um mini app dentro da lição, montar tabela de decisão e “chat com IA mentirosa”.
-13. Modo relâmpago: 60 segundos de verdadeiro ou falso.
-14. Mapa vivo: caminho animado, cenário por ilha e mascote que evolui.
-15. Duelo por link com um amigo, sem servidor.
-16. Ligas semanais opcionais por temporada no placar.
+10. Chefão no fim de cada ilha (cada acerto tira vida do chefão).
+11. Novos exercícios: testar um mini app dentro da lição, montar tabela de decisão e “chat com IA mentirosa”.
+12. Modo relâmpago: 60 segundos de verdadeiro ou falso.
+13. Mapa vivo: caminho animado, cenário por ilha e mascote que evolui.
+14. Duelo por link com um amigo, sem servidor.
+15. Ligas semanais opcionais por temporada no placar.
 
 ### Plataforma
-17. Instalar como PWA (funcionar offline e com notificações).
-18. Tema de alto contraste e modo dislexia.
-19. Exportar o portfólio do aluno como site estático.
+16. Instalar como PWA (funcionar offline e com notificações).
+17. Tema de alto contraste e modo dislexia.
+18. Exportar o portfólio do aluno como site estático.
 
 ## Ideias em aberto
 

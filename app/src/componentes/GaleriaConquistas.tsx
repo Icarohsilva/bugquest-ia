@@ -1,8 +1,13 @@
+import { useState } from 'react';
+import { dadosDoCartao } from '../jogo/cartao';
 import { CONQUISTAS } from '../jogo/conquistas';
 import type { Progresso } from '../estado/tipos';
+import { CartaoConquista } from './CartaoConquista';
 
 /** Todas as conquistas. As secretas ainda não achadas aparecem como ??? com uma dica. */
-export function GaleriaConquistas({ progresso }: { progresso: Progresso }) {
+export function GaleriaConquistas({ progresso, nome }: { progresso: Progresso; nome: string }) {
+  const [aberta, setAberta] = useState<string | null>(null);
+  const conquistaAberta = CONQUISTAS.find((c) => c.id === aberta && progresso.conquistas[c.id]);
   const ganhas = CONQUISTAS.filter((c) => progresso.conquistas[c.id]).length;
   const secretas = CONQUISTAS.filter((c) => c.secreta);
   const secretasAchadas = secretas.filter((c) => progresso.conquistas[c.id]).length;
@@ -32,10 +37,16 @@ export function GaleriaConquistas({ progresso }: { progresso: Progresso }) {
                 {c.secreta && ' · secreta'}
               </span>
               <span className={`block text-sm ${ganha ? '' : 'text-slate-600 dark:text-slate-400'}`}>{c.descricao}</span>
+              {ganha && (
+                <button type="button" className="link mt-1 text-sm font-bold" onClick={() => setAberta(c.id)} aria-label={`Criar cartão para postar: ${c.titulo}`}>
+                  📸 Cartão para postar
+                </button>
+              )}
             </li>
           );
         })}
       </ul>
+      {conquistaAberta && <CartaoConquista key={conquistaAberta.id} id={conquistaAberta.id} dados={dadosDoCartao(conquistaAberta, nome, progresso)} aoFechar={() => setAberta(null)} />}
     </section>
   );
 }

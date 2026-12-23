@@ -117,7 +117,7 @@ export function TelaMentor() {
         <p className="ajuda">Previsão de término da trilha nesse ritmo: {formatarData(previsaoTermino(grade, situacao, perfil.horasPorSemana, hoje))}.</p>
       </section>
 
-      <GaleriaConquistas progresso={progresso} />
+      <GaleriaConquistas progresso={progresso} nome={perfil.nome} />
 
       <section className="cartao grid gap-3" aria-labelledby="dominio">
         <h2 id="dominio" className="text-xl font-extrabold">

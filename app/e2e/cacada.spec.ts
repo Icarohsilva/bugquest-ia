@@ -3,7 +3,11 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { fazerOnboarding } from './ajudantes';
 
-const violacoes = async (page: Page) => (await new AxeBuilder({ page } as unknown as ConstructorParameters<typeof AxeBuilder>[0]).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations;
+// Espera os avisos terminarem de entrar: no meio da animação eles ficam semitransparentes e o contraste falha.
+async function esperarAvisos(page: Page) {
+  for (const aviso of await page.locator('[role="status"] .cartao').all()) await expect(aviso).toHaveCSS('opacity', '1');
+}
+const violacoes = async (page: Page) => (await esperarAvisos(page), await new AxeBuilder({ page } as unknown as ConstructorParameters<typeof AxeBuilder>[0]).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()).violations;
 
 // Lido na hora do teste: este arquivo não cita nenhum defeito da Loja Bugada.
 const gabarito = (JSON.parse(Buffer.from(readFileSync(new URL('../../app-referencia/gabarito.b64', import.meta.url), 'utf8'), 'base64').toString('utf8')) as { defeitos: { id: string; descricao: string }[] }).defeitos;

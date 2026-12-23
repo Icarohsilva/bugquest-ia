@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { svgParaPng as svgParaPngBase } from '../componentes/imagem';
 import { Mascote } from '../componentes/Mascote';
 import { grade } from '../conteudo/repositorio';
 import { baixarArquivo } from '../estado/armazenamento';
@@ -7,24 +8,7 @@ import { formatarData } from '../jogo/datas';
 import { FRASE_OBRIGATORIA, svgCertificado, textoPost, urlLinkedIn } from '../jogo/certificado';
 import type { Certificado } from '../schemas';
 
-async function svgParaPng(svg: string): Promise<string> {
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-  try {
-    const img = new Image();
-    await new Promise<void>((ok, falha) => {
-      img.onload = () => ok();
-      img.onerror = () => falha(new Error('Não consegui desenhar o certificado.'));
-      img.src = url;
-    });
-    const canvas = document.createElement('canvas');
-    canvas.width = 1600;
-    canvas.height = 1131;
-    canvas.getContext('2d')!.drawImage(img, 0, 0);
-    return canvas.toDataURL('image/png');
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
+const svgParaPng = (svg: string) => svgParaPngBase(svg, 1600, 1131);
 
 function corDo(c: Certificado) {
   if (c.tipo === 'temporada') return grade.temporadas.find((t) => t.numero === c.referencia)?.cor;
