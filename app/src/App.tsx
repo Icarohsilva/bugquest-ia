@@ -5,6 +5,7 @@ import { Topo } from './componentes/Topo';
 import { useJogo } from './estado/loja';
 import { useConteudoLocal } from './estado/seletores';
 import { ilhasBase } from './conteudo/repositorio';
+import { AvisoVersaoNova } from './pwa/AvisosPwa';
 import { useRota, type Rota } from './rotas';
 import { TelaAvaliacao } from './telas/Avaliacao';
 import { TelaBugDoDia } from './telas/BugDoDia';
@@ -102,6 +103,7 @@ export function App() {
     if (rota.tela === 'bug-do-dia' || rota.tela === 'relampago' || rota.tela === 'duelo' || ehPrimeiraLicao) {
       return (
         <>
+          <AvisoVersaoNova />
           <main id="conteudo" className="mx-auto max-w-2xl px-4 py-8">
             <Tela rota={rota} />
           </main>
@@ -111,6 +113,7 @@ export function App() {
     }
     return (
       <>
+        <AvisoVersaoNova />
         <main id="conteudo" className="mx-auto max-w-2xl px-4 py-8">
           <Onboarding />
         </main>
@@ -123,6 +126,7 @@ export function App() {
   return (
     <>
       {!imersiva && <Topo rota={rota} />}
+      <AvisoVersaoNova />
       <main id="conteudo" tabIndex={-1} className={`mx-auto px-4 py-6 ${imersiva ? 'max-w-2xl' : 'max-w-4xl'}`}>
         <Tela rota={rota} />
       </main>

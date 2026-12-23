@@ -1,3 +1,4 @@
+import { ConviteInstalar } from '../pwa/ConviteInstalar';
 import { useEffect, useMemo, useState } from 'react';
 import { AcheOsBugs } from '../componentes/AcheOsBugs';
 import { CartaoParaPostar } from '../componentes/CartaoParaPostar';
@@ -260,6 +261,8 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
       {cartao && <CartaoParaPostar nivel="h2" nome={`Bug do Dia #${numero}`} svg={svgCartaoResultado(resultado, dia, apresentar(desafio))} texto={texto} arquivo={`bug-do-dia-${numero}.png`} aoFechar={() => setCartao(false)} />}
 
       {URL_RANKING && <PainelRanking dia={dia} resultado={resultado} achados={achados} />}
+
+      <ConviteInstalar lugar="resultado" />
 
       {!temPerfil ? (
         <section className="cartao grid justify-items-center gap-3 border-limao-400 text-center" aria-labelledby="cta">

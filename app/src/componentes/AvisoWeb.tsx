@@ -1,3 +1,4 @@
+import { usePwa } from '../pwa/estado';
 import { MODO_WEB, URL_PAGES, URL_REPO } from '../config';
 
 /** Onde estão os passos para instalar o jogo no computador. */
@@ -11,11 +12,14 @@ export const URL_INSTALAR = `${URL_REPO}#instale-em-3-comandos`;
  * - "cacada": a caçada usa a Loja Bugada, que roda no computador.
  */
 export function AvisoWeb({ tipo }: { tipo: 'topo' | 'avaliacao' | 'ollama' | 'cacada' }) {
+  const { forma, semInternet } = usePwa();
   if (!MODO_WEB) return null;
   if (tipo === 'topo') {
+    // No aplicativo e sem internet, o selo só ocuparia espaço.
+    if (forma === 'instalado' || semInternet) return null;
     return (
-      <a href={URL_INSTALAR} target="_blank" rel="noopener noreferrer" className="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-900 hover:bg-amber-200 dark:bg-amber-900/60 dark:text-amber-100" title="Seu progresso fica salvo neste navegador. Instale no computador para ter a Loja Bugada e o Claude Code.">
-        🌐 Versão web · instalar
+      <a href={URL_INSTALAR} target="_blank" rel="noopener noreferrer" className="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-900 hover:bg-amber-200 dark:bg-amber-900/60 dark:text-amber-100" title="Seu progresso fica salvo neste navegador. Baixe o jogo completo no computador para ter a Loja Bugada e o Claude Code.">
+        🌐 Versão web
       </a>
     );
   }

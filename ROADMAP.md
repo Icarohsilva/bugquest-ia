@@ -11,6 +11,7 @@
 - Modo comunidade: sincronização por PR, merge automático validado, placar e verificação de certificados no GitHub Pages, Praça.
 - CI com lint, testes unitários, e2e e acessibilidade (axe-core).
 - Versão web no GitHub Pages (`/jogar/`), sem instalar, com prévia de link para redes sociais.
+- Jogo instalável (PWA): ícone na tela inicial do celular ou do computador, abre sem internet e avisa quando há versão nova.
 - Bug do Dia: um desafio por dia igual para todo mundo, sem cadastro. “Ache os bugs” em 6 mini sistemas (nenhum bug se repete em 3 semanas), 7 erros na quarta e no sábado (4 telas com 14 diferenças), escreva o teste na sexta (Playwright ou Cypress, 32 semanas sem repetir), perguntas na segunda, imagem do resultado, cronômetro e ranking online opcional com apelido. `npm run post-do-dia` gera o texto e a imagem para divulgar qualquer dia ([desenho](docs/superpowers/specs/2026-12-23-bug-do-dia-imersivo-design.md)).
 - Primeira lição sem cadastro: quem chega pelo link faz a lição 1 e o progresso fica guardado quando se cadastra.
 - Caçada na Loja Bugada: placar com os defeitos ainda escondidos como “???”, relatos conferidos pela IA (chave própria ou Claude Code) ou pela honra.
@@ -43,7 +44,7 @@
 10. Ligas semanais opcionais por temporada no placar.
 
 ### Plataforma
-11. Instalar como PWA (funcionar offline e com notificações).
+11. Lembrete diário do Bug do Dia por notificação, para quem pedir (precisa de um servidor que guarde o endereço de envio de cada aparelho).
 12. Tema de alto contraste e modo dislexia.
 13. Exportar o portfólio do aluno como site estático.
 

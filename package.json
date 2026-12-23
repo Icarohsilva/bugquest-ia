@@ -20,6 +20,7 @@
     "test": "npm run validar-conteudo && npm run test -w app && npm run test -w app-referencia && npm run test:scripts",
     "test:scripts": "vitest run --config scripts/vitest.config.ts",
     "test:e2e": "npm run test:e2e -w app",
+    "test:e2e-web": "npm run test:e2e-web -w app",
     "lint": "eslint . && npm run typecheck",
     "typecheck": "tsc -p app/tsconfig.json --noEmit && tsc -p scripts/tsconfig.json --noEmit",
     "validar-conteudo": "tsx scripts/validar-conteudo.ts",

@@ -10,6 +10,7 @@ import { formatarBRL, MODELOS_ANTHROPIC } from '../ia/custo';
 import { PROVEDORES } from '../ia/provedores';
 import { AvisoWeb } from '../componentes/AvisoWeb';
 import { MODO_WEB } from '../config';
+import { ConviteInstalar } from '../pwa/ConviteInstalar';
 import { mapaDeDominio } from '../jogo/dominio';
 import { URL_REPO } from '../config';
 
@@ -75,6 +76,8 @@ export function TelaConfiguracoes() {
   return (
     <div className="grid gap-6">
       <h1 className="titulo-tela">⚙️ Configurações</h1>
+
+      <ConviteInstalar lugar="config" />
 
       <section className="cartao grid gap-3 md:grid-cols-2" aria-labelledby="perfil">
         <h2 id="perfil" className="text-xl font-extrabold md:col-span-2">

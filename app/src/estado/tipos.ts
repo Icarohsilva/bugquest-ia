@@ -24,6 +24,8 @@ export interface Perfil {
 export interface Configuracoes {
   /** O aluno pausou as animações do mapa. */
   mapaParado?: boolean;
+  /** O aluno já respondeu ao convite para instalar o jogo na tela inicial. */
+  instalarDispensado?: boolean;
   orcamentoPorIlha: number;
   idiomaFontes: 'pt-BR' | 'pt-BR-en';
   formatos: { video: boolean; texto: boolean; cursoComCertificado: boolean };

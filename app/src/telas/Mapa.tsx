@@ -12,6 +12,7 @@ import { CHEFOES } from '../jogo/chefao';
 import { diaLocal } from '../jogo/datas';
 import { diasSemEstudar } from '../jogo/mentor';
 import { EVOLUCOES, nivelPorXP } from '../jogo/niveis';
+import { ConviteInstalar } from '../pwa/ConviteInstalar';
 import { caminho } from '../rotas';
 
 export function Mapa() {
@@ -126,6 +127,8 @@ export function Mapa() {
           <span className="ajuda block">{achadosCacada > 0 ? `${achadosCacada} bug(s) achado(s) · continue caçando` : 'Ache os defeitos escondidos numa loja de verdade'}</span>
         </span>
       </a>
+
+      <ConviteInstalar lugar="mapa" />
 
       <div className="flex flex-wrap justify-between gap-x-6 gap-y-2">
         <button type="button" className="link min-h-10" onClick={() => irAteAIlha(atual)}>

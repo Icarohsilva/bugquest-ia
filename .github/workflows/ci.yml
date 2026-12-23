@@ -41,6 +41,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Testes ponta a ponta e acessibilidade
         run: npm run test:e2e
+      - name: Versão web instalável (sem internet e atualização)
+        run: npm run test:e2e-web
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

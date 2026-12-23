@@ -29,8 +29,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ['app-referencia/**/*.js', 'scripts/**/*.ts', 'evals/**/*.ts', 'app/*.ts', 'app/e2e/**/*.ts'],
+    files: ['app-referencia/**/*.js', 'scripts/**/*.ts', 'evals/**/*.ts', 'app/*.ts', 'app/e2e/**/*.ts', 'app/e2e-web/**/*.ts'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
+    files: ['app/src/pwa/sw.js'],
+    languageOptions: { globals: globals.serviceworker },
   },
   {
     rules: {

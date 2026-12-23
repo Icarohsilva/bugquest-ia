@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "playwright test --trace off",
+    "test:e2e-web": "playwright test -c playwright.web.config.ts --trace off"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

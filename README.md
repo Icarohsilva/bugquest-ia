@@ -14,6 +14,25 @@ Sem instalar e sem cadastro para o Bug do Dia: um desafio novo por dia, em uns 2
 | --- | --- | --- |
 | ![Mapa com temporadas e ilhas](docs/imagens/mapa.png) | ![Exercício com feedback](docs/imagens/licao.png) | ![Plano semanal e mapa de domínio](docs/imagens/mentor.png) |
 
+## Instale no celular
+
+A versão web vira um aplicativo grátis, com ícone na tela inicial, e abre mesmo sem internet. O ranking, a Praça e a IA precisam de conexão.
+
+**Android (Chrome)**
+
+1. Abra https://icarohsilva.github.io/bugquest-ia/jogar/ no Chrome. Se o link abriu dentro do LinkedIn, toque no menu ⋮ e escolha abrir no navegador.
+2. Toque em “Instalar” no convite do jogo. Se o botão não aparecer, toque no menu ⋮ do Chrome e em “Adicionar à tela inicial” ou “Instalar app”.
+3. Confirme. O Bugo aparece junto dos seus aplicativos.
+
+**iPhone ou iPad (Safari)**
+
+1. Abra https://icarohsilva.github.io/bugquest-ia/jogar/ no Safari.
+2. Toque no botão Compartilhar (o quadrado com uma seta para cima).
+3. Toque em “Adicionar à Tela de Início” e depois em “Adicionar”.
+4. **Já tinha progresso no navegador?** O aplicativo do iPhone guarda os dados separados. No navegador, abra Configurações e toque em “Exportar backup”. No aplicativo, faça o cadastro, abra Configurações e toque em “Importar backup”.
+
+**Computador:** no Chrome ou no Edge, clique no ícone de instalar no fim da barra de endereço.
+
 ## Instale em 3 comandos
 
 Você precisa do [Node.js 22 LTS](https://nodejs.org) (ou mais novo) e do [Git](https://git-scm.com/downloads).
@@ -61,6 +80,7 @@ Abra **http://localhost:5173** no navegador. Em menos de 2 minutos você está n
 - **Caçada na Loja Bugada**: teste a loja cheia de defeitos plantados, registre cada bug achado e confira com a IA ou pela honra. O placar mostra o que falta como “???”, sem spoiler.
 - **Conquistas secretas**: há 5 bugs escondidos no próprio jogo. Achar cada um treina uma técnica de teste e desbloqueia uma conquista secreta. A galeria fica na aba Mentor, com uma dica para cada uma.
 - **Cartão para postar**: cada conquista ganha vira uma imagem no formato do LinkedIn, com o texto do post pronto e o link do jogo. Fica na galeria de conquistas, na aba Mentor.
+- **Instala no celular e joga sem internet**: a versão web vira aplicativo, com ícone na tela inicial, sem passar por loja. Veja [como instalar](#instale-no-celular).
 - **Revisão espaçada**: o que você erra volta no momento certo.
 - **Mentor**: plano da semana, mapa de domínio, avisos de ritmo, retrospectivas, diário, agenda `.ics` e dicas de carreira.
 - **Avaliação prática** em cada ilha: estudo de caso na **Loja Bugada** (uma loja fictícia com defeitos plantados), corrigido pela IA com **rubrica pública** (Conceitos 35%, Uso crítico da IA 25%, Comunicação 25%, Qualidade técnica 15%; nota mínima 6,0; até 3 tentativas por dia).
@@ -165,6 +185,7 @@ Ranking e verificação de certificados: https://icarohsilva.github.io/bugquest-
 | `npm run loja` | Abre a Loja Bugada em http://localhost:3000 |
 | `npm test` | Valida conteúdo e roda os testes do jogo, da loja, dos scripts e dos evals |
 | `npm run test:e2e` | Testes ponta a ponta e de acessibilidade (Playwright + axe-core) |
+| `npm run test:e2e-web` | Testes da versão web instalável: abrir sem internet e atualizar |
 | `npm run lint` | ESLint (com regras de acessibilidade) e checagem de tipos |
 | `npm run validar-conteudo` | Confere todo o conteúdo contra os schemas |
 | `npm run verificar-links` | Confere se os links da curadoria abrem |
