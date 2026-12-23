@@ -1,6 +1,6 @@
 # Bug do Dia imersivo: desenho
 
-Data: 2026-12-23. Situação: **aprovado em 23/12**, com 6 mini sistemas e o ranking no projeto Supabase de jogos do mantenedor. Etapa 1 construída.
+Data: 2026-12-23. Situação: **aprovado em 23/12**, com 6 mini sistemas e o ranking no projeto Supabase de jogos do mantenedor. Etapas 1 e 2 construídas.
 
 ## Por quê
 
@@ -58,13 +58,15 @@ Os números são exemplos. O jogo nunca mostra jogadores inventados: sem ningué
 | **Escreva o teste** | Completa um teste em estilo Playwright ou Cypress e roda numa simulação. O teste vale quando **passa na versão certa e falha na versão com bug**. | O teste vale ou desistiu |
 | **Perguntas rápidas** | O formato atual, 5 perguntas, agora com tempo. | Respondeu as 5 |
 
-Agenda fixa por semana, para criar expectativa: segunda, perguntas; terça, quinta e domingo, ache os bugs; quarta e sábado, 7 erros; sexta, escreva o teste. Enquanto um formato não existe, o dia dele usa "Ache os bugs".
+Agenda fixa por semana, para criar expectativa: segunda, perguntas; terça, quinta e domingo, ache os bugs; quarta e sábado, 7 erros; sexta, escreva o teste. Enquanto um formato não existe, o dia dele usa "Ache os bugs". Os 7 erros estreiam em 26/12/2026.
 
 ### De onde vêm os desafios
 
 Cada mini sistema é escrito uma vez com cerca de 10 bugs que ligam e desligam separadamente. A data sorteia o sistema e os bugs do dia, como já acontece hoje com as perguntas. Com 10 bugs, um sistema rende 120 trios, então não é preciso escrever um desafio por dia. O mesmo sistema não aparece em dois dias seguidos do formato.
 
 Primeiros seis: carrinho de cafeteria, formulário de cadastro, caixa eletrônico, bilheteria de cinema e dois joguinhos originais, Pega-Estrela e o do robô. Os dois jogos são por jogada, e não por tempo, para funcionarem com teclado e leitor de tela. A agenda passa pelos 6 antes de repetir, e nenhum bug se repete nas 3 primeiras semanas. Um teste automático garante que cada bug muda o comportamento e que, com todos desligados, o sistema segue a especificação.
+
+Os 7 erros têm 4 telas (ingresso, pedido, previsão do tempo e podcast), cada uma com 14 diferenças em pedaços separados: 7 saem num dia e as outras 7 na volta da tela, então nada se repete em 4 semanas. Nenhuma diferença é só de cor.
 
 ### Escreva o teste: o limite
 

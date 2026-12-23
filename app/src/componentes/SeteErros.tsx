@@ -61,13 +61,13 @@ export function SeteErros({ desafio, partida, comTempo, aoTerminar }: { desafio:
         {tela.emoji} Toque no que ficou diferente
       </h1>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <section className="min-w-0 rounded-3xl border-2 border-limao-400 bg-white p-3 dark:bg-slate-900" aria-labelledby="combinado">
-          <h2 id="combinado" className="mb-1 text-sm font-extrabold">
+        <section className="min-w-0 rounded-3xl border-2 border-limao-400 bg-white px-3 py-2 dark:bg-slate-900" aria-labelledby="combinado">
+          <h2 id="combinado" className="text-sm font-extrabold">
             📐 O combinado
           </h2>
           <Fileiras fileiras={tela.fileiras}>
             {(p) => (
-              <span className="flex min-h-8 w-full items-center p-0.5">
+              <span className="flex min-h-7 w-full items-center p-0.5">
                 <span className="sr-only">
                   {p.nome}: {descrever(p)}.
                 </span>
@@ -78,8 +78,8 @@ export function SeteErros({ desafio, partida, comTempo, aoTerminar }: { desafio:
             )}
           </Fileiras>
         </section>
-        <section className="min-w-0 rounded-3xl border-2 border-rose-400 bg-white p-3 dark:bg-slate-900" aria-labelledby="ficou">
-          <h2 id="ficou" className="mb-1 text-sm font-extrabold">
+        <section className="min-w-0 rounded-3xl border-2 border-rose-400 bg-white px-3 py-2 dark:bg-slate-900" aria-labelledby="ficou">
+          <h2 id="ficou" className="text-sm font-extrabold">
             📱 Como ficou <span className="font-normal">(toque aqui)</span>
           </h2>
           <Fileiras fileiras={ficou}>
@@ -89,11 +89,16 @@ export function SeteErros({ desafio, partida, comTempo, aoTerminar }: { desafio:
                 <button
                   type="button"
                   data-parte={p.id}
-                  aria-label={`${p.nome}: ${descrever(p)}${achado ? ' (erro achado)' : ''}`}
-                  className={`relative flex min-h-8 w-full cursor-pointer items-center rounded-lg p-0.5 text-left ${achado ? 'bg-limao-100 text-slate-900 outline-3 outline-limao-600' : 'hover:bg-uva-50 dark:hover:bg-slate-800'}`}
+                  className={`relative flex min-h-7 w-full cursor-pointer items-center rounded-lg p-0.5 text-left ${achado ? 'bg-limao-100 text-slate-900 outline-3 outline-limao-700' : 'hover:bg-uva-50 dark:hover:bg-slate-800'}`}
                   onClick={() => tocar(p)}
                 >
-                  <DesenhoDaParte parte={p} />
+                  <span className="sr-only">
+                    {p.nome}: {descrever(p)}
+                    {achado && ' (erro achado)'}
+                  </span>
+                  <span aria-hidden="true" className="flex w-full min-w-0">
+                    <DesenhoDaParte parte={p} />
+                  </span>
                   {achado && (
                     <span aria-hidden="true" className="absolute -top-2 -right-1 text-xs">
                       ✅
@@ -112,7 +117,7 @@ export function SeteErros({ desafio, partida, comTempo, aoTerminar }: { desafio:
         ) : (
           <div className="flex items-center justify-between gap-3">
             <p className="ajuda">
-              Há {desafio.total} diferenças.{comTempo && ` Toque errado soma ${PENALIDADE_MS / 1000} s.`}
+              {desafio.total} diferenças.{comTempo && ` Cada erro: +${PENALIDADE_MS / 1000} s.`}
             </p>
             <button type="button" className="link min-h-10 px-2" onClick={() => setDesistindo(true)}>
               Desistir
@@ -126,7 +131,7 @@ export function SeteErros({ desafio, partida, comTempo, aoTerminar }: { desafio:
 
 function Fileiras({ fileiras, children }: { fileiras: Parte[][]; children: (p: Parte) => React.ReactNode }) {
   return (
-    <div className="grid grid-cols-1 gap-0.5 text-sm">
+    <div className="grid grid-cols-1 text-sm">
       {fileiras.map((f) => (
         <div key={f[0].id} className="flex items-center gap-1.5">
           {f.map((p) => (

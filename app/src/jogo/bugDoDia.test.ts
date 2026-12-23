@@ -52,6 +52,14 @@ describe('Bug do Dia', () => {
     expect(textoParaCompartilhar({ ...r, ranking: { ...ranking, estado: 'fora' } }, 'x')).not.toContain('ranking');
   });
 
+  it('convida para os 7 erros sem contar quais são', () => {
+    const t = textoParaCompartilhar({ numero: 5, formato: 'sete-erros', respostas: Array(7).fill(true), tempoMs: 60_000 }, 'x');
+    expect(t).toContain('7/7 em 1:00');
+    expect(t).toContain('🟩🟩🟩🟩🟩🟩🟩');
+    expect(t).toContain('Você acha os 7 erros? x');
+    expect(t).not.toContain('achei o bug');
+  });
+
   it('soma 10 segundos por erro ao tempo', () => {
     expect(tempoDaPartida({ inicioMs: 1000, erros: 2 }, 61_000)).toBe(80_000);
     expect(formatarTempo(80_000)).toBe('1:20');

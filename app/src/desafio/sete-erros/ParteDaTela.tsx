@@ -16,7 +16,7 @@ export function DesenhoDaParte({ parte: p }: { parte: Parte }) {
     case 'botao':
       return (
         <span
-          className={`flex min-h-8 w-full items-center justify-center rounded-lg border-2 px-1 text-center font-extrabold ${
+          className={`flex min-h-7 w-full items-center justify-center rounded-lg border-2 px-1 text-center font-extrabold ${
             !p.ligado ? 'border-dashed border-slate-500 bg-slate-200 text-slate-600 line-through dark:bg-slate-700 dark:text-slate-300' : p.destaque ? 'border-uva-700 bg-uva-700 text-white' : 'border-slate-400 dark:border-slate-500'
           }`}
         >
@@ -24,7 +24,7 @@ export function DesenhoDaParte({ parte: p }: { parte: Parte }) {
         </span>
       );
     case 'opcao':
-      return <span className={`flex min-h-7 w-full items-center justify-center rounded-lg border-2 px-1 ${p.ligado ? 'border-uva-700 font-extrabold dark:border-uva-300' : 'border-transparent bg-slate-100 dark:bg-slate-800'}`}>{p.ligado ? `● ${p.texto}` : p.texto}</span>;
+      return <span className={`flex min-h-6 w-full items-center justify-center rounded-lg border-2 px-1 ${p.ligado ? 'border-uva-700 font-extrabold dark:border-uva-300' : 'border-transparent bg-slate-100 dark:bg-slate-800'}`}>{p.ligado ? `● ${p.texto}` : p.texto}</span>;
     case 'caixa':
       return (
         <span className="flex items-center gap-1.5 leading-tight">

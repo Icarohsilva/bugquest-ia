@@ -213,7 +213,7 @@ function Resultado({ dia, resultado, desafio, perguntas, sequencia, temPerfil }:
         <h1 id="res" className="titulo-tela">
           {titulo}
         </h1>
-        <p className="text-4xl tracking-widest" aria-label={`Bug do Dia número ${numero}: ${acertos} de ${respostas.length} acertos`}>
+        <p className={respostas.length > 5 ? 'text-3xl whitespace-nowrap' : 'text-4xl tracking-widest'} aria-label={`Bug do Dia número ${numero}: ${acertos} de ${respostas.length} acertos`}>
           {gradeEmojis(respostas)}
         </p>
         {tempoMs !== undefined && (

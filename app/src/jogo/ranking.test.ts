@@ -29,6 +29,14 @@ describe('conferência do servidor', () => {
     expect(conferirFim(dia, 2_000, { achados: d.bugs })).toEqual({ ok: false, erro: 'rapido-demais' });
     expect(conferirFim(dia, 31 * 60_000, { achados: d.bugs })).toEqual({ ok: false, erro: 'tempo-esgotado' });
   });
+  it('confere os 7 erros pelos números do dia', () => {
+    const sete = desafioDoDia('2026-12-26');
+    if (sete.formato !== 'sete-erros') throw new Error('dia errado');
+    expect(conferirFim('2026-12-26', 40_000, { achados: sete.bugs, erros: 1 })).toEqual({ ok: true, acertos: 7, total: 7, erros: 1, tempoMs: 50_000 });
+    expect(conferirFim('2026-12-26', 6_000, { achados: sete.bugs })).toEqual({ ok: false, erro: 'rapido-demais' });
+    const deOutroDia = Array.from({ length: 14 }, (_, i) => i).find((n) => !sete.bugs.includes(n));
+    expect(conferirFim('2026-12-26', 40_000, { achados: [deOutroDia] }).ok).toBe(false);
+  });
   it('nas perguntas, confere só a quantidade', () => {
     expect(conferirFim('2026-12-28', 60_000, { acertos: 4 })).toMatchObject({ ok: true, acertos: 4, total: 5 });
     expect(conferirFim('2026-12-28', 60_000, { acertos: 6 }).ok).toBe(false);

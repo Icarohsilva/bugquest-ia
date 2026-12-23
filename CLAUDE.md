@@ -24,7 +24,7 @@ Este repositório é o **BugQuest.IA**, um jogo local de aprendizado (estilo Duo
 - `app/src/ia/prompts/*.md`: prompts versionados do Curador, Reforço, Avaliador e nota de prompt. **No Modo B, siga as mesmas instruções desses prompts.**
 - `app-referencia/`: a Loja Bugada (`npm run loja`), loja fictícia com defeitos plantados. A especificação está em `app-referencia/ESPECIFICACAO.md`.
 - `supabase/`: ranking do Bug do Dia (função e banco) e a agenda dos desafios, que o jogo e o servidor compartilham. Mudou a agenda ou as regras? Publique a função de novo (veja `supabase/README.md`).
-- `app/src/desafio/`: os mini sistemas do "Ache os bugs". Cada um tem 10 bugs em ordem fixa e um teste que prova todos os trios.
+- `app/src/desafio/`: os mini sistemas do "Ache os bugs". Cada um tem 10 bugs em ordem fixa e um teste que prova todos os trios. Em `sete-erros/`, as telas dos 7 erros, com 14 diferenças em ordem fixa que nunca mexem no mesmo pedaço.
 - `meu-progresso/`: dados locais do aluno (espelho de `progresso.json`, ilhas geradas, entregas e resultados).
 
 ## Arquivos que o jogo lê no Modo B
