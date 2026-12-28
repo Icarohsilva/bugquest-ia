@@ -36,6 +36,7 @@ test('o progresso continua salvo depois de recarregar a página', async ({ page 
 test('as telas principais abrem sem erro no console', async ({ page }) => {
   const erros: string[] = [];
   page.on('pageerror', (e) => erros.push(e.message));
+  await page.route(/supabase\.co/, (r) => r.abort());
   await fazerOnboarding(page);
   for (const rota of ['#/', '#/ilha/1', '#/ilha/2', '#/mentor', '#/certificados', '#/config', '#/praca', '#/avaliacao/1']) {
     await page.goto(`/${rota}`);

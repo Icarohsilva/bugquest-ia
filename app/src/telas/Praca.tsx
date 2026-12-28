@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { stringify } from 'yaml';
 import { sincronizar } from '../comunidade/github';
-import { Ligas, type PlacarDasLigas } from '../componentes/Ligas';
+import { Ligas } from '../componentes/Ligas';
 import { desafiosAtivos, grade } from '../conteudo/repositorio';
 import { URL_DISCUSSIONS, URL_PAGES, URL_REPO } from '../config';
 import { baixarArquivo } from '../estado/armazenamento';
@@ -19,7 +19,7 @@ interface LinhaPlacar {
   ilhas: number;
   alertas?: string[];
 }
-interface Placar extends PlacarDasLigas {
+interface Placar {
   geradoEm: string;
   ranking: LinhaPlacar[];
 }
@@ -185,10 +185,10 @@ export function TelaPraca() {
     <div className="grid gap-6">
       <header>
         <h1 className="titulo-tela">🏛️ Praça da comunidade</h1>
-        <p className="ajuda">Ranking, discussões e desafios. Tudo vem do repositório público. Seus dados só aparecem aqui se você sincronizar no Modo comunidade.</p>
+        <p className="ajuda">Ranking, discussões e desafios. Seus dados só aparecem aqui se você entrar na liga ou sincronizar no Modo comunidade.</p>
       </header>
 
-      {placar.dados?.ligas && <Ligas placar={placar.dados} />}
+      <Ligas />
 
       <section className="cartao grid gap-3" aria-labelledby="ranking">
         <h2 id="ranking" className="text-xl font-extrabold">
@@ -199,7 +199,7 @@ export function TelaPraca() {
         ) : !placar.dados ? (
           <p className="ajuda">Carregando…</p>
         ) : placar.dados.ranking.length === 0 ? (
-          <p className="ajuda">Ninguém no ranking ainda. Ative “Aparecer no ranking e nas ligas da semana” em Configurações e sincronize!</p>
+          <p className="ajuda">Ninguém no ranking ainda. Ative “Aparecer no ranking geral da Praça” em Configurações e sincronize!</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

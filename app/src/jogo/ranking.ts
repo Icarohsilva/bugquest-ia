@@ -1,5 +1,5 @@
-/** Conversa com o servidor do ranking do Bug do Dia. Só é chamado por quem escolhe entrar ou ver o ranking. */
-import { URL_RANKING } from '../config';
+/** Conversa com o servidor do ranking do Bug do Dia e das ligas. Só envia dados de quem escolhe entrar. */
+import { URL_LIGAS, URL_RANKING } from '../config';
 
 export interface LinhaRanking {
   posicao: number;
@@ -39,13 +39,13 @@ export class ErroRanking extends Error {
   }
 }
 
-async function pedir<T>(corpo: Record<string, unknown>): Promise<T> {
-  if (!URL_RANKING) throw new ErroRanking('fora-do-ar');
+export async function pedir<T>(corpo: Record<string, unknown>, url = URL_RANKING): Promise<T> {
+  if (!url) throw new ErroRanking('fora-do-ar');
   let dados: (T & { erro?: string; motivo?: string }) | null = null;
   let ok = false;
   try {
     // text/plain evita um pedido extra do navegador (preflight) a cada chamada.
-    const r = await fetch(URL_RANKING, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(corpo), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(7000) });
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(corpo), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(7000) });
     ok = r.ok;
     dados = await r.json();
   } catch {
@@ -72,3 +72,5 @@ export async function terminarNoRanking(fim: { codigo: string; apelido: string; 
 export const verRanking = (dia: string, codigo?: string): Promise<Ranking> => pedir<Ranking>({ acao: 'ranking', dia, codigo });
 
 export const sairDoRanking = (codigos: string[]): Promise<{ apagadas: number }> => pedir({ acao: 'sair', codigos: codigos.slice(-100) });
+
+export const sairDasLigas = (codigo: string): Promise<{ apagadas: number }> => pedir({ acao: 'sair', codigo }, URL_LIGAS);

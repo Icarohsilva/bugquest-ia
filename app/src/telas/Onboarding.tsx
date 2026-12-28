@@ -118,7 +118,7 @@ export function Onboarding() {
             </label>
             <input id="apelido" className="campo" value={apelido} onChange={(e) => setApelido(e.target.value)} autoComplete="nickname" />
           </div>
-          <p className="ajuda">🔒 Seus dados ficam só {MODO_WEB ? 'neste navegador' : 'no seu computador'}. Não há telemetria. Só o ranking do Bug do Dia é online, e você escolhe se quer entrar.</p>
+          <p className="ajuda">🔒 Seus dados ficam só {MODO_WEB ? 'neste navegador' : 'no seu computador'}. Não há telemetria. Só o ranking do Bug do Dia e as ligas da semana são online, e você escolhe se quer entrar.</p>
         </section>
       )}
 

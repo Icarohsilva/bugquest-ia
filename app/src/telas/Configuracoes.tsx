@@ -231,14 +231,14 @@ export function TelaConfiguracoes() {
         <h2 id="comunidade" className="text-xl font-extrabold">
           🤝 Modo comunidade (opcional)
         </h2>
-        <p className="ajuda">Seus dados ficam só nesta máquina. Ao sincronizar, vão para o repositório público apenas: usuário do GitHub, apelido, nível, XP por semana, ofensiva, ilhas concluídas (com a data e um código que identifica a entrega, sem o texto), a data do seu cadastro e o que você marcar abaixo. Nunca vão nome, objetivo, chaves, entregas, diário ou gastos.</p>
+        <p className="ajuda">Para as ligas da semana, basta entrar com um apelido na Praça: não precisa de nada daqui. Seus dados ficam só nesta máquina. Ao sincronizar, vão para o repositório público apenas: usuário do GitHub, apelido, nível, XP por semana, ofensiva, ilhas concluídas (com a data e um código que identifica a entrega, sem o texto), a data do seu cadastro e o que você marcar abaixo. Nunca vão nome, objetivo, chaves, entregas, diário ou gastos.</p>
         <label className="grid gap-1">
           <span className="rotulo">Seu usuário do GitHub</span>
           <input className="campo" value={config.comunidade.usuarioGithub} onChange={(e) => atualizarConfig({ comunidade: { ...config.comunidade, usuarioGithub: e.target.value.trim() } })} />
         </label>
         {(
           [
-            ['participaRanking', 'Aparecer no ranking e nas ligas da semana'],
+            ['participaRanking', 'Aparecer no ranking geral da Praça'],
             ['mostrarNotas', 'Mostrar minhas notas'],
             ['publicarConquistas', 'Publicar certificados e mapa de domínio'],
           ] as const

@@ -81,14 +81,14 @@ Abra **http://localhost:5173** no navegador. Em menos de 2 minutos você está n
 - **Conquistas secretas**: há 5 bugs escondidos no próprio jogo. Achar cada um treina uma técnica de teste e desbloqueia uma conquista secreta. A galeria fica na aba Mentor, com uma dica para cada uma.
 - **Cartão para postar**: cada conquista ganha vira uma imagem no formato do LinkedIn, com o texto do post pronto e o link do jogo. Fica na galeria de conquistas, na aba Mentor.
 - **Instala no celular e joga sem internet**: a versão web vira aplicativo, com ícone na tela inicial, sem passar por loja. Veja [como instalar](#instale-no-celular).
-- **Ligas da semana** (opcional): quem participa do ranking disputa XP com quem está na mesma temporada da trilha. Toda segunda começa do zero, e o pódio da semana anterior fica na Praça e no [placar](https://icarohsilva.github.io/bugquest-ia).
+- **Ligas da semana** (opcional): entre na Praça só com um apelido, sem conta, e dispute XP com quem está na mesma temporada da trilha. Toda segunda começa do zero, e o pódio da semana anterior fica na Praça e no [placar](https://icarohsilva.github.io/bugquest-ia).
 - **Revisão espaçada**: o que você erra volta no momento certo.
 - **Mentor**: plano da semana, mapa de domínio, avisos de ritmo, retrospectivas, diário, agenda `.ics` e dicas de carreira.
 - **Avaliação prática** em cada ilha: estudo de caso na **Loja Bugada** (uma loja fictícia com defeitos plantados), corrigido pela IA com **rubrica pública** (Conceitos 35%, Uso crítico da IA 25%, Comunicação 25%, Qualidade técnica 15%; nota mínima 6,0; até 3 tentativas por dia).
 - **Certificados** verificáveis por ID, em PNG, PDF e SVG, com botão para o LinkedIn.
 - **Curadoria com orçamento**: você define quanto quer gastar por ilha (de R$ 0 a R$ 100; padrão R$ 0). A prioridade é sempre grátis com certificado, depois grátis, depois pago barato.
 
-Seus dados ficam **no seu computador** (navegador + pasta `meu-progresso/`). Não há telemetria. **Única exceção:** quem escolhe "Jogar valendo ranking" no Bug do Dia envia apelido, tempo, acertos e erros para o ranking, e pode apagar quando quiser. Os detalhes estão em [supabase/README.md](supabase/README.md).
+Seus dados ficam **no seu computador** (navegador + pasta `meu-progresso/`). Não há telemetria. **Só há duas exceções**, e nas duas é você quem escolhe e pode apagar quando quiser: "Jogar valendo ranking" no Bug do Dia envia apelido, tempo, acertos e erros; "Entrar na liga" na Praça envia apelido, temporada e XP da semana. Os detalhes estão em [supabase/README.md](supabase/README.md).
 
 ## Escolha como usar a IA
 
@@ -148,10 +148,10 @@ Abra http://localhost:3000. É uma loja fictícia (web + API + banco + assistent
 
 ## Modo comunidade (opcional)
 
-Quer aparecer no ranking, compartilhar fontes e propor desafios? Tudo acontece pelo GitHub, sem servidor próprio.
+Quer aparecer no ranking geral, compartilhar fontes e propor desafios? Tudo acontece pelo GitHub, sem servidor próprio.
 
 1. Crie uma conta em https://github.com (grátis).
-2. No jogo, abra **Configurações > Modo comunidade**, preencha seu usuário e marque o que quer publicar (ranking e ligas da semana, notas, certificados).
+2. No jogo, abra **Configurações > Modo comunidade**, preencha seu usuário e marque o que quer publicar (ranking geral, notas, certificados).
 3. Crie um token: entre em https://github.com/settings/tokens, clique em “Generate new token (classic)”, dê o nome “BugQuest.IA”, validade de 90 dias, marque **só** `public_repo` e clique em “Generate token”. Copie o código que começa com `ghp_`.
 4. Cole o token no jogo e clique em **Sincronizar agora**. O jogo cria seu fork, grava `alunos/<seu-usuario>/` e abre um Pull Request.
 5. Um robô confere se o PR só mexe na sua pasta, valida os arquivos e procura segredos. Se estiver tudo certo, ele faz o merge sozinho e o placar atualiza em alguns minutos.

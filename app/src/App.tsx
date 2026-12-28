@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { EnviarLiga } from './componentes/EnviarLiga';
 import { Mascote } from './componentes/Mascote';
 import { Notificacoes } from './componentes/Notificacoes';
 import { Topo } from './componentes/Topo';
@@ -126,6 +127,7 @@ export function App() {
   return (
     <>
       {!imersiva && <Topo rota={rota} />}
+      <EnviarLiga />
       <AvisoVersaoNova />
       <main id="conteudo" tabIndex={-1} className={`mx-auto px-4 py-6 ${imersiva ? 'max-w-2xl' : 'max-w-4xl'}`}>
         <Tela rota={rota} />

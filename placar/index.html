@@ -29,10 +29,10 @@
       <p class="jogar"><a href="jogar/">▶ Jogar agora no navegador</a> <a href="jogar/#/bug-do-dia">🐞 Bug do Dia</a></p>
     </header>
     <main>
-      <p class="aviso">Só aparece aqui quem escolheu participar do ranking no jogo. ⚠️ marca dados que o robô antifraude pediu para conferir.</p>
+      <p class="aviso">Só aparece aqui quem escolheu participar, no jogo. ⚠️ marca dados que o robô antifraude pediu para conferir.</p>
       <h2>🏆 Ligas da semana</h2>
-      <p>Cada pessoa disputa com quem está na mesma temporada da trilha. Toda segunda começa do zero.</p>
-      <div id="ligas" class="ligas"></div>
+      <p>Cada pessoa disputa com quem está na mesma temporada da trilha. Toda segunda começa do zero. Para entrar, abra a <a href="jogar/#/praca">Praça</a> no jogo: basta um apelido.</p>
+      <div id="ligas" class="ligas"><p>Carregando…</p></div>
       <h2 id="titulo">Ranking geral da semana</h2>
       <table aria-labelledby="titulo">
         <thead><tr><th scope="col">#</th><th scope="col">Pessoa</th><th scope="col">Nível</th><th scope="col">XP na semana</th><th scope="col">Ofensiva</th><th scope="col">Ilhas</th></tr></thead>
@@ -44,15 +44,25 @@
       const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
       fetch('placar.json').then((r) => r.json()).then((p) => {
         document.getElementById('titulo').textContent = `Ranking geral da semana ${p.semana}`;
-        const linha = (x) => `<li>${['🥇', '🥈', '🥉'][x.posicao - 1] ?? ''} ${x.posicao}º ${esc(x.apelido)} (@${esc(x.usuario)})${x.alertas.length ? ` <span title="${esc(x.alertas.join('; '))}">⚠️</span>` : ''}: <strong>${x.xp} XP</strong></li>`;
-        document.getElementById('ligas').innerHTML = p.ligas.map((l) => {
-          const podio = p.semanaPassada.ligas.find((x) => x.temporada === l.temporada)?.pessoas ?? [];
-          return `<section><h3>Temporada ${l.temporada}: ${esc(l.titulo)}</h3>${l.pessoas.length ? `<ol>${l.pessoas.slice(0, 10).map(linha).join('')}</ol>` : '<p>🥇 O primeiro lugar está vago.</p>'}${podio.length ? `<details><summary>Pódio da semana passada</summary><ol>${podio.map(linha).join('')}</ol></details>` : ''}</section>`;
-        }).join('');
         document.getElementById('linhas').innerHTML = p.ranking.length
           ? p.ranking.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.apelido)} (@${esc(l.usuario)})${l.alertas.length ? ` <span title="${esc(l.alertas.join('; '))}">⚠️</span>` : ''}</td><td>${esc(l.nivel)}</td><td>${l.xpSemana}</td><td>🔥 ${l.ofensiva}</td><td>${l.ilhas}</td></tr>`).join('')
           : '<tr><td colspan="6">Ninguém no ranking ainda.</td></tr>';
       });
+
+      // O mesmo servidor de app/src/config.ts (URL_LIGAS). Num fork, troque os dois.
+      const URL_LIGAS = 'https://pcibdfctbqllygdwmfhx.supabase.co/functions/v1/ligas';
+      const TEMPORADAS = { 1: 'Fundamentos', 2: 'Engenharia de automação', 3: 'Plataformas, dados e IA', 4: 'Qualidade não funcional e gestão' };
+      const linha = (x) => `<li>${['🥇', '🥈', '🥉'][x.posicao - 1] ?? ''} ${x.posicao}º ${esc(x.apelido)}: <strong>${x.xp} XP</strong></li>`;
+      const lista = (l) => `<ol>${l.map(linha).join('')}</ol>`;
+      fetch(URL_LIGAS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '{"acao":"ver"}', credentials: 'omit', referrerPolicy: 'no-referrer' })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((v) => {
+          document.getElementById('ligas').innerHTML = v.ligas.map((l, i) => {
+            const podio = v.passada.ligas[i].lista;
+            return `<section><h3>Temporada ${l.temporada}: ${TEMPORADAS[l.temporada]}</h3>${l.lista.length ? lista(l.lista.slice(0, 10)) : '<p>🥇 O primeiro lugar está vago.</p>'}${podio.length ? `<details><summary>Pódio da semana passada</summary>${lista(podio)}</details>` : ''}</section>`;
+          }).join('');
+        })
+        .catch(() => (document.getElementById('ligas').innerHTML = '<p>As ligas estão fora do ar agora. Tente mais tarde.</p>'));
     </script>
   </body>
 </html>

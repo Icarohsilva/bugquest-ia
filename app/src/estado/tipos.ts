@@ -1,3 +1,4 @@
+import type { MinhaLiga } from '../jogo/ligas';
 import type { Certificado, ConteudoIlha, Fonte, ReforcoIlha, ResultadoAvaliacao } from '../schemas';
 import type { PartidaDoDia, ResultadoBugDoDia } from '../jogo/bugDoDia';
 import type { ResultadoChefao } from '../jogo/chefao';
@@ -136,6 +137,8 @@ export interface Progresso {
   partidaDoDia?: PartidaDoDia;
   /** Último apelido usado no ranking do Bug do Dia. */
   apelidoRanking?: string;
+  /** Só existe para quem escolheu participar das ligas da semana. */
+  liga?: MinhaLiga;
   /** Chefões enfrentados (chave: número da ilha). Fica fora de lições feitas, desbloqueio e certificado. */
   chefoes: Record<number, ResultadoChefao>;
   /** Modo relâmpago: recorde e partidas terminadas. */

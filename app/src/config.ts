@@ -23,8 +23,9 @@ export const CONFIG_GISCUS = {
 export const MODO_WEB = import.meta.env.VITE_MODO_WEB === '1';
 
 /**
- * Servidor do ranking do Bug do Dia (supabase/functions/bug-do-dia). É um endereço
+ * Servidor do ranking do Bug do Dia e das ligas (supabase/functions). É um endereço
  * público, sem chave. Num fork, publique o seu (supabase/README.md) ou deixe vazio:
  * sem ele o jogo funciona igual, só que sem ranking.
  */
 export const URL_RANKING: string = import.meta.env.VITE_URL_RANKING ?? 'https://pcibdfctbqllygdwmfhx.supabase.co/functions/v1/bug-do-dia';
+export const URL_LIGAS = URL_RANKING.replace(/bug-do-dia$/, 'ligas');

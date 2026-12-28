@@ -19,7 +19,8 @@ import { agendarErro, responderRevisao } from '../jogo/revisao';
 import { atualizarVidas, MAX_VIDAS } from '../jogo/vidas';
 import { armazenamentoLocal, salvarArquivoLocal } from './armazenamento';
 import { resultadoAtual } from './resultados';
-import { sairDoRanking } from '../jogo/ranking';
+import type { MinhaLiga } from '../jogo/ligas';
+import { sairDasLigas, sairDoRanking } from '../jogo/ranking';
 import type { PartidaDoDia, RankingDoDia, ResultadoBugDoDia } from '../jogo/bugDoDia';
 import type { CertificadoExterno, Configuracoes, EntregaPendente, GastoTokens, ItemRevisao, Perfil, Progresso, Segredos } from './tipos';
 
@@ -141,6 +142,10 @@ interface EstadoJogo {
   dispensarNotificacao: (id: number) => void;
   notificar: (n: Omit<Notificacao, 'id'>) => void;
   importarProgresso: (dados: { perfil: Perfil; config: Configuracoes; progresso: Progresso }) => void;
+  entrarNaLiga: (apelido: string) => void;
+  /** Anota o XP que o servidor das ligas confirmou. */
+  confirmarEnvioDaLiga: (codigo: string, enviado: NonNullable<MinhaLiga['enviado']>) => void;
+  esquecerLiga: () => void;
   apagarTudo: () => void;
 }
 
@@ -350,6 +355,10 @@ export const useJogo = create<EstadoJogo>()(
         esquecerRanking: () =>
           set((s) => ({ progresso: { ...s.progresso, apelidoRanking: undefined, bugDoDia: Object.fromEntries(Object.entries(s.progresso.bugDoDia).map(([dia, r]) => [dia, { ...r, ranking: undefined }])) } })),
 
+        entrarNaLiga: (apelido) => set((s) => ({ progresso: { ...s.progresso, apelidoRanking: apelido, liga: { codigo: crypto.randomUUID(), apelido } } })),
+        confirmarEnvioDaLiga: (codigo, enviado) => set((s) => (s.progresso.liga?.codigo === codigo ? { progresso: { ...s.progresso, liga: { ...s.progresso.liga, enviado } } } : {})),
+        esquecerLiga: () => set((s) => ({ progresso: { ...s.progresso, liga: undefined } })),
+
         concluirRevisao: (minutos) => {
           const hoje = diaLocal();
           set((s) => {
@@ -476,7 +485,9 @@ export const useJogo = create<EstadoJogo>()(
         notificar: (n) => set((s) => ({ notificacoes: [...s.notificacoes, { ...n, id: ++contadorNotificacao }] })),
         importarProgresso: ({ perfil, config, progresso }) => set({ perfil, config: { ...configuracoesPadrao(), ...config }, progresso: { ...progressoInicial(), ...progresso } }),
         apagarTudo: () => {
-          // Quem apaga tudo também sai do ranking (se o servidor responder).
+          // Quem apaga tudo também sai do ranking e das ligas (se o servidor responder).
+          const liga = get().progresso.liga;
+          if (liga) void sairDasLigas(liga.codigo).catch(() => {});
           const codigos = Object.values(get().progresso.bugDoDia).flatMap((r) => (r.ranking ? [r.ranking.codigo] : []));
           if (codigos.length) void sairDoRanking(codigos).catch(() => {});
           set({ perfil: null, config: configuracoesPadrao(), segredos: { chaves: {} }, progresso: progressoInicial(), notificacoes: [] });
